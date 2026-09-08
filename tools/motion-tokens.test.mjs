@@ -30,7 +30,9 @@ const patterns = [
 ];
 
 for (const file of walk(src)) {
-  const rel = relative(root, file);
+  /* Normalised so the allowlist and the engine/botany exclusions below,
+     which are written with forward slashes, also match on Windows. */
+  const rel = relative(root, file).replaceAll("\\", "/");
   if (allowed.has(rel)) continue;
   if (rel.startsWith("src/scene/engine/") || rel.startsWith("src/scene/botany/")) continue;
   const text = readFileSync(file, "utf8");
