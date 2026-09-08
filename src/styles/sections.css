@@ -47,7 +47,8 @@
 
 .arrival__headline,
 .arrival__practice,
-.arrival__bloom {
+.arrival__bloom,
+.arrival__slogan {
   grid-column: 1 / span 8;
   grid-row: 1;
   margin: 0;
@@ -65,7 +66,8 @@
 }
 
 .arrival__headline em,
-.arrival__bloom em {
+.arrival__bloom em,
+.arrival__slogan em {
   font-style: italic;
   color: var(--gold-bright);
 }
@@ -91,6 +93,18 @@
   font-size: var(--display);
   line-height: 0.95;
   letter-spacing: -0.015em;
+  opacity: 0;
+}
+
+/* The slogan. Same slot, same measure as the bloom line it replaces, so the
+   handoff is a change of words and not a change of place. */
+.arrival__slogan {
+  max-width: 20ch;
+  font-family: var(--serif);
+  font-size: var(--display);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   opacity: 0;
 }
 
@@ -417,7 +431,8 @@
 
   .arrival__headline,
   .arrival__practice,
-  .arrival__bloom {
+  .arrival__bloom,
+  .arrival__slogan {
     grid-column: 1 / span 12;
   }
 

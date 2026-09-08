@@ -116,8 +116,17 @@ export const HERO = {
   practiceLine: [0.34, 0.48],
   closeup: [0.55, 0.9],
   bloomLine: [0.58, 0.72],
+  /** The bloom line leaves early enough that it never shares the slot with
+   *  the slogan: all three display lines occupy one optical position. */
+  bloomExit: 0.76,
   dof: [0.6, 0.8],
   settle: [0.9, 1],
+  /**
+   * The closing line. In as the camera begins its settle, a held beat at the
+   * full portrait, then out before the pin releases — the slogan is the last
+   * thing the arrival says, and it says it alone.
+   */
+  sloganLine: [0.8, 1],
   cueFade: 0.04,
 } as const;
 

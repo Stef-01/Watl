@@ -1,5 +1,5 @@
 /**
- * The arrival. One pinned section, one scrubbed timeline, three lines of
+ * The arrival. One pinned section, one scrubbed timeline, four lines of
  * type. The timeline tweens the `scrub` record the scene reads; the type is
  * choreographed on the same timeline so the words and the branch never drift.
  *
@@ -24,7 +24,8 @@ export function Arrival() {
     const headline = root.querySelector<HTMLElement>(".arrival__headline");
     const practice = root.querySelector<HTMLElement>(".arrival__practice");
     const bloomLine = root.querySelector<HTMLElement>(".arrival__bloom");
-    if (!headline || !practice || !bloomLine) return;
+    const slogan = root.querySelector<HTMLElement>(".arrival__slogan");
+    if (!headline || !practice || !bloomLine || !slogan) return;
 
     if (reduced) {
       scrub.growth = 1;
@@ -38,8 +39,8 @@ export function Arrival() {
         bokeh: 0,
         bloomIntensity: POSES.arrival.bloomIntensity,
       });
-      gsap.set([headline, practice, bloomLine], { clearProps: "all" });
-      gsap.set([practice, bloomLine], { opacity: 0 });
+      gsap.set([headline, practice, bloomLine, slogan], { clearProps: "all" });
+      gsap.set([practice, bloomLine, slogan], { opacity: 0 });
       gsap.set(headline, { opacity: 1 });
       gsap.from(headline, { opacity: 0, duration: DUR.fast, ease: ease("out") });
       return;
@@ -130,7 +131,8 @@ export function Arrival() {
       ease: ease("inOut"),
     }, settleIn);
 
-    /* The type. Headline out, practice line in, bloom line in, everything out. */
+    /* The type. Headline out, practice line in, bloom line in, slogan last,
+       everything out. Each line owns the same slot, one at a time. */
     /* The headline leaves as a fade, no travel: it is the quiet line the
        branch grows past. */
     const [exitIn, exitOut] = HERO.headlineExit;
@@ -149,13 +151,41 @@ export function Arrival() {
     }, practiceIn + (practiceOut - practiceIn) * 0.3);
     timeline.to(practice, { opacity: 0, y: -16, duration: 0.06, ease: ease("inOut") }, closeIn - 0.02);
     const [bloomIn, bloomOut] = HERO.bloomLine;
+    const [sloganIn, sloganOut] = HERO.sloganLine;
+    const sloganSpan = sloganOut - sloganIn;
     timeline.fromTo(bloomLine, { opacity: 0, y: 24 }, {
       opacity: 1,
       y: 0,
       duration: (bloomOut - bloomIn) * 0.6,
       ease: ease("out"),
     }, bloomIn);
-    timeline.to(bloomLine, { opacity: 0, y: -16, duration: 0.06, ease: ease("inOut") }, settleIn - 0.04);
+    /* The bloom line's exit takes exactly the gap before the slogan arrives,
+       so the slot is empty at the handoff and never carries two display
+       lines at once. */
+    timeline.to(bloomLine, {
+      opacity: 0,
+      y: -16,
+      duration: sloganIn - HERO.bloomExit,
+      ease: ease("inOut"),
+    }, HERO.bloomExit);
+    /* The slogan. It is the only line that arrives out of focus and settles
+       into it — `useReveal`'s blur, borrowed for the one line that should
+       feel like it resolves rather than fades up. Heavy type, so `settle`.
+       Then a held beat while the camera comes to the portrait, and out on the
+       same drift the other two leave on. */
+    timeline.fromTo(slogan, { opacity: 0, y: 24, filter: "blur(8px)" }, {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      duration: sloganSpan * 0.3,
+      ease: ease("settle"),
+    }, sloganIn);
+    timeline.to(slogan, {
+      opacity: 0,
+      y: -16,
+      duration: sloganSpan * 0.25,
+      ease: ease("inOut"),
+    }, sloganIn + sloganSpan * 0.7);
 
     ScrollTrigger.refresh();
     return () => {
@@ -174,6 +204,9 @@ export function Arrival() {
         </p>
         <p className="arrival__bloom">
           Systems that grow <em>into form.</em>
+        </p>
+        <p className="arrival__slogan">
+          Give power to your <em>ideas.</em>
         </p>
       </div>
     </section>
