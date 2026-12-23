@@ -66,8 +66,13 @@ export function Chrome() {
   };
 
   return (
-    <header ref={ref} className="chrome interface-layer" data-orbiting={orbiting ? "true" : "false"}>
-      <a className="wordmark" href="#main" aria-label="WATL — back to the top">
+    <header ref={ref} className="chrome interface-layer" data-orbiting={orbiting ? "true" : "false"} data-section={section}>
+      <a
+        className="wordmark"
+        href="#main"
+        aria-label="WATL — back to the top"
+        onClick={(event) => onNav(event, "main")}
+      >
         <span aria-hidden="true">W</span>
         <span aria-hidden="true">A</span>
         <span aria-hidden="true">T</span>

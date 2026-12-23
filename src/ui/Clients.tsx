@@ -1,5 +1,5 @@
 /**
- * Clients. Two rows with the authored single-stroke arrow; hovering a row
+ * Clients, then the studio's own venture in the same row grammar. Two rows with the authored single-stroke arrow; hovering a row
  * warms the branch's selection light, so the page answers the cursor with
  * light rather than with chrome.
  */
@@ -17,6 +17,9 @@ const CLIENTS = [
   { index: "01", name: "Bay Health", href: "https://bayhealth.com.au/", domain: "bayhealth.com.au" },
   { index: "02", name: "ADHDme", href: "https://www.adhdme.au/", domain: "adhdme.au" },
 ];
+
+/** The venture row's index in the shared hover state. */
+const VENTURE = CLIENTS.length;
 
 export function Clients() {
   const ref = useRef<HTMLElement>(null);
@@ -72,6 +75,29 @@ export function Clients() {
               </a>
             </li>
           ))}
+        </ul>
+        <p className="clients__label clients__label--venture label" id="venture-title">From the studio</p>
+        <ul className="clients__rows" aria-labelledby="venture-title">
+          <li className="client client--venture" data-hovered={hovered === VENTURE ? "true" : "false"}>
+            <a
+              className="client__link"
+              href="/wattle-health"
+              onPointerEnter={() => warm(VENTURE)}
+              onPointerLeave={() => warm(-1)}
+              onFocus={() => warm(VENTURE)}
+              onBlur={() => warm(-1)}
+            >
+              <span className="client__name">
+                Wattle <span className="client__word">Health<span className="client__star" aria-hidden="true">*</span></span>
+              </span>
+              <span className="client__domain label">Coming soon</span>
+              <span className="client__arrow-wrap" aria-hidden="true">
+                <svg className="arrow client__arrow" viewBox="0 0 12 12" focusable="false">
+                  <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" />
+                </svg>
+              </span>
+            </a>
+          </li>
         </ul>
       </div>
     </section>

@@ -42,7 +42,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gutter);
   align-content: end;
-  padding: 0 max(var(--page-pad), env(safe-area-inset-right)) clamp(5.5rem, 12vh, 8rem) max(var(--page-pad), env(safe-area-inset-left));
+  padding: 0 max(var(--page-pad), env(safe-area-inset-right)) clamp(6.75rem, 15.5vh, 10rem) max(var(--page-pad), env(safe-area-inset-left));
 }
 
 .arrival__headline,
@@ -192,12 +192,13 @@
   font-size: calc(var(--lede) * 0.86);
   line-height: 1.4;
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 /* ---------- Clients ---------- */
 .clients {
   min-height: 80vh;
-  padding: clamp(4rem, 10vh, 8rem) 0;
+  padding: clamp(6rem, 14vh, 11rem) 0 clamp(4rem, 10vh, 8rem);
 }
 
 .clients__rows {
@@ -298,6 +299,46 @@
   transform: scaleX(1);
 }
 
+/* ---------- Venture ----------
+   A client row in the venture's own face. Wattle Black is never set under
+   32px, so this row is the one that does not follow --row-title down. */
+.clients__label--venture {
+  margin-top: clamp(3rem, 8vh, 5.5rem);
+}
+
+.client--venture .client__name {
+  font-family: "Wattle Black", "Arial Black", sans-serif;
+  font-size: max(2rem, var(--row-title));
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+/* No index: the name takes that column too. */
+.client--venture :is(.client__name, .client__domain) {
+  grid-column: 1 / span 2;
+}
+
+.client--venture .client__word {
+  white-space: nowrap;
+}
+
+.client--venture .client__star {
+  display: inline-block;
+  color: var(--gold-bright);
+  transition: transform var(--duration-reveal) var(--ease-settle);
+}
+
+/* Half a ray's turn past where it began: the bloom rolls, it does not spin. */
+.client--venture[data-hovered="true"] .client__star,
+.client--venture .client__link:focus-visible .client__star {
+  transform: rotate(75deg);
+}
+
+.client--venture .client__domain {
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+}
+
 /* ---------- Contact ---------- */
 .contact {
   display: flex;
@@ -330,6 +371,7 @@
   font-size: var(--lede);
   line-height: 1.4;
   color: var(--muted);
+  text-wrap: balance;
   pointer-events: auto;
 }
 
@@ -413,6 +455,9 @@
 }
 
 .footer__contact a {
+  display: inline-block;
+  padding: 0.85rem 0;
+  margin: -0.85rem 0;
   text-decoration: none;
   transition: color var(--duration-fast) ease;
 }
@@ -468,8 +513,8 @@
   }
 
   .practice__title,
-  .client__name {
-    font-size: clamp(1.15rem, 4.6vw, 1.6rem);
+  .client:not(.client--venture) .client__name {
+    font-size: clamp(1.35rem, 5.6vw, 1.75rem);
   }
 
   .practice__copy {
@@ -506,6 +551,7 @@
   .practice__title,
   .client__name,
   .client__arrow,
+  .client__star,
   .contact__action .arrow {
     transform: none !important;
   }

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Wattle Health artwork</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      .frame { position: relative; overflow: hidden; margin: 0 0 40px; }
+      .frame p { margin: 0; }
+      .name { position: absolute; white-space: nowrap; }
+      .name span { display: block; }
+      .note { position: absolute; line-height: 1.15; }
+    </style>
+  </head>
+  <body>
+    <!-- Link preview. Type starts at the same margin on all four sides. -->
+    <div class="frame blue" data-out="social/og-1200x630.png" style="width:1200px;height:630px">
+      <p class="name black unlit" style="left:64px;top:82px;font-size:240px"><span>Wattle</span><span>Health</span></p>
+      <div class="lens" data-x="640" data-y="290" data-r="262" data-turn="12">
+        <p class="name black" style="left:64px;top:82px;font-size:240px"><span>Wattle</span><span>Health</span></p>
+      </div>
+      <p class="note black" style="left:64px;bottom:40px;font-size:44px"><span class="star">*</span> Coming soon.</p>
+    </div>
+
+    <div class="frame blue" data-out="social/avatar-1080.png" style="width:1080px;height:1080px">
+      <div class="lens" data-x="540" data-y="540" data-r="330"></div>
+    </div>
+
+    <div class="frame blue" data-out="social/post-1080x1350.png" style="width:1080px;height:1350px">
+      <p class="name black unlit" style="left:80px;top:300px;font-size:246px"><span>Wattle</span><span>Health</span></p>
+      <div class="lens" data-x="560" data-y="520" data-r="330" data-turn="8">
+        <p class="name black" style="left:80px;top:300px;font-size:246px"><span>Wattle</span><span>Health</span></p>
+      </div>
+      <p class="note black" style="left:80px;bottom:72px;font-size:72px"><span class="star">*</span> Coming soon.</p>
+    </div>
+
+    <div class="frame blue" data-out="social/story-1080x1920.png" style="width:1080px;height:1920px">
+      <p class="name black unlit" style="left:210px;top:270px;font-size:380px;writing-mode:vertical-rl;height:1400px"><span>Wattle</span><span>Health</span></p>
+      <div class="lens" data-x="540" data-y="860" data-r="420" data-turn="20">
+        <p class="name black" style="left:210px;top:270px;font-size:380px;writing-mode:vertical-rl;height:1400px"><span>Wattle</span><span>Health</span></p>
+      </div>
+      <p class="note black" style="left:80px;bottom:120px;font-size:84px"><span class="star">*</span> Coming soon.</p>
+    </div>
+
+    <!-- Teaser card, 90 x 55 mm with 3 mm bleed. Rendered as a two-page PDF. -->
+    <div class="frame blue" data-card style="width:96mm;height:61mm;margin:0">
+      <p class="name black" style="left:9mm;top:14.6mm;font-size:17.4mm"><span>Wattle</span><span>Health<i class="star" style="font-style:normal">*</i></span></p>
+    </div>
+    <div class="frame gold" data-card style="width:96mm;height:61mm;margin:0">
+      <p class="note black" style="left:9mm;bottom:8mm;font-size:9mm">* Coming soon.</p>
+    </div>
+    <script type="module" src="aperture.js"></script>
+  </body>
+</html>

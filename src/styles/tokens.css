@@ -12,8 +12,9 @@
   --dust: 139, 135, 112;
   --ink: #f2f0e8;
   --ink-rgb: 242, 240, 232;
-  --muted: rgba(242, 240, 232, 0.52);
-  --quiet: rgba(242, 240, 232, 0.34);
+  /* Quiet is the floor for text: 4.5:1 on night. Muted sits a step above. */
+  --muted: rgba(242, 240, 232, 0.6);
+  --quiet: rgba(242, 240, 232, 0.48);
   --faint: rgba(242, 240, 232, 0.14);
   --gold: #b59a4d;
   --gold-rgb: 181, 154, 77;
