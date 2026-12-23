@@ -1,16 +1,15 @@
 /**
- * The fixed chrome: the identity top-left, the section nav and ground switch
- * top-right. It composes itself on arrival — the wordmark a letter at a time,
- * then the nav — and recedes to 34 % while the visitor orbits the branch.
+ * The fixed chrome. It is drawn in difference, so it stays legible over
+ * night, daylight, blue and the flowers without a bar behind it. The ground
+ * switch sits outside that blend: its swatches have to show true colour.
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLenis } from "lenis/react";
 
 import { gsap, useGSAP, ease } from "../motion/gsap";
-import { DUR, STAGGER } from "../motion/tokens";
+import { DUR } from "../motion/tokens";
 import { useWatl } from "../state/store";
 import { GroundSwitch } from "./GroundSwitch";
-import { useMagnet } from "./useMagnet";
 
 const NAV = [
   { id: "practice", label: "Practice" },
@@ -24,30 +23,29 @@ export function Chrome() {
   const section = useWatl((s) => s.section);
   const reduced = useWatl((s) => s.reduced);
   const lenis = useLenis();
-  useMagnet(ref, ".chrome__link");
 
   useGSAP(() => {
-    if (!ref.current) return;
-    if (reduced) {
-      gsap.set(".wordmark span, .chrome__nav", { opacity: 1, y: 0 });
-      return;
-    }
-    gsap.from(".wordmark span", {
-      y: "0.85em",
-      opacity: 0,
-      duration: DUR.reveal,
-      ease: ease("out"),
-      stagger: STAGGER.letters,
-      delay: 0.12,
-    });
-    /* The nav should feel present at once and then land: expo.out. */
-    gsap.from(".chrome__nav", {
-      opacity: 0,
-      duration: DUR.reveal,
-      ease: ease("expo"),
-      delay: 0.56,
-    });
-  }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });
+    if (reduced) return;
+    /* The header itself carries a CSS opacity transition, so the entrance
+       belongs to its children. */
+    gsap.from([".wordmark", ".chrome__link", ".ground-switch__toggle"], { opacity: 0, duration: DUR.reveal, ease: ease("out"), delay: 0.7 });
+  }, { dependencies: [reduced], revertOnUpdate: true });
+
+  /* Past the arrival, scrolling down puts the chrome away. The end of the
+     page brings it back, because there is nowhere further to read. */
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      const practice = document.getElementById("practice")?.getBoundingClientRect().top ?? 0;
+      const ending = y > document.documentElement.scrollHeight - window.innerHeight * 1.6;
+      ref.current!.dataset.away = String(y > last && practice < 0 && !ending);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   /* Section links travel on the same smoothed scroll the wheel uses, on the
      heavy settle curve, so a click reads as the page moving rather than a
@@ -56,7 +54,9 @@ export function Chrome() {
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
-    const top = target.getBoundingClientRect().top + window.scrollY;
+    const box = target.getBoundingClientRect();
+    /* Contact is a stretch of scroll that ends in focus; go to its end. */
+    const top = window.scrollY + (id === "contact" ? box.bottom - window.innerHeight : box.top);
     if (reduced || !lenis) {
       window.scrollTo({ top, behavior: "auto" });
       return;
@@ -66,30 +66,26 @@ export function Chrome() {
   };
 
   return (
-    <header ref={ref} className="chrome interface-layer" data-orbiting={orbiting ? "true" : "false"}>
-      <a className="wordmark" href="#main" aria-label="WATL — back to the top">
-        <span aria-hidden="true">W</span>
-        <span aria-hidden="true">A</span>
-        <span aria-hidden="true">T</span>
-        <span aria-hidden="true">L</span>
-      </a>
-      <nav className="chrome__nav" aria-label="Sections">
-        <ul>
+    <>
+      <header ref={ref} className="chrome interface-layer" data-orbiting={orbiting ? "true" : "false"}>
+        <a className="wordmark display" href="#main" aria-label="WATL, back to the top" onClick={(event) => onNav(event, "main")}>
+          WATL
+        </a>
+        <nav className="chrome__nav" aria-label="Sections">
           {NAV.map((item) => (
-            <li key={item.id}>
-              <a
-                className="chrome__link"
-                href={`#${item.id}`}
-                aria-current={section === item.id ? "true" : undefined}
-                onClick={(event) => onNav(event, item.id)}
-              >
-                {item.label}
-              </a>
-            </li>
+            <a
+              key={item.id}
+              className="chrome__link"
+              href={`#${item.id}`}
+              aria-current={section === item.id ? "true" : undefined}
+              onClick={(event) => onNav(event, item.id)}
+            >
+              {item.label}
+            </a>
           ))}
-        </ul>
-        <GroundSwitch />
-      </nav>
-    </header>
+        </nav>
+      </header>
+      <GroundSwitch />
+    </>
   );
 }

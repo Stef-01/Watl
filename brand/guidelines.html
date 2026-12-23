@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Wattle brand guidelines</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      @page { size: 1600px 900px; margin: 0; }
+      .page { position: relative; width: 1600px; height: 900px; padding: 72px 80px; overflow: hidden; break-after: page; }
+      .page:last-of-type { break-after: auto; }
+      h1, h2, h3, p, table, ul, dl, dd, figure { margin: 0; padding: 0; }
+      h2 { font: 900 72px/1 var(--wh-font-display); letter-spacing: 0; }
+      h3 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+      p, li, td, th, dd, dt { font-size: 20px; line-height: 1.5; }
+      .lede { max-width: 30em; margin-top: 24px; font-size: 26px; line-height: 1.4; }
+      .cols { display: grid; gap: 64px; }
+      .abs { position: absolute; }
+      ul { list-style: none; }
+      ul li { padding: 14px 0; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+      table { width: 100%; border-collapse: collapse; }
+      td, th { padding: 13px 0; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); text-align: left; vertical-align: baseline; font-weight: 400; font-variant-numeric: tabular-nums; }
+      th { font-weight: 700; }
+      .small { font-size: 17px; line-height: 1.45; }
+      .cream, .white { color: var(--wh-color-ink); }
+      .cream h2, .cream .black { color: var(--wh-color-blue); }
+      .cream .blue .black { color: var(--wh-color-cream); }
+      .cream .blue .black .star { color: var(--wh-color-gold); }
+      .night { background: var(--night); color: var(--house-ink); }
+      .any { --w: 64; font-family: "Anybody Variable", sans-serif; font-weight: 600; font-variation-settings: "wdth" var(--w); letter-spacing: -0.012em; line-height: 0.95; white-space: nowrap; }
+      .stack span { display: block; }
+      .tile { position: relative; display: grid; place-items: center; }
+      img { display: block; }
+    </style>
+  </head>
+  <body>
+    <section class="page blue">
+      <h1 class="black stack" style="position:absolute;left:72px;top:150px;font-size:338px" aria-label="Wattle Health"><span>Wattle</span><span>Health<b class="star">*</b></span></h1>
+      <p class="abs" style="left:80px;bottom:64px;font-weight:600">Brand guidelines, version 1.0</p>
+      <p class="abs" style="right:80px;bottom:64px;font-weight:600">A WATL venture</p>
+    </section>
+
+    <section class="page" style="padding:0;display:grid;grid-template-columns:1fr 1fr">
+      <div class="night" style="padding:72px 80px;position:relative">
+        <img src="watl/logo/watl-wordmark-on-night.svg" alt="WATL" height="40" />
+        <p class="any" style="font-size:110px;margin-top:150px">The studio</p>
+        <p class="lede" style="font-size:23px;max-width:25em">WATL designs and builds. Its letters grow with the page, and the branch grows in front of them.</p>
+        <table class="abs" style="left:80px;bottom:72px;width:640px">
+          <tr><th>Type</th><td>Anybody, Geist</td></tr>
+          <tr><th>Ground</th><td>Night</td></tr>
+          <tr><th>Image</th><td>The procedural wattle branch</td></tr>
+        </table>
+      </div>
+      <div class="blue" style="padding:72px 80px;position:relative">
+        <img src="wattle-health/logo/wattle-health-row-on-blue.svg" alt="Wattle Health" height="40" />
+        <p class="black" style="font-size:88px;margin-top:158px">The venture</p>
+        <p class="lede" style="font-size:23px;max-width:25em">Wattle Health is the studio's own. It is loud, flat and printed, and for now it says almost nothing.</p>
+        <table class="abs" style="left:80px;bottom:72px;width:640px">
+          <tr><th>Type</th><td>Wattle Black, Geist</td></tr>
+          <tr><th>Ground</th><td>Blue, then gold</td></tr>
+          <tr><th>Image</th><td>The starburst</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page gold">
+      <p class="black abs" aria-hidden="true" style="right:-70px;top:-10px;font-size:1240px;line-height:1">*</p>
+      <h2>A bloom<br />and a footnote</h2>
+      <p class="lede" style="max-width:19em;color:var(--wh-color-ink)">The asterisk in Wattle Black is a wattle flower. It is also the mark that says there is more to this, further down.</p>
+      <ul class="abs" style="left:80px;bottom:72px;width:600px;color:var(--wh-color-ink)">
+        <li>It follows the name. It never leads.</li>
+        <li>One gold starburst to a surface, plus the small one that opens a footnote.</li>
+        <li>Twelve rays, straight cut, taken from the font. Never redrawn.</li>
+        <li>If there is an asterisk, there is a footnote.</li>
+      </ul>
+    </section>
+
+    <section class="page cream">
+      <h2>Lockups</h2>
+      <div class="cols" style="grid-template-columns:1.55fr 1fr;gap:24px;margin-top:48px;height:600px">
+        <div class="tile blue"><img src="wattle-health/logo/wattle-health-stacked-on-blue.svg" alt="Stacked lockup, cream with a gold starburst on blue" width="640" /></div>
+        <div style="display:grid;gap:24px;grid-template-rows:1fr 1fr 1fr">
+          <div class="tile gold"><img src="wattle-health/logo/wattle-health-row-on-cream.svg" alt="Row lockup, blue on gold" width="420" /></div>
+          <div class="tile" style="border:1px solid #17264433"><img src="wattle-health/logo/wattle-health-row-on-cream.svg" alt="Row lockup, blue on cream" width="420" /></div>
+          <div class="tile" style="background:#fff"><img src="wattle-health/logo/wattle-health-row-black.svg" alt="Row lockup, black on white" width="420" /></div>
+        </div>
+      </div>
+      <p style="margin-top:28px;max-width:62em">Stacked is the first choice. Use the row where height is short. The starburst is gold only on blue; everywhere else the lockup is one&nbsp;colour.</p>
+    </section>
+
+    <section class="page cream">
+      <h2>Space and size</h2>
+      <div class="cols" style="grid-template-columns:1.2fr 1fr;margin-top:64px">
+        <figure>
+          <svg viewBox="-700 -700 8300 4000" width="780" role="img" aria-label="Clear space of half a cap height on every side of the stacked lockup">
+            <rect x="-600" y="-600" width="8063" height="3776" fill="none" stroke="#144eac" stroke-width="10" stroke-dasharray="60 40" />
+            <image href="wattle-health/logo/wattle-health-stacked-on-cream.svg" x="0" y="0" width="6863" height="2576" />
+            <g fill="#ffcc3e" transform="translate(-600 -600) scale(.5)"><use href="#burst" /></g>
+            <g fill="#ffcc3e" transform="translate(6863 2576) scale(.5)"><use href="#burst" /></g>
+            <defs><g id="burst"></g></defs>
+          </svg>
+          <p style="margin-top:12px;max-width:34em">Clear space is half a starburst on every side. Nothing enters it, including the edge of the page.</p>
+        </figure>
+        <div>
+          <table>
+            <tr><th>Lockup</th><th>Smallest on screen</th></tr>
+            <tr><td>Stacked</td><td>120 px wide</td></tr>
+            <tr><td>Row</td><td>200 px wide</td></tr>
+            <tr><td>Starburst</td><td>16 px</td></tr>
+            <tr><td>App icon</td><td>32 px, always on blue</td></tr>
+          </table>
+          <p style="margin-top:36px">In print, the smallest size depends on the stock. Print page two of <b>Wattle-Proof.pdf</b> at 100% on the real paper, read it at the real distance, and write down the smallest capital that holds its openings.</p>
+          <p style="margin-top:20px">Until that test is done, treat 3 mm capitals as the floor.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" style="padding:0;display:grid;grid-template-columns:2.4fr 1.2fr 1.2fr .8fr">
+      <div class="blue" style="padding:72px 80px;position:relative"><h2>Blue</h2><p class="lede">The ground. Most surfaces are this and nothing else.</p><p class="abs" style="left:80px;bottom:64px;font-weight:600">#144EAC<br />20, 78, 172</p></div>
+      <div class="gold" style="padding:72px 40px;position:relative;color:var(--wh-color-ink)"><h2 style="color:var(--wh-color-blue)">Gold</h2><p style="margin-top:24px">The starburst, and the ground once it opens.</p><p class="abs" style="left:40px;bottom:64px;font-weight:600">#FFCC3E<br />255, 204, 62</p></div>
+      <div class="cream" style="padding:72px 40px;position:relative"><h2>Cream</h2><p style="margin-top:24px">Paper, and type on blue. Not white.</p><p class="abs" style="left:40px;bottom:64px;font-weight:600">#FFF8E8<br />255, 248, 232</p></div>
+      <div style="padding:72px 32px;position:relative;background:var(--wh-color-ink);color:var(--wh-color-cream)"><h2>Ink</h2><p style="margin-top:24px">Small text on cream or gold.</p><p class="abs" style="left:32px;bottom:64px;font-weight:600">#172644<br />23, 38, 68</p></div>
+    </section>
+
+    <section class="page cream">
+      <h2>What goes on what</h2>
+      <div class="cols" style="grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px" id="pairs"></div>
+      <p style="margin-top:36px;max-width:60em">Ratios are WCAG 2 contrast. Deep blue <b>#11439A</b> on blue is the exception by design: it is the unlit name, it is always repeated somewhere legible, and it never carries anything a reader needs. The values are for screens. No ink formula has been proofed yet.</p>
+    </section>
+
+    <section class="page blue">
+      <h2 style="font-size:150px">Wattle Black</h2>
+      <p class="black" aria-label="Capitals, lowercase, figures and punctuation" style="font-size:92px;line-height:1.2;margin-top:36px;white-space:nowrap">ABCDEFGHIJKLMNOPQRS<br />TUVWXYZabcdefghijklm<br />nopqrstuvwxyz0123456<br />789!?&amp;@#$%()<span class="star">*</span>éñöç€→</p>
+      <p class="abs" style="left:80px;bottom:64px;max-width:46em">One weight, 900. 193 characters: printable ASCII, Western European accents, arrows. Every counter is cut square and every outer corner is turned.</p>
+    </section>
+
+    <section class="page cream">
+      <h2>How it is built</h2>
+      <svg class="abs" style="left:80px;top:180px" width="900" height="560" viewBox="0 0 900 560" role="img" aria-label="Metric lines on the word Hag">
+        <text x="0" y="400" font-family="Wattle Black" font-weight="900" font-size="400" fill="#144eac">Hag</text>
+        <g stroke="#172644" stroke-width="1.5"><path d="M0 100H1000M0 168.75H1000M0 400H1000M0 487.5H1000" stroke-dasharray="6 5" /></g>
+      </svg>
+      <div class="abs small" style="left:996px;top:180px;font-weight:600">
+        <span class="abs" style="top:88px;white-space:nowrap">Caps 1200</span><span class="abs" style="top:157px;white-space:nowrap">Lowercase 925</span><span class="abs" style="top:388px;white-space:nowrap">Baseline 0</span><span class="abs" style="top:475px;white-space:nowrap">Descent −350</span>
+      </div>
+      <table class="abs" style="right:80px;top:200px;width:330px">
+        <tr><th>Units per em</th><td>1600</td></tr>
+        <tr><th>Cap height</th><td>0.75 em</td></tr>
+        <tr><th>x-height</th><td>0.578 em</td></tr>
+        <tr><th>x to cap</th><td>0.77</td></tr>
+        <tr><th>Ascent</th><td>1.0 em</td></tr>
+        <tr><th>Starburst</th><td>1 cap square</td></tr>
+        <tr><th>Kern pairs</th><td>192</td></tr>
+      </table>
+      <p class="abs" style="left:80px;bottom:64px;max-width:56em">The face began as lettering for a print roller, so its capitals are measured in millimetres: set at 45.35 pt they are exactly 12 mm high. The lowercase is tall, which is why a word in mixed case still reads as a block.</p>
+    </section>
+
+    <section class="page cream">
+      <h2>Setting it</h2>
+      <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:52px;gap:56px 72px">
+        <div><p class="black" style="font-size:104px;height:190px"><span>Wattle<br />Health</span></p><h3 style="margin-top:20px">Tight when stacked</h3><p>Line height 0.86 for a lockup of two lines with no descenders above. 1.15 for anything else.</p></div>
+        <div><p class="black" style="font-size:104px;height:190px;letter-spacing:.08em;opacity:.38">Wattle<br />Health</p><h3 style="margin-top:20px">Never tracked</h3><p>Tracking is zero and kerning is on. The spacing is part of the drawing.</p></div>
+        <div><p class="black" style="font-size:32px;height:110px;line-height:1.15;display:flex;align-items:end">Thirty-two pixels is the floor</p><h3 style="margin-top:20px">Never small</h3><p>Below 32 px on screen the openings in a and e close. Change to Geist instead.</p></div>
+        <div><p class="black" style="font-size:64px;height:110px;line-height:1.15;display:flex;align-items:end">Wattle, not WATTLE</p><h3 style="margin-top:20px">Mixed case first</h3><p>Capitals belong to the roller tape and to addresses. Names and sentences take a capital and then lowercase.</p></div>
+      </div>
+    </section>
+
+    <section class="page" style="padding:0;display:grid;grid-template-columns:1fr 1fr">
+      <div class="cream" style="padding:72px 80px">
+        <h2>Beside it</h2>
+        <p style="font-size:168px;font-weight:700;line-height:1;letter-spacing:-.04em;margin-top:70px;color:var(--wh-color-blue)">Geist</p>
+        <p class="lede" style="font-size:23px">Everything Wattle Black should not say. Labels at 600, text at 400, sentence case, 14 px and up. It replaces the Helvetica used as a stand-in on the type proof.</p>
+        <table style="margin-top:44px">
+          <tr><th>Label</th><td>14 px, 600, line height 1.2</td></tr>
+          <tr><th>Text</th><td>17 to 20 px, 400, line height 1.5</td></tr>
+          <tr><th>Lead</th><td>23 to 26 px, 400, line height 1.4</td></tr>
+        </table>
+      </div>
+      <div class="night" style="padding:72px 80px">
+        <h2 class="any" style="font-size:80px;font-weight:600;color:inherit">The studio's pair</h2>
+        <div style="margin-top:36px" aria-label="Anybody at widths 50, 90 and 150">
+          <p class="any" style="--w:50;font-size:168px;line-height:.9">Anybody</p>
+          <p class="any" style="--w:90;font-size:112px;line-height:1">Anybody</p>
+          <p class="any" style="--w:150;font-size:62px;line-height:1.1">Anybody</p>
+        </div>
+        <p class="lede" style="font-size:23px">One weight, every width. A line is set as low and wide as the measure allows, then drawn upward. WATL never uses Wattle Black for its own words, and Wattle Health never uses Anybody.</p>
+        <table style="margin-top:28px">
+          <tr><th>Statement</th><td>Every line fills the measure, width 50 to 150</td></tr>
+          <tr><th>Title</th><td>Width 64 at rest, opens under the hand</td></tr>
+          <tr><th>Wordmark</th><td>Width 150, weight 600</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="page night" style="padding:0">
+      <img class="abs" src="../public/assets/wattle-golden-poster.webp" alt="The procedural golden wattle branch in flower" style="right:0;top:0;width:1440px;height:900px;object-fit:cover" />
+      <div class="abs" style="left:80px;top:72px;width:640px">
+        <p class="any" style="font-size:110px">The studio's<br />ground</p>
+        <p class="lede" style="font-size:23px;max-width:22em">Night, ink and two golds. The branch supplies every other colour, so nothing else on the page competes with it.</p>
+      </div>
+      <div class="abs" style="left:80px;bottom:72px;display:flex;gap:18px;font-size:16px;line-height:1.5">
+        <div style="width:138px"><div style="height:92px;background:#090909;border:1px solid #f2f0e829"></div><p style="font-size:16px;margin-top:10px">Night<br />#090909</p></div>
+        <div style="width:138px"><div style="height:92px;background:#f2f0e8"></div><p style="font-size:16px;margin-top:10px">Ink<br />#F2F0E8</p></div>
+        <div style="width:138px"><div style="height:92px;background:#b59a4d"></div><p style="font-size:16px;margin-top:10px">Gold<br />#B59A4D</p></div>
+        <div style="width:138px"><div style="height:92px;background:#e9c85a"></div><p style="font-size:16px;margin-top:10px">Bright<br />#E9C85A</p></div>
+      </div>
+    </section>
+
+    <section class="page cream" style="padding:0">
+      <div id="tape" aria-hidden="true"></div>
+      <div class="abs cream" style="left:0;bottom:0;width:820px;padding:44px 48px 60px 80px">
+        <h2>The roller</h2>
+        <p style="margin-top:20px">A single line of capitals and a starburst, repeating every 175.15 mm with 12 mm letters. It runs edge to edge, on tape, tissue, walls or the side of a box. One colour, no gaps, no second message. The production outline is <b>typeface/Imprint.svg</b>.</p>
+      </div>
+    </section>
+
+    <section class="page blue">
+      <h2>It rolls</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,464px);gap:24px;margin-top:48px" id="frames">
+        <div class="frame"><p class="black unlit stack"><span>Wattle</span><span>Health</span></p><div class="lens" data-x="110" data-y="148" data-r="118"><p class="black stack"><span>Wattle</span><span>Health</span></p></div></div>
+        <div class="frame"><p class="black unlit stack"><span>Wattle</span><span>Health</span></p><div class="lens" data-x="262" data-y="148" data-r="118" data-turn="74"><p class="black stack"><span>Wattle</span><span>Health</span></p></div></div>
+        <div class="frame"><p class="black unlit stack"><span>Wattle</span><span>Health</span></p><div class="lens" data-x="407" data-y="189" data-r="36" data-turn="120"></div></div>
+      </div>
+      <style>
+        .frame { position: relative; height: 296px; overflow: hidden; background: var(--wh-color-blue); outline: 1px solid #fff8e840; }
+        .frame p { position: absolute; left: 28px; top: 66px; font-size: 96px; }
+      </style>
+      <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:40px">
+        <p>The name is always there, one tone off its ground. The starburst is the only light, and it is an opening, not an object laid on top.</p>
+        <p>It turns by the distance it travels, as a wheel would. It never spins in place, pulses or glows.</p>
+        <p>One pass in 2.7 seconds, then it stops where the asterisk belongs. With reduced motion it is simply there.</p>
+      </div>
+      <p class="abs" style="left:80px;bottom:64px">Curves and springs come from <b>src/motion/tokens.ts</b>, the same file the studio's site uses.</p>
+    </section>
+
+    <section class="page gold">
+      <h2>What it says</h2>
+      <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:56px;color:var(--wh-color-ink)">
+        <div>
+          <p class="black" style="font-size:80px;line-height:1.15;color:var(--wh-color-blue)">* Coming soon.<br />* In bud.</p>
+          <p class="lede" style="max-width:24em">Two lines, both footnotes. Nothing explains them.</p>
+        </div>
+        <ul>
+          <li><b>Say less than you know.</b> The name, the footnote, the studio. Stop there.</li>
+          <li><b>Be plain.</b> Short, ordinary words. No riddles, no countdown, no "revolutionary".</li>
+          <li><b>Make no claim.</b> Not what it treats, who it is for or when it opens, until each is settled. Health advertising in Australia is regulated, so clear any claim before it is printed.</li>
+          <li><b>Write the name in full.</b> Wattle Health. Never WH, never Wattle on its own, which reads as the studio.</li>
+          <li><b>Keep dots off it.</b> The starburst is a flower from a typeface. It is never tiled into anything resembling Aboriginal dot painting, which belongs to particular people and Country.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="page cream">
+      <h2>In use</h2>
+      <div class="abs" style="left:80px;top:196px;display:flex;gap:24px;align-items:flex-start">
+        <img src="wattle-health/social/story-1080x1920.png" alt="Story artwork" height="560" />
+        <img src="wattle-health/social/post-1080x1350.png" alt="Post artwork" height="560" />
+        <div style="display:grid;gap:24px">
+          <img src="wattle-health/social/og-1200x630.png" alt="Link preview artwork" width="629" />
+          <div style="display:flex;gap:24px">
+            <img src="wattle-health/social/avatar-1080.png" alt="Avatar" height="206" />
+            <div class="blue tile" style="width:337px;height:206px"><img src="wattle-health/logo/wattle-health-stacked-on-blue.svg" alt="Teaser card front" width="270" /></div>
+          </div>
+        </div>
+      </div>
+      <p class="abs" style="left:80px;bottom:56px">Story, post, link preview, avatar and the 90 × 55 mm teaser card. All ready to use in <b>brand/wattle-health</b>.</p>
+    </section>
+
+    <script type="module">
+      const pairs = [["#fff8e8", "#144eac"], ["#ffcc3e", "#144eac"], ["#144eac", "#ffcc3e"], ["#144eac", "#fff8e8"], ["#172644", "#fff8e8"], ["#172644", "#ffcc3e"], ["#ffcc3e", "#fff8e8"], ["#11439a", "#144eac"]];
+      const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const names = { "#fff8e8": "Cream", "#144eac": "Blue", "#ffcc3e": "Gold", "#172644": "Ink", "#11439a": "Deep blue" };
+      document.getElementById("pairs").innerHTML = pairs.map(([fg, bg]) => {
+        const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+        const ratio = (a + 0.05) / (b + 0.05);
+        const use = ratio >= 4.5 ? "Any text" : fg === "#11439a" ? "Unlit name only" : "Never";
+        const mark = fg === "#172644" ? `<p style="font-size:44px;font-weight:600;line-height:1">Aa</p>` : `<p class="black" style="font-size:72px;color:${fg}">Aa*</p>`;
+        return `<div><div class="tile" style="height:170px;background:${bg};color:${fg};${bg === "#fff8e8" ? "border:1px solid #17264433" : ""}">${mark}</div><p style="margin-top:12px"><b>${names[fg]} on ${names[bg].toLowerCase()}</b><br />${ratio.toFixed(1)}:1. ${use}</p></div>`;
+      }).join("");
+      const tape = document.getElementById("tape");
+      tape.innerHTML = Array.from({ length: 9 }, (_, i) => `<p class="black" style="font-size:134px;line-height:.78;white-space:nowrap;margin-left:${-((i * 517) % 1467)}px">${"WATTLEHEALTH.AU*".repeat(4)}</p>`).join("");
+      document.querySelector("#burst").innerHTML = `<path d="${(await (await fetch("wattle-health/logo/starburst-gold.svg")).text()).match(/ d="([^"]+)"/)[1]}"/>`;
+    </script>
+    <script type="module" src="aperture.js"></script>
+  </body>
+</html>

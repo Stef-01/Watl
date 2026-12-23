@@ -16,11 +16,11 @@ is loaded from a model file; the plant renders from rules.
 | --- | --- |
 | React 19 + Vite | The document, the chrome and the sections |
 | React Three Fiber + drei | Owns the renderer, camera and frame loop; the engine's scene graph is mounted as a primitive. drei renders a procedural light-former environment for image-based lighting and trades pixel ratio for frame rate with `PerformanceMonitor` |
-| `@react-three/postprocessing` | One composer: depth of field (hero close-up), thresholded bloom, radial chromatic aberration, neutral tone mapping, SMAA |
+| `@react-three/postprocessing` | One composer: a lens pass (camera motion blur, close-up depth of field), thresholded bloom, radial chromatic aberration, neutral tone mapping, SMAA |
 | GSAP + ScrollTrigger + CustomEase + SplitText | The pinned arrival scrub, section reveals, camera poses, the ground dissolve |
 | Lenis | Smoothed native scrolling, driven from the GSAP ticker so scrub and scroll share a frame |
 | zustand | The page's shared state; the scene writes to it only on change |
-| The engine (`src/scene/engine/`) | The botany, untouched from the original single-file site, minus its renderer |
+| The engine (`src/scene/engine/`) | The botany: L-system, growth, and the flower, drawn stamen by stamen |
 
 `docs/REVAMP.md` is the art-direction contract: every number in the motion
 system, the camera poses, and the post-processing settings, with the reasons.
@@ -62,12 +62,18 @@ runs 0.2 → 1 across the first 52 % of the pin while the camera tracks the
 rising tip; the bloom wave then opens the heads bottom-up, each head running
 its eight acts over 18 % of the pin; the camera comes in to the densest raceme
 with depth of field rising and falling inside the act, and settles to the
-authored portrait by 90 %. The headline, the practice line and the bloom line
-are choreographed on the same timeline, so type and branch never drift.
+authored portrait by 90 %. The type sits *behind* the canvas, so the branch
+grows in front of the letters. It is set in a variable-width face and drawn
+upward by the same timeline, from a low wide line to the height of the frame.
 
 **Sections** take the camera when they enter — a tweened pose on the heavy
-settle curve over 1.6 s — and hand it back when they leave. Practice rows
-nudge the azimuth on hover; client rows warm the branch's selection light.
+settle curve over 1.6 s — and hand it back when they leave. A practice or
+client line opens to the width of its column under the hand; practice nudges
+the azimuth and clients warm the branch's selection light. Healthy Futures
+leaves the night for daylight, with no branch at all.
+
+**The end is a rack focus.** The camera goes in close, then the flowers blur
+as "Help your business bloom." comes sharp.
 
 **Interaction stays on top.** A fine pointer sweeping the mature branch still
 opens buds in a four-head brush; a click opens one; a drag orbits on a spring
@@ -81,7 +87,8 @@ durations, the springs, the scrub values, the hero bands and the camera poses.
 else in `src/`.
 
 **Reduced motion** removes Lenis and the pin. The branch renders mature and
-fully open, section poses are set instantly, the arrival is a 160 ms fade.
+fully open, section poses are set instantly, nothing smears, and every title
+is set at its resting width.
 
 ## Grounds
 
@@ -124,17 +131,26 @@ maturity, deliberate opens, and completion. If WebGL is unavailable or the
 scene fails to start within eight seconds, a still of the mature branch is
 shown with an explanation and a reload.
 
+## Wattle Health and the brand package
+
+`/wattle-health` is a second page in the same build: a coming-soon page for
+the studio's own venture, with none of the 3D. `brand/` holds the typeface,
+logos, tokens, artwork and a 16-page guide. Start at `brand/README.md`.
+
 ## Layout of the repository
 
 ```
 index.html                 the shell: meta, JSON-LD, first-paint ground
+wattle-health.html         the venture's coming-soon page
 src/main.tsx               fonts, styles, motion tokens → CSS, the app
 src/App.tsx                Lenis, the fixed layers, the scrolling document
 src/motion/                tokens, GSAP registration, the spring integrator, Lenis bridge
 src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
-src/ui/                    Chrome, Arrival, Practice, Clients, Contact, Footer, meters
+src/health/                the venture page: starburst aperture and its styles
+src/ui/                    Chrome, Arrival, Practice, Clients, HealthyFutures, Venture, Contact
 src/styles/                tokens, base, grounds, chrome, sections
+brand/                     typeface, logos, tokens, artwork, guidelines
 tools/                     tests, smoke test, capture loop, probes
 reference/                 the previous single-file site and the old bouquet export; never shipped
 docs/REVAMP.md             the plan and the numbers

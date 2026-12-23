@@ -1,71 +1,94 @@
 /**
- * The arrival. One pinned section, one scrubbed timeline, four lines of
- * type. The timeline tweens the `scrub` record the scene reads; the type is
- * choreographed on the same timeline so the words and the branch never drift.
+ * The arrival. One pinned stretch of scroll and one scrubbed timeline.
+ *
+ * The type lives in a fixed layer behind the canvas, so the branch grows in
+ * front of the letters. The headline starts as a low line along the ground
+ * and is drawn upward by the same scroll that raises the shoot. Each later
+ * statement takes the whole frame in turn.
  *
  * Every band below is in pin progress `t`; the numbers are `HERO` in tokens.
  */
 import { useRef } from "react";
 
-import { gsap, ScrollTrigger, SplitText, useGSAP, ease } from "../motion/gsap";
-import { DUR, HERO, POSES, SCRUB, STAGGER } from "../motion/tokens";
+import { gsap, ScrollTrigger, useGSAP, ease } from "../motion/gsap";
+import { displayReady, fitLines } from "../motion/fit";
+import { DUR, HERO, MOTION_BLUR, POSES, SCRUB } from "../motion/tokens";
 import { pose, scrub } from "../scene/scrub";
 import { useWatl } from "../state/store";
+import { smear } from "./Smear";
+
+const STATEMENTS = [
+  { key: "headline", lines: ["Technology", "design"] },
+  { key: "bloom", lines: ["Systems that", "grow into form."] },
+  { key: "slogan", lines: ["Give power", "to your ideas."] },
+];
+
+/** Share of a wide frame the later statements keep to. */
+const BESIDE_BRANCH = 0.6;
 
 export function Arrival() {
+  const typeRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLElement>(null);
   const reduced = useWatl((s) => s.reduced);
   const setHeroProgress = useWatl((s) => s.setHeroProgress);
   const setSection = useWatl((s) => s.setSection);
 
-  useGSAP(() => {
+  useGSAP((_, contextSafe) => {
     const root = ref.current;
-    if (!root) return;
-    const headline = root.querySelector<HTMLElement>(".arrival__headline");
-    const practice = root.querySelector<HTMLElement>(".arrival__practice");
-    const bloomLine = root.querySelector<HTMLElement>(".arrival__bloom");
-    const slogan = root.querySelector<HTMLElement>(".arrival__slogan");
-    if (!headline || !practice || !bloomLine || !slogan) return;
+    const type = typeRef.current;
+    if (!root || !type) return;
+    const statements = [...type.children] as HTMLElement[];
+    const [headline, bloom, slogan] = statements;
+    /* The headline takes the full measure. Once there are flowers, a wide
+       frame gives them the right-hand side. */
+    const fits = statements.map((statement) => fitLines([...statement.children] as HTMLElement[], () => ({
+      width: type.clientWidth * (statement === headline || window.innerWidth < window.innerHeight ? 1 : BESIDE_BRANCH),
+      height: window.innerHeight * 0.9,
+    })));
+    const grow = { headline: 0, bloom: 0.5, slogan: 0.4 };
+    const draw = () => {
+      fits[0].set(grow.headline);
+      fits[1].set(grow.bloom);
+      fits[2].set(grow.slogan);
+    };
+    const remeasure = () => {
+      fits.forEach((fit) => fit.measure());
+      draw();
+    };
+    remeasure();
+    window.addEventListener("resize", remeasure);
+    const off = () => window.removeEventListener("resize", remeasure);
 
     if (reduced) {
-      scrub.growth = 1;
-      scrub.bloom = 1;
-      Object.assign(scrub, {
-        distance: POSES.arrival.distance,
-        azimuth: POSES.arrival.azimuth,
-        elevation: POSES.arrival.elevation,
-        offset: POSES.arrival.offset,
-        focus: 0,
-        bokeh: 0,
-        bloomIntensity: POSES.arrival.bloomIntensity,
-      });
-      gsap.set([headline, practice, bloomLine, slogan], { clearProps: "all" });
-      gsap.set([practice, bloomLine, slogan], { opacity: 0 });
-      gsap.set(headline, { opacity: 1 });
-      gsap.from(headline, { opacity: 0, duration: DUR.fast, ease: ease("out") });
-      return;
+      Object.assign(scrub, { growth: 1, bloom: 1, focus: 0, bokeh: 0, ...POSES.arrival });
+      grow.headline = 0.35;
+      displayReady().then(remeasure);
+      gsap.set(headline, { autoAlpha: 1 });
+      gsap.set([bloom, slogan], { autoAlpha: 0 });
+      return off;
     }
 
-    const split = new SplitText(headline, { type: "lines", linesClass: "line" });
+    /* First paint: the line opens out of its own bud along the ground. */
+    gsap.set(statements, { autoAlpha: 0 });
+    displayReady().then(contextSafe!(() => {
+      remeasure();
+      /* Clipped only while it rises, or the descender loses its foot. */
+      gsap.set(headline, { autoAlpha: 1, clipPath: "inset(-20% -5% -16% -5%)" });
+      gsap.fromTo(headline.children, { yPercent: 135 }, {
+        yPercent: 0,
+        duration: DUR.title * 1.4,
+        ease: ease("settle"),
+        stagger: 0.09,
+        delay: 0.15,
+        onComplete: () => gsap.set(headline, { clearProps: "clipPath" }),
+      });
+    }));
 
-    /* Arrival: the wordmark composes in Chrome; here the headline lines fade
-       up, quietly, a line at a time. The shoot's pre-growth is started by the
-       scene itself the moment it is ready, so it is never clobbered by a
-       build. */
-    gsap.set(headline, { opacity: 1 });
-    gsap.from(split.lines, {
-      opacity: 0,
-      y: 12,
-      duration: DUR.title,
-      ease: ease("settle"),
-      stagger: STAGGER.lines,
-      delay: 0.35,
-    });
     const portrait = window.innerWidth < 720;
     const pinVh = portrait ? HERO.pinVhMobile : HERO.pinVh;
-
     const timeline = gsap.timeline({
       defaults: { ease: "none" },
+      onUpdate: draw,
       scrollTrigger: {
         trigger: root,
         start: "top top",
@@ -88,15 +111,11 @@ export function Arrival() {
     });
 
     /* The branch: growth across the first band, then the wave. Both are
-       linear in t; the botanical curves live in the engine. */
-    /* immediateRender is off so creating the timeline does not stamp the
-       pre-growth value over the arrival tween; the first scroll takes over. */
+       linear in t; the botanical curves live in the engine. immediateRender
+       is off so creating the timeline does not stamp the pre-growth value
+       over the arrival tween. */
     timeline.fromTo(scrub, { growth: HERO.preGrowth }, { growth: 1, duration: HERO.growthEnd, immediateRender: false }, 0);
-    /* The wave reads pin progress directly; its bands (WAVE in the engine)
-       are authored in the same t-space as the camera acts above. */
     timeline.fromTo(scrub, { bloom: 0 }, { bloom: 1, duration: 1 }, 0);
-    /* The camera holds a wider frame while the shoot rises and comes in to
-       the authored portrait as it matures. */
     timeline.fromTo(
       scrub,
       { distance: POSES.load.distance },
@@ -131,84 +150,46 @@ export function Arrival() {
       ease: ease("inOut"),
     }, settleIn);
 
-    /* The type. Headline out, practice line in, bloom line in, slogan last,
-       everything out. Each line owns the same slot, one at a time. */
-    /* The headline leaves as a fade, no travel: it is the quiet line the
-       branch grows past. */
+    /* The type. A statement leaves the way it grew, upward, too fast to read;
+       the next is already standing when the smear clears. */
+    const leave = (element: HTMLElement, at: number, span: number) => {
+      timeline.to(smear, { arrival: MOTION_BLUR.smearMax, duration: span, ease: ease("inOut") }, at);
+      timeline.to(element, { yPercent: -34, autoAlpha: 0, duration: span, ease: ease("inOut") }, at);
+      timeline.set(smear, { arrival: 0 }, at + span);
+    };
+    const arrive = (element: HTMLElement, at: number, span: number) => {
+      timeline.fromTo(element, { yPercent: 30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: span, ease: ease("settle"), immediateRender: false }, at);
+      timeline.fromTo(smear, { arrival: MOTION_BLUR.smearMax }, { arrival: 0, duration: span, ease: ease("out"), immediateRender: false }, at);
+    };
     const [exitIn, exitOut] = HERO.headlineExit;
-    timeline.to(split.lines, {
-      opacity: 0,
-      duration: exitOut - exitIn,
-      ease: ease("inOut"),
-      stagger: STAGGER.lines * 0.5,
-    }, exitIn);
-    const [practiceIn, practiceOut] = HERO.practiceLine;
-    timeline.fromTo(practice, { opacity: 0, y: 24 }, {
-      opacity: 1,
-      y: 0,
-      duration: (practiceOut - practiceIn) * 0.5,
-      ease: ease("lift"),
-    }, practiceIn + (practiceOut - practiceIn) * 0.3);
-    timeline.to(practice, { opacity: 0, y: -16, duration: 0.06, ease: ease("inOut") }, closeIn - 0.02);
+    timeline.to(grow, { headline: 1, duration: HERO.headlineGrow, ease: ease("inOut") }, 0);
+    leave(headline, exitIn, exitOut - exitIn);
     const [bloomIn, bloomOut] = HERO.bloomLine;
+    arrive(bloom, bloomIn, bloomOut - bloomIn);
+    timeline.to(grow, { bloom: 0.85, duration: HERO.bloomExit - bloomIn }, bloomIn);
+    leave(bloom, HERO.bloomExit, 0.07);
     const [sloganIn, sloganOut] = HERO.sloganLine;
-    const sloganSpan = sloganOut - sloganIn;
-    timeline.fromTo(bloomLine, { opacity: 0, y: 24 }, {
-      opacity: 1,
-      y: 0,
-      duration: (bloomOut - bloomIn) * 0.6,
-      ease: ease("out"),
-    }, bloomIn);
-    /* The bloom line's exit takes exactly the gap before the slogan arrives,
-       so the slot is empty at the handoff and never carries two display
-       lines at once. */
-    timeline.to(bloomLine, {
-      opacity: 0,
-      y: -16,
-      duration: sloganIn - HERO.bloomExit,
-      ease: ease("inOut"),
-    }, HERO.bloomExit);
-    /* The slogan. It is the only line that arrives out of focus and settles
-       into it — `useReveal`'s blur, borrowed for the one line that should
-       feel like it resolves rather than fades up. Heavy type, so `settle`.
-       Then a held beat while the camera comes to the portrait, and out on the
-       same drift the other two leave on. */
-    timeline.fromTo(slogan, { opacity: 0, y: 24, filter: "blur(8px)" }, {
-      opacity: 1,
-      y: 0,
-      filter: "blur(0px)",
-      duration: sloganSpan * 0.3,
-      ease: ease("settle"),
-    }, sloganIn);
-    timeline.to(slogan, {
-      opacity: 0,
-      y: -16,
-      duration: sloganSpan * 0.25,
-      ease: ease("inOut"),
-    }, sloganIn + sloganSpan * 0.7);
+    arrive(slogan, sloganIn, 0.06);
+    timeline.to(grow, { slogan: 0.8, duration: sloganOut - sloganIn }, sloganIn);
+    leave(slogan, sloganOut - 0.05, 0.05);
 
     ScrollTrigger.refresh();
-    return () => {
-      split.revert();
-    };
-  }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });
+    return off;
+  }, { dependencies: [reduced], revertOnUpdate: true });
 
   return (
-    <section ref={ref} className="arrival section" id="arrival" aria-labelledby="arrival-title">
-      <div className="arrival__inner">
-        <h1 className="arrival__headline" id="arrival-title">
-          Technology <em>design</em>
-        </h1>
-        <p className="arrival__practice label">
-          Digital products · Social media strategy · Product design
-        </p>
-        <p className="arrival__bloom">
-          Systems that grow <em>into form.</em>
-        </p>
-        <p className="arrival__slogan">
-          Give power to your <em>ideas.</em>
-        </p>
+    <>
+      <div ref={typeRef} className="arrival-type smears">
+        {STATEMENTS.map(({ key, lines }) => {
+          const Tag = key === "headline" ? "h1" : "p";
+          return (
+            <Tag key={key} className="arrival-type__statement" aria-label={lines.join(" ")}>
+              {lines.map((line) => <span key={line} className="display" aria-hidden="true">{line}</span>)}
+            </Tag>
+          );
+        })}
       </div>
-    </section>
+      <section ref={ref} className="arrival" id="arrival" aria-label="WATL" />
+    </>
   );
 }

@@ -1,0 +1,5 @@
+Wattle Black   /   1.000
+Install either the OTF or TTF. Both share a font name. Look for Wattle Black or Wattle > Black. For websites keep Wattle.css and the WOFF2 together.
+Type WATTLEHEALTH.AU* with normal kerning and zero additional tracking. The asterisk is the roller starburst. At 16 mm em size (45.3543 pt), capitals are 12 mm high and the repeat is 175.15 mm. The original Imprint.svg is included for production comparison.
+193 mapped characters, including printable ASCII, selected Latin accents, symbols and arrows. Use precomposed accented Latin text. This is a single display weight. Start at 32 CSS px or larger and increase for low-resolution screens.
+Verified with fontTools, HarfBuzz and Chromium. The three exports have equivalent outlines. All 192 kerning adjustments shaped correctly. The sampled outline deviation from the roller was about 0.0065 mm at original size. Physical print, ink spread, roller transfer and OS-specific installation remain untested. Print page two at actual size.

@@ -105,7 +105,7 @@ export function GroundSwitch() {
   };
 
   return (
-    <div ref={rootRef} className="ground-switch" role="group" aria-label="Background">
+    <div ref={rootRef} className="ground-switch interface-layer" role="group" aria-label="Background">
       <span ref={nameRef} className="ground-switch__name" aria-hidden="true">{current.label}</span>
       <button
         ref={toggleRef}

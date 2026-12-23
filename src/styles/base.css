@@ -19,9 +19,10 @@ body {
 
 body {
   caret-color: var(--gold);
+  /* No background here. html already paints the night, and a second one on
+     body would cover every layer below zero: the grounds and the arrival type. */
   color: var(--ink);
-  background: var(--night);
-  font-family: var(--serif);
+  font-family: var(--text);
   font-size: 16px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -79,14 +80,26 @@ a {
   border: 0 !important;
 }
 
-.label {
-  font-family: var(--mono);
-  font-size: var(--label);
-  font-weight: 450;
-  letter-spacing: var(--label-tracking);
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--muted);
+/* Large type. --w is the width axis: every title is somewhere between a bud
+   and fully open, and the motion layer moves it. */
+.display {
+  --w: 64;
+  font-family: var(--display);
+  font-weight: 600;
+  font-variation-settings: "wdth" var(--w);
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.is-smeared .smears {
+  filter: url("#smear");
 }
 
 .noscript-message {
@@ -95,22 +108,5 @@ a {
   inset: auto 1.5rem 1.5rem;
   margin: 0;
   color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-}
-
-/* The authored single-stroke arrow. */
-.arrow {
-  display: block;
-  width: 0.72em;
-  height: 0.72em;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  stroke-width: 1.15;
-  transition:
-    transform var(--duration-fast) var(--ease-lift),
-    color var(--duration-fast) ease;
+  font-size: var(--small);
 }

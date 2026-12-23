@@ -80,13 +80,9 @@ export interface SpringConfig {
 }
 
 export const SPRING = {
-  magnet: { stiffness: 260, damping: 24, mass: 0.9 },
   drift: { stiffness: 42, damping: 22, mass: 1.4 },
   orbit: { stiffness: 38, damping: 14, mass: 1.6 },
 } as const satisfies Record<string, SpringConfig>;
-
-/** Pointer magnetism: reach in px and the furthest a control leans. */
-export const MAGNET = { reach: 130, maxPull: 18 } as const;
 
 /** Pointer parallax ranges as a fraction of the viewport. */
 export const PARALLAX = {
@@ -112,13 +108,14 @@ export const HERO = {
   pinVhMobile: 340,
   preGrowth: 0.28,
   growthEnd: 0.52,
-  headlineExit: [0.16, 0.32],
-  practiceLine: [0.34, 0.48],
+  /** The headline rises with the shoot, then smears upward and is gone. */
+  headlineGrow: 0.36,
+  headlineExit: [0.4, 0.5],
   closeup: [0.55, 0.9],
-  bloomLine: [0.58, 0.72],
-  /** The bloom line leaves early enough that it never shares the slot with
-   *  the slogan: all three display lines occupy one optical position. */
-  bloomExit: 0.76,
+  bloomLine: [0.54, 0.62],
+  /** The bloom line leaves early enough that it never shares the frame with
+   *  the slogan: all three statements occupy it one at a time. */
+  bloomExit: 0.72,
   dof: [0.6, 0.8],
   settle: [0.9, 1],
   /**
@@ -142,11 +139,11 @@ export interface CameraPose {
 export const POSES = {
   load: { distance: 1.34, azimuth: 24, elevation: 4.5, offset: 0.38, bloomIntensity: 0.42 },
   grown: { distance: 1.06, azimuth: 24, elevation: 4.5, offset: 0.38, bloomIntensity: 0.42 },
-  closeup: { distance: 0.62, azimuth: 40, elevation: 9, offset: 0.2, bloomIntensity: 0.5 },
+  closeup: { distance: 0.62, azimuth: 40, elevation: 9, offset: 0.24, bloomIntensity: 0.5 },
   arrival: { distance: 1.06, azimuth: 30, elevation: 4.5, offset: 0.38, bloomIntensity: 0.42 },
   practice: { distance: 1.1, azimuth: 24, elevation: 4.5, offset: 0.42, bloomIntensity: 0.42 },
   clients: { distance: 0.92, azimuth: 46, elevation: 8, offset: 0.44, bloomIntensity: 0.46 },
-  contact: { distance: 1.25, azimuth: 18, elevation: 2, offset: 0.3, bloomIntensity: 0.62 },
+  contact: { distance: 0.44, azimuth: 40, elevation: 9, offset: 0.02, bloomIntensity: 0.6 },
 } as const satisfies Record<string, CameraPose>;
 
 export type PoseKey = keyof typeof POSES;
@@ -172,9 +169,9 @@ export const FX = {
     y: 0.0011,
     modulationOffset: 0.4,
   },
+  /** Blur radius at full bokeh, as a share of the frame height. */
   dof: {
-    focalLength: 0.02,
-    bokehMax: 2.2,
+    bokehMax: 0.011,
   },
   vignette: {
     offset: 0.28,
@@ -193,6 +190,20 @@ export const LIGHT_RIG = {
   bounce: 0.6,
   sky: 0.5,
 } as const;
+
+/** The rack focus at the end: the branch leaves focus as the words arrive. */
+export const FINALE = {
+  /** Where in the section's travel the pull starts and lands. */
+  from: 0.04,
+  to: 0.62,
+} as const;
+
+/** Motion blur. `smear` is px of vertical blur per px/frame of scroll on the
+ *  type; `streak` scales the camera's own screen-space velocity. */
+export const MOTION_BLUR = { smear: 0.34, smearMax: 26, streak: 0.85, zoom: 0.9 } as const;
+
+/** The width axis: letters in bud, and at rest. */
+export const WIDTH = { bud: 50, rest: 64 } as const;
 
 /** Selection light on a hovered client row. */
 export const SELECTION_LIGHT = { intensity: 0.18, duration: 0.4 } as const;

@@ -1,0 +1,14 @@
+/* Written by tools/brand/build.py from brand/tokens.json. Edit that file. */
+:root {
+  --wh-color-blue: #144eac;
+  --wh-color-blue-deep: #11439a;
+  --wh-color-gold: #ffcc3e;
+  --wh-color-cream: #fff8e8;
+  --wh-color-ink: #172644;
+  --wh-font-display: "Wattle Black", "Arial Black", sans-serif;
+  --wh-font-text: "Geist Variable", "Helvetica Neue", Arial, sans-serif;
+  --wh-size-display-min: 32px;
+  --wh-size-label: 14px;
+  --wh-leading-display: 0.86;
+  --wh-leading-running: 1.15;
+}

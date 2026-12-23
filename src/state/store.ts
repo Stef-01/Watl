@@ -75,8 +75,6 @@ interface WatlStore {
   finale: boolean;
   tune: boolean;
   qa: boolean;
-  hoveredClient: number;
-  hoveredPractice: number;
 
   setSceneState(state: SceneState, error?: string | null): void;
   setProfile(profile: ProfileId): void;
@@ -93,8 +91,6 @@ interface WatlStore {
   setSection(section: Section): void;
   setHeroProgress(progress: number): void;
   setFinale(finale: boolean): void;
-  setHoveredClient(index: number): void;
-  setHoveredPractice(index: number): void;
 }
 
 function readQuery(): URLSearchParams {
@@ -123,8 +119,6 @@ export const useWatl = create<WatlStore>((set) => ({
   finale: false,
   tune: query.get("tune") === "1" || (import.meta.env.DEV && query.get("tune") !== "0"),
   qa: query.get("qa") === "1",
-  hoveredClient: -1,
-  hoveredPractice: -1,
 
   setSceneState: (sceneState, sceneError = null) => set({ sceneState, sceneError }),
   setProfile: (profile) => set({ profile }),
@@ -145,8 +139,6 @@ export const useWatl = create<WatlStore>((set) => ({
     Math.abs(s.heroProgress - heroProgress) < 0.002 ? s : { heroProgress }
   )),
   setFinale: (finale) => set({ finale }),
-  setHoveredClient: (hoveredClient) => set({ hoveredClient }),
-  setHoveredPractice: (hoveredPractice) => set({ hoveredPractice }),
 }));
 
 export const pageQuery = query;

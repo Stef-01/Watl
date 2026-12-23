@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta id="theme-color" name="theme-color" content="#144eac" />
+    <meta name="description" content="Wattle Health. A WATL venture. Coming soon." />
+    <link rel="canonical" href="https://watl-three.vercel.app/wattle-health" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_AU" />
+    <meta property="og:site_name" content="Wattle Health" />
+    <meta property="og:title" content="Wattle Health*" />
+    <meta property="og:description" content="* Coming soon." />
+    <meta property="og:url" content="https://watl-three.vercel.app/wattle-health" />
+    <meta property="og:image" content="https://watl-three.vercel.app/assets/wattle-health-og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A gold starburst on blue. Part of a name shows through it." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <title>Wattle Health* Coming soon</title>
+    <link rel="icon" href="/assets/wattle-health-icon.svg" type="image/svg+xml" />
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/src/health/health.css" />
+  </head>
+  <body>
+    <main class="health" id="health" data-open="false">
+      <h1 class="name" aria-label="Wattle Health">
+        <span aria-hidden="true">Wattle</span>
+        <span aria-hidden="true">Health<i class="name__star" id="star-home">*</i></span>
+      </h1>
+
+      <!-- The same name on the bloom's own ground, seen only through the
+           starburst. main.ts writes its clip-path. -->
+      <div class="bloom" id="bloom" aria-hidden="true">
+        <p class="name">
+          <span>Wattle</span>
+          <span>Health<i class="name__star">*</i></span>
+        </p>
+      </div>
+
+      <button class="health__open" id="open" type="button" aria-pressed="false" aria-label="Open the bloom"></button>
+
+      <p class="health__label health__label--name">Wattle Health</p>
+      <p class="health__note" id="note" role="status">
+        <span aria-hidden="true">*</span> <span id="note-text">Coming soon.</span>
+      </p>
+      <a class="health__label health__label--by" href="/">A WATL venture</a>
+    </main>
+    <script type="module" src="/src/health/main.ts"></script>
+  </body>
+</html>

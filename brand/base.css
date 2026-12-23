@@ -1,0 +1,47 @@
+/* Shared by guidelines.html and artwork.html. Fonts come from node_modules,
+   so run `npm install` before opening either file directly. */
+@import "typeface/wattle-black.css";
+@import "wattle-health/tokens.css";
+@import "../node_modules/@fontsource-variable/geist/wght.css";
+@import "../node_modules/@fontsource-variable/anybody/wdth.css";
+
+:root {
+  --night: #090909;
+  --house-ink: #f2f0e8;
+  --house-gold: #b59a4d;
+  --house-gold-bright: #e9c85a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--wh-color-ink);
+  font-family: var(--wh-font-text);
+  -webkit-font-smoothing: antialiased;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.black {
+  font-family: var(--wh-font-display);
+  font-weight: 900;
+  line-height: var(--wh-leading-display);
+  letter-spacing: 0;
+  font-kerning: normal;
+}
+
+.blue { background: var(--wh-color-blue); color: var(--wh-color-cream); }
+.gold { background: var(--wh-color-gold); color: var(--wh-color-blue); }
+.cream { background: var(--wh-color-cream); color: var(--wh-color-blue); }
+.star { color: var(--wh-color-gold); }
+
+/* The aperture, drawn still: two copies of one setting, the upper clipped to
+   the starburst. aperture.js writes the polygon from data-x, data-y, data-r. */
+.lens { position: absolute; inset: 0; background: var(--wh-color-gold); }
+.lens .black { color: var(--wh-color-blue); }
+.unlit { color: var(--wh-color-blue-deep); }

@@ -1,0 +1,9 @@
+/* Wattle Black. One weight, display only. Import this file; never redeclare
+   the face elsewhere. */
+@font-face {
+  font-family: "Wattle Black";
+  src: url("./Wattle-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

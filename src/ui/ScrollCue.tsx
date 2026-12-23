@@ -27,7 +27,7 @@ export function ScrollCue() {
   return (
     <div ref={ref} className="scroll-cue interface-layer" aria-hidden="true" data-gone={gone ? "true" : "false"}>
       <div className="scroll-cue__inner">
-        <span className="scroll-cue__label">Scroll to grow</span>
+        <span>Scroll to grow</span>
         <span className="scroll-cue__line"><span /></span>
       </div>
     </div>

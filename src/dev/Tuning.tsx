@@ -26,7 +26,7 @@ export function Tuning() {
       chromatic: { value: FX.chromatic.x, min: 0, max: 0.005, step: 0.0001 },
     }),
     "Depth of field": folder({
-      bokehMax: { value: FX.dof.bokehMax, min: 0, max: 6, step: 0.05 },
+      bokehMax: { value: FX.dof.bokehMax, min: 0, max: 0.03, step: 0.0005 },
     }),
     Emissive: folder({
       emissiveGain: { value: FX.emissiveGain, min: 0.5, max: 4, step: 0.02 },

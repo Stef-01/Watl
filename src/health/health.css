@@ -1,0 +1,196 @@
+/* Wattle Health, before it opens.
+
+   The name is there from the first frame, one tone off the blue it sits on.
+   The starburst is the only place it can be read: a gold ground, clipped to
+   the typeface's own asterisk, carrying the same name in the same position. */
+@import "../../brand/typeface/wattle-black.css";
+@import "../../brand/wattle-health/tokens.css";
+@import "@fontsource-variable/geist/wght.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--wh-color-blue);
+}
+
+body {
+  overflow: hidden;
+  color: var(--wh-color-cream);
+  font-family: var(--wh-font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.health {
+  --pad: clamp(1.25rem, 3vw, 3rem);
+  --pad-top: max(var(--pad), env(safe-area-inset-top));
+  --pad-right: max(var(--pad), env(safe-area-inset-right));
+  --pad-bottom: max(var(--pad), env(safe-area-inset-bottom));
+  --pad-left: max(var(--pad), env(safe-area-inset-left));
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* "Health*" is 4.34 em wide, so 21.5vw fills the measure at any width. The
+   height term keeps both lines clear of the corners on a short screen. */
+.name {
+  position: absolute;
+  top: 50%;
+  left: var(--pad-left);
+  margin: 0;
+  font-family: var(--wh-font-display);
+  font-size: min(21.5vw, 34vh);
+  font-weight: 900;
+  line-height: var(--wh-leading-display);
+  font-kerning: normal;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--wh-color-cream);
+  transform: translateY(-50%);
+}
+
+.name > span {
+  display: block;
+}
+
+.name__star {
+  font-style: normal;
+  color: var(--wh-color-gold);
+}
+
+/* With the script running, the letters go down to one tone off the ground and
+   the live starburst takes over from the printed one. */
+.js h1.name {
+  color: var(--wh-color-blue-deep);
+}
+
+.js .name__star {
+  color: transparent;
+}
+
+.bloom {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: var(--wh-color-gold);
+  pointer-events: none;
+}
+
+.bloom .name {
+  color: var(--wh-color-blue);
+}
+
+.health__open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.health__open:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -0.75rem;
+}
+
+.health__label,
+.health__note {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+
+.health__label {
+  font-size: var(--wh-size-label);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.health__label--name {
+  top: var(--pad-top);
+  left: var(--pad-left);
+}
+
+.health__label--by {
+  right: var(--pad-right);
+  bottom: var(--pad-bottom);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  pointer-events: auto;
+}
+
+/* A 44px target around a 17px line, without moving the line. */
+.health__label--by::after {
+  content: "";
+  position: absolute;
+  inset: -0.9rem -0.75rem;
+}
+
+.health__label--by:hover {
+  text-decoration-thickness: 2px;
+}
+
+.health__label--by:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0.4rem;
+}
+
+.health__note {
+  left: var(--pad-left);
+  bottom: var(--pad-bottom);
+  font-family: var(--wh-font-display);
+  font-size: var(--wh-size-display-min);
+  font-weight: 900;
+  line-height: var(--wh-leading-running);
+  /* Descenders hang below the label it shares a baseline with. */
+  margin-bottom: -0.3rem;
+}
+
+.health__note > :first-child {
+  color: var(--wh-color-gold);
+}
+
+.health[data-open="true"],
+.health[data-open="true"] .health__note > :first-child {
+  color: var(--wh-color-blue);
+}
+
+/* On an upright phone the name runs down the screen the way it runs off the
+   roller, which nearly doubles its size. main.ts reads the writing mode to
+   find the asterisk. The byline moves up beside the label. */
+@media (max-aspect-ratio: 2 / 3) {
+  .name {
+    left: 50%;
+    writing-mode: vertical-rl;
+    font-size: min(46vw, (100vh - 13rem) / 4.4);
+    transform: translate(-50%, -50%);
+  }
+
+  .health__label--by {
+    top: var(--pad-top);
+    bottom: auto;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .js h1.name {
+    color: var(--wh-color-cream);
+  }
+}

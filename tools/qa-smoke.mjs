@@ -115,8 +115,8 @@ await check("public assets, robots and sitemap ship; reference files do not", ()
 });
 
 await check("self-hosted fonts are bundled and nothing is fetched from a third party", () => {
-  assert.ok(relative.some((file) => /instrument-serif.*\.woff2$/.test(file)), "Instrument Serif woff2");
-  assert.ok(relative.some((file) => /geist-mono.*\.woff2$/.test(file)), "Geist Mono woff2");
+  assert.ok(relative.some((file) => /anybody-latin-wdth.*\.woff2$/.test(file)), "Anybody woff2");
+  assert.ok(relative.some((file) => /geist-latin-wght.*\.woff2$/.test(file)), "Geist woff2");
   const css = files.filter((file) => file.endsWith(".css"));
   for (const file of css) {
     const text = spawnSync("cat", [file], { encoding: "utf8" }).stdout;
@@ -149,7 +149,8 @@ await check("the source keeps its motion, accessibility and interaction contract
 
 /* -------------------------------------------------------------- preview */
 const port = await reservePort();
-const server = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
+/* Started directly: killing an npx wrapper leaves the server running. */
+const server = spawn(process.execPath, [join(root, "node_modules/vite/bin/vite.js"), "preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
   cwd: root,
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -163,6 +164,13 @@ try {
     const html = response.body.toString("utf8");
     assert.match(html, /<div id="root"><\/div>/);
     assert.match(html, /<noscript>/);
+  });
+
+  await check("Wattle Health is its own page and carries none of the scene", async () => {
+    const page = await readFile(join(dist, "wattle-health.html"), "utf8");
+    assert.match(page, /<title>Wattle Health/);
+    assert.doesNotMatch(page, /assets\/(three|post|fiber)[-.\w]*\.js/, "no 3D on the teaser");
+    assert.ok(relative.some((file) => /wattle-black.*\.woff2$/i.test(file)), "Wattle Black woff2");
   });
 
   await check("runtime and poster assets are served with correct MIME types", async () => {
