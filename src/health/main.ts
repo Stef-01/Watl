@@ -9,7 +9,7 @@
 import { gsap, ease } from "../motion/gsap";
 import { createSpring } from "../motion/spring";
 import { DUR, SPRING } from "../motion/tokens";
-import POINTS from "../../brand/wattle-health/starburst.json";
+import { clipToStar } from "./aperture";
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const root = get("health");
@@ -35,11 +35,7 @@ const draw = () => {
   const radius = Math.max(r.value, 1);
   turn += (x.value + y.value - last) / radius;
   last = x.value + y.value;
-  const cos = Math.cos(turn) * radius;
-  const sin = Math.sin(turn) * radius;
-  bloom.style.clipPath = `polygon(${POINTS.map(
-    ([px, py]) => `${(x.value + px * cos - py * sin).toFixed(1)}px ${(y.value + px * sin + py * cos).toFixed(1)}px`,
-  ).join(",")})`;
+  clipToStar(bloom, x.value, y.value, radius, turn);
 };
 const schedule = () => {
   if (!queued) queued = requestAnimationFrame(draw);

@@ -1,558 +1,426 @@
 /* ---------- The document that scrolls over the branch ----------
-   Sections are pointer-transparent so the canvas beneath receives the hover
-   and the drag; only links, buttons and the text itself take input. Text
-   lives in the left five columns; the branch composes into the right seven. */
+   `main` makes no stacking context, so the arrival's type can sit behind the
+   canvas while every section sits in front of it. Sections let the pointer
+   through to the branch; only their links and rows take it. */
 .flow {
-  position: relative;
-  z-index: 5;
   pointer-events: none;
 }
 
-.section {
+.flow > :is(section, a) {
   position: relative;
-  width: 100%;
+  z-index: 5;
+}
+
+.flow :is(a, button) {
+  pointer-events: auto;
+}
+
+.section {
   min-height: 100vh;
   min-height: 100svh;
-}
-
-.section__inner {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  width: 100%;
-  padding: 0 max(var(--page-pad), env(safe-area-inset-right)) 0 max(var(--page-pad), env(safe-area-inset-left));
-}
-
-.section :is(a, button) {
-  pointer-events: auto;
+  padding: clamp(7rem, 18vh, 13rem) max(var(--page-pad), env(safe-area-inset-right)) clamp(7rem, 18vh, 13rem) max(var(--page-pad), env(safe-area-inset-left));
 }
 
 /* ---------- Arrival ---------- */
 .arrival {
   height: 100vh;
   height: 100svh;
-  min-height: 0;
-  overflow: hidden;
 }
 
-.arrival__inner {
+.arrival-type {
+  position: fixed;
+  z-index: -1;
+  inset: 0 max(var(--page-pad), env(safe-area-inset-right)) 0 max(var(--page-pad), env(safe-area-inset-left));
+  color: var(--ink);
+}
+
+/* Statements stand on the bottom edge and grow upward from it. */
+.arrival-type__statement {
   position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  align-content: end;
-  padding: 0 max(var(--page-pad), env(safe-area-inset-right)) clamp(6.75rem, 15.5vh, 10rem) max(var(--page-pad), env(safe-area-inset-left));
-}
-
-.arrival__headline,
-.arrival__practice,
-.arrival__bloom,
-.arrival__slogan {
-  grid-column: 1 / span 8;
-  grid-row: 1;
+  inset: auto 0 calc(var(--page-pad) * 0.75 + env(safe-area-inset-bottom));
   margin: 0;
-  align-self: end;
+  visibility: hidden;
+  will-change: transform;
 }
 
-.arrival__headline {
-  font-family: var(--serif);
-  font-size: var(--display);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-  opacity: 0;
-}
-
-.arrival__headline em,
-.arrival__bloom em,
-.arrival__slogan em {
-  font-style: italic;
-  color: var(--gold-bright);
-}
-
-/* The italic phrase never breaks across lines. */
-.arrival__bloom em {
-  white-space: nowrap;
-}
-
-.arrival__headline .line {
-  padding-bottom: 0.06em;
-}
-
-.arrival__practice {
-  padding-bottom: 0.6rem;
-  color: var(--quiet);
-  opacity: 0;
-}
-
-.arrival__bloom {
-  max-width: 18ch;
-  font-family: var(--serif);
-  font-size: var(--display);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-  opacity: 0;
-}
-
-/* The slogan. Same slot, same measure as the bloom line it replaces, so the
-   handoff is a change of words and not a change of place. */
-.arrival__slogan {
-  max-width: 20ch;
-  font-family: var(--serif);
-  font-size: var(--display);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  opacity: 0;
+.arrival-type__statement .display {
+  display: block;
+  transform-origin: left bottom;
 }
 
 /* ---------- Practice ---------- */
-.practice {
-  padding: clamp(6rem, 14vh, 11rem) 0 clamp(4rem, 10vh, 8rem);
-}
-
-.practice__label,
-.clients__label {
-  grid-column: 1 / span 12;
-  margin: 0 0 clamp(1.6rem, 4vh, 3rem);
-  pointer-events: auto;
-}
-
-/* Rows keep to the left six columns; the branch composes into the right
-   six. The rules under each row end where the text ends, like an editorial
-   column, so the branch is never underlined. */
-.practice__rows {
-  grid-column: 1 / span 6;
+.practice__rows,
+.clients__rows {
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--edge);
+}
+
+.practice__rows {
+  width: min(100%, 52vw);
+  gap: clamp(3rem, 9vh, 6.5rem);
 }
 
 .practice__row {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  column-gap: var(--gutter);
-  row-gap: 0.55rem;
-  align-items: baseline;
-  padding: clamp(1.1rem, 2.4vh, 1.7rem) 0;
-  border-bottom: 1px solid var(--edge);
   pointer-events: auto;
 }
 
-/* GSAP animates the row itself; the hover dim lives on its children so no
-   CSS transition ever shares the property GSAP is reading. */
-.practice__row > * {
-  transition: opacity var(--duration-ui) ease;
-}
-
-.practice__rows[data-hovered="true"] .practice__row[data-hovered="false"] > * {
-  opacity: 0.42;
-}
-
-.practice__index {
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--quiet);
-  font-variant-numeric: tabular-nums;
-  transition: color var(--duration-fast) ease;
-}
-
 .practice__title {
-  grid-column: 2;
-  grid-row: 1;
   margin: 0;
-  font-family: var(--serif);
-  font-size: var(--row-title);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.015em;
-  transition:
-    color var(--duration-fast) ease,
-    transform var(--duration-fast) var(--ease-lift);
+  font-size: var(--title);
+  font-weight: inherit;
 }
 
-.practice__row[data-hovered="true"] .practice__title {
-  color: var(--gold-bright);
-  transform: translateX(0.2rem);
-}
-
-.practice__row[data-hovered="true"] .practice__index {
-  color: var(--gold);
+.practice__title .display {
+  display: block;
+  width: max-content;
 }
 
 .practice__copy {
-  grid-column: 2;
-  grid-row: 2;
-  max-width: 44ch;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: calc(var(--lede) * 0.86);
-  line-height: 1.4;
-  color: var(--muted);
+  max-width: 36ch;
+  margin: 1.1rem 0 0;
+  color: var(--ink);
+  font-size: var(--body);
+  line-height: 1.45;
   text-wrap: pretty;
+}
+
+.practice__title,
+.practice__copy,
+.client__link {
+  transition: opacity var(--duration-ui) ease;
+}
+
+[data-hovered="true"] > .practice__row:not([data-hovered="true"]) :is(.practice__title, .practice__copy),
+[data-hovered="true"] > .client:not([data-hovered="true"]) .client__link {
+  opacity: 0.3;
 }
 
 /* ---------- Clients ---------- */
 .clients {
-  min-height: 80vh;
-  padding: clamp(6rem, 14vh, 11rem) 0 clamp(4rem, 10vh, 8rem);
+  display: flex;
+  align-items: center;
 }
 
 .clients__rows {
-  grid-column: 1 / span 6;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--edge);
-}
-
-.client {
-  border-bottom: 1px solid var(--edge);
+  width: min(100%, 58vw);
+  gap: clamp(1.75rem, 5vh, 3.5rem);
 }
 
 .client__link {
-  transition: opacity var(--duration-ui) ease;
-}
-
-.clients__rows[data-hovered="true"] .client[data-hovered="false"] .client__link {
-  opacity: 0.42;
-}
-
-.client__link {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) auto;
-  column-gap: var(--gutter);
-  row-gap: 0.45rem;
-  align-items: baseline;
-  padding: clamp(1.1rem, 2.4vh, 1.7rem) 0;
+  display: block;
   text-decoration: none;
-  color: var(--ink);
-}
-
-.client__link::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 1px;
-  background: rgba(var(--gold-rgb), 0.72);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-ui) var(--ease-out);
-}
-
-.client__index {
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--quiet);
-  font-variant-numeric: tabular-nums;
 }
 
 .client__name {
-  grid-column: 2;
-  grid-row: 1;
-  font-family: var(--serif);
-  font-size: var(--row-title);
-  line-height: 1;
-  letter-spacing: -0.015em;
-  transition:
-    color var(--duration-fast) ease,
-    transform var(--duration-fast) var(--ease-lift);
+  display: block;
+  width: max-content;
+  font-size: clamp(3.4rem, 11vw, 11.5rem);
 }
 
-.client__domain {
-  grid-column: 2;
-  grid-row: 2;
-  color: var(--quiet);
-  text-transform: none;
-  letter-spacing: 0.04em;
-}
-
-.client__arrow-wrap {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  display: inline-flex;
-  color: var(--quiet);
-  font-size: 1.4rem;
-}
-
-.client[data-hovered="true"] .client__name,
-.client__link:focus-visible .client__name {
-  color: var(--gold-bright);
-  transform: translateX(0.2rem);
-}
-
-.client[data-hovered="true"] .client__arrow,
-.client__link:focus-visible .client__arrow {
-  color: var(--gold);
-  transform: translate(0.12em, -0.12em);
-}
-
-.client[data-hovered="true"] .client__link::before,
-.client__link:focus-visible::before {
-  transform: scaleX(1);
-}
-
-/* ---------- Venture ----------
-   A client row in the venture's own face. Wattle Black is never set under
-   32px, so this row is the one that does not follow --row-title down. */
-.clients__label--venture {
-  margin-top: clamp(3rem, 8vh, 5.5rem);
-}
-
-.client--venture .client__name {
-  font-family: "Wattle Black", "Arial Black", sans-serif;
-  font-size: max(2rem, var(--row-title));
-  font-weight: 900;
-  letter-spacing: 0;
-}
-
-/* No index: the name takes that column too. */
-.client--venture :is(.client__name, .client__domain) {
-  grid-column: 1 / span 2;
-}
-
-.client--venture .client__word {
-  white-space: nowrap;
-}
-
-.client--venture .client__star {
+.client__note {
   display: inline-block;
-  color: var(--gold-bright);
-  transition: transform var(--duration-reveal) var(--ease-settle);
+  margin-top: 0.6rem;
+  font-size: var(--body);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--ink-rgb), 0.4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
 }
 
-/* Half a ray's turn past where it began: the bloom rolls, it does not spin. */
-.client--venture[data-hovered="true"] .client__star,
-.client--venture .client__link:focus-visible .client__star {
-  transform: rotate(75deg);
+.client__link:is(:hover, :focus-visible) .client__note {
+  text-decoration-color: currentColor;
 }
 
-.client--venture .client__domain {
-  text-transform: uppercase;
-  letter-spacing: var(--label-tracking);
+/* ---------- Healthy Futures ---------- */
+.futures {
+  overflow: clip;
+  padding: clamp(6rem, 15vh, 10rem) max(var(--page-pad), env(safe-area-inset-right)) clamp(6rem, 16vh, 11rem) max(var(--page-pad), env(safe-area-inset-left));
+  background: var(--daylight);
+  color: var(--daylight-ink);
+  pointer-events: auto;
+}
+
+.futures::selection,
+.futures *::selection {
+  background: var(--daylight-ink);
+  color: var(--daylight);
+}
+
+.futures__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.futures__title .display {
+  display: block;
+}
+
+.futures p {
+  margin: 0;
+}
+
+.futures__lead {
+  max-width: 24em;
+  margin-top: clamp(3.5rem, 11vh, 7rem) !important;
+  font-size: var(--lead);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+}
+
+.futures__body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 8vw, 9rem);
+  margin-top: clamp(4rem, 13vh, 8rem);
+}
+
+.futures__body p {
+  max-width: 38em;
+  font-size: var(--body);
+  line-height: 1.55;
+}
+
+.futures__aside > p {
+  max-width: 24em;
+}
+
+.futures__focus {
+  display: grid;
+  gap: 0.32em;
+  margin: clamp(2.5rem, 7vh, 4.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(2rem, 4.2vw, 4.25rem);
+}
+
+.futures__focus li {
+  --w: 60;
+  width: max-content;
+  transition: font-variation-settings var(--duration-reveal) var(--ease-settle);
+}
+
+.futures__focus li:hover {
+  --w: 84;
+}
+
+.futures__text {
+  display: grid;
+  align-content: end;
+  gap: 1.5em;
+}
+
+.futures__text h3 {
+  margin: 1.5rem 0 -0.9rem;
+  font-size: var(--body);
+  font-weight: 650;
+}
+
+/* ---------- Venture ---------- */
+.venture {
+  display: block;
+  overflow: hidden;
+  height: 88vh;
+  height: 88svh;
+  background: #144eac;
+  color: #fff8e8;
+  font-family: "Wattle Black", "Arial Black", sans-serif;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.venture__name {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  margin-top: -0.5em;
+  font-size: 11.9vw;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  color: #11439a;
+}
+
+.venture__lens {
+  position: absolute;
+  inset: 0;
+  background: #ffcc3e;
+}
+
+.venture__lens .venture__name {
+  color: #144eac;
+}
+
+.venture__note {
+  position: absolute;
+  bottom: var(--page-pad);
+  left: max(var(--page-pad), env(safe-area-inset-left));
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.venture__note i {
+  color: #ffcc3e;
+  font-style: normal;
+}
+
+.venture:hover .venture__note {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.22em;
+}
+
+.venture:focus-visible {
+  outline: 3px solid #fff8e8;
+  outline-offset: -0.75rem;
 }
 
 /* ---------- Contact ---------- */
 .contact {
+  height: 260vh;
+}
+
+.contact__frame {
+  position: sticky;
+  top: 0;
   display: flex;
-  align-items: center;
-  padding: clamp(6rem, 14vh, 11rem) 0 clamp(9rem, 20vh, 13rem);
+  height: 100vh;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: calc(var(--page-pad) * 2 + 3rem) max(var(--page-pad), env(safe-area-inset-right)) calc(var(--page-pad) + env(safe-area-inset-bottom)) max(var(--page-pad), env(safe-area-inset-left));
+  overflow: clip;
 }
 
 .contact__title {
-  grid-column: 1 / span 10;
-  max-width: 12ch;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(3rem, 9.6vw, 9rem);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  pointer-events: auto;
+  width: 100%;
+  margin: auto 0;
+  font-size: 1rem;
+  /* Out of focus until the branch is. */
+  filter: blur(calc((1 - var(--resolve, 0)) * 1.4vmax));
+  opacity: calc(0.1 + var(--resolve, 0) * 0.9);
 }
 
-.contact__title .line {
-  padding-bottom: 0.08em;
+.contact__title > span,
+.contact__title .display {
+  display: block;
 }
 
-.contact__copy {
-  grid-column: 1 / span 6;
-  max-width: 34ch;
-  margin: clamp(1.2rem, 3vh, 2rem) 0 0;
-  font-family: var(--serif);
-  font-size: var(--lede);
-  line-height: 1.4;
-  color: var(--muted);
-  text-wrap: balance;
-  pointer-events: auto;
+.contact__title--tall {
+  display: none !important;
 }
 
-.contact__actions {
-  grid-column: 1 / span 12;
+.contact__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: clamp(1.6rem, 4vh, 2.6rem);
-}
-
-.contact__action {
-  display: inline-flex;
-  min-height: 2.9rem;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.8rem 1.1rem;
-  border: 1px solid var(--edge);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition:
-    color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease;
-}
-
-.contact__action--primary {
-  border-color: rgba(var(--gold-rgb), 0.66);
-  color: var(--gold-bright);
-}
-
-.contact__action .arrow {
-  width: 0.78rem;
-  height: 0.78rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .contact__action:hover {
-    border-color: var(--gold);
-    background: rgba(var(--gold-rgb), 0.08);
-  }
-
-  .contact__action:hover .arrow {
-    transform: translate(0.12rem, -0.12rem);
-  }
-}
-
-.contact__action:active {
-  transition-duration: var(--duration-press);
-  background: rgba(var(--gold-rgb), 0.14);
-}
-
-/* ---------- Footer ---------- */
-.footer {
-  padding: clamp(2rem, 5vh, 4rem) 0 clamp(6rem, 12vh, 8rem);
-}
-
-.footer__inner {
-  row-gap: 1rem;
   align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 3rem;
+  font-size: var(--body);
+  line-height: 1.4;
 }
 
-.footer__identity {
-  grid-column: 1 / span 6;
+.contact__foot p {
+  margin: 0;
+}
+
+.contact__links {
   display: flex;
-  gap: 0.6rem;
-  margin: 0;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
 }
 
-.footer__contact {
-  grid-column: 7 / span 6;
-  margin: 0;
-  text-align: right;
-  text-transform: none;
-  letter-spacing: 0.04em;
+.contact__links a {
+  padding: 0.6rem 0;
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  transition: text-underline-offset var(--duration-ui) var(--ease-lift);
 }
 
-.footer__contact a {
-  display: inline-block;
-  padding: 0.85rem 0;
-  margin: -0.85rem 0;
-  text-decoration: none;
-  transition: color var(--duration-fast) ease;
-}
-
-.footer__contact a:hover,
-.footer__contact a:focus-visible {
-  color: var(--gold);
+.contact__links a:hover {
+  text-underline-offset: 0.12em;
 }
 
 /* ---------- Portrait ---------- */
-@media (max-width: 720px) {
-  .arrival__inner {
-    padding-bottom: clamp(6rem, 16vh, 8rem);
-    background: linear-gradient(to top, rgba(9, 9, 9, 0.72) 0%, rgba(9, 9, 9, 0.35) 38%, rgba(9, 9, 9, 0) 62%);
+@media (max-aspect-ratio: 1/1) {
+  .contact__title--wide {
+    display: none !important;
   }
 
-  .arrival__headline,
-  .arrival__practice,
-  .arrival__bloom,
-  .arrival__slogan {
-    grid-column: 1 / span 12;
+  .contact__title--tall {
+    display: block !important;
   }
+}
 
-  .arrival__headline {
-    font-size: clamp(2.4rem, 11vw, 4rem);
-  }
-
-  /* The branch is centred behind the text on a phone, so each block of
-     copy sits on a soft scrim rather than competing with it. */
-  .practice .section__inner,
-  .clients .section__inner,
-  .contact .section__inner,
-  .footer .section__inner {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-    background: linear-gradient(to bottom, rgba(9, 9, 9, 0) 0%, rgba(9, 9, 9, 0.78) 14%, rgba(9, 9, 9, 0.78) 86%, rgba(9, 9, 9, 0) 100%);
-  }
-
-  .contact {
-    align-items: flex-end;
-    padding-bottom: clamp(3rem, 8vh, 5rem);
-  }
-
+@media (max-width: 860px) {
   .practice__rows,
   .clients__rows {
-    grid-column: 1 / span 12;
+    width: 100%;
   }
 
-  .practice__row,
-  .client__link {
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    row-gap: 0.6rem;
+  .practice__title {
+    font-size: clamp(3rem, 15.5vw, 6rem);
   }
 
-  .practice__title,
-  .client:not(.client--venture) .client__name {
-    font-size: clamp(1.35rem, 5.6vw, 1.75rem);
+  .client__name {
+    font-size: clamp(3.6rem, 19vw, 8rem);
   }
 
-  .practice__copy {
-    max-width: none;
+  /* The branch stands behind the words on a phone, so it steps back while
+     they are being read. */
+  .section::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent, rgba(9, 9, 9, 0.7) 12%, rgba(9, 9, 9, 0.7) 88%, transparent);
   }
 
-  .contact__title {
-    grid-column: 1 / span 12;
-    font-size: clamp(2.8rem, 14vw, 5.4rem);
-  }
-
-  .contact__copy,
-  .contact__actions {
-    grid-column: 1 / span 12;
-  }
-
-  .contact__actions {
-    display: grid;
+  .futures__body {
     grid-template-columns: 1fr;
   }
 
-  .contact__action {
-    justify-content: space-between;
+  .venture {
+    height: 78svh;
   }
 
-  .footer__identity,
-  .footer__contact {
-    grid-column: 1 / span 12;
-    text-align: left;
+  .venture__name {
+    top: 50%;
+    margin-top: -0.86em;
+    font-size: 26vw;
+    line-height: 0.86;
+  }
+
+  .venture__name span {
+    display: block;
+  }
+
+  .contact__foot {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .contact__links {
+    display: grid;
+    gap: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .practice__title,
-  .client__name,
-  .client__arrow,
-  .client__star,
-  .contact__action .arrow {
-    transform: none !important;
+  /* Nothing pins and nothing leaves, so the headline scrolls with the page. */
+  .arrival-type {
+    position: absolute;
+    bottom: auto;
+    height: 100svh;
+  }
+
+  .contact {
+    height: 100svh;
   }
 }

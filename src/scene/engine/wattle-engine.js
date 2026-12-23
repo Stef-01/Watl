@@ -3737,7 +3737,14 @@ function applyBloomEffects(dirtyHeads) {
           renderable.siteDelays[index],
           bloomMorphScratch.pollen,
         );
-        progressValues[index] = qaVisible ? pollen.progress : 0;
+        /* Stamens push out with the petals, not after them, so a head is never
+           a bare ball: a bristle first, then the full fringe. */
+        const push = THREE.MathUtils.smoothstep(
+          timeline,
+          0.3 + renderable.siteDelays[index] * 0.16,
+          0.84 + renderable.siteDelays[index] * 0.16,
+        );
+        progressValues[index] = qaVisible ? Math.max(pollen.progress, push) : 0;
       }
       queueRange(progressAttribute, range.start, range.count);
       changed = true;

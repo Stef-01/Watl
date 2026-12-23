@@ -6,7 +6,7 @@ import { pageQuery, useWatl } from "./state/store";
 import { Stage } from "./scene/Stage";
 import { Backdrop } from "./ui/Backdrop";
 import { Chrome } from "./ui/Chrome";
-import { Cultivation } from "./ui/Cultivation";
+import { Smear } from "./ui/Smear";
 import { ScrollCue } from "./ui/ScrollCue";
 import { BloomCursor } from "./ui/BloomCursor";
 import { SceneStatus } from "./ui/SceneStatus";
@@ -14,7 +14,8 @@ import { Arrival } from "./ui/Arrival";
 import { Practice } from "./ui/Practice";
 import { Clients } from "./ui/Clients";
 import { Contact } from "./ui/Contact";
-import { Footer } from "./ui/Footer";
+import { HealthyFutures } from "./ui/HealthyFutures";
+import { Venture } from "./ui/Venture";
 import { Tuning } from "./dev/Tuning";
 
 const poster = pageQuery.get("poster") === "1";
@@ -83,19 +84,20 @@ export function App() {
       {!poster && (
         <>
           <Chrome />
-          <Cultivation />
+          <Smear />
           <ScrollCue />
           <SceneStatus />
         </>
       )}
       <main className="flow" id="main" data-poster={poster ? "true" : "false"}>
-        <Arrival />
         {!poster && (
           <>
+            <Arrival />
             <Practice />
             <Clients />
+            <HealthyFutures />
+            <Venture />
             <Contact />
-            <Footer />
           </>
         )}
       </main>

@@ -26,8 +26,7 @@
       .cream .blue .black { color: var(--wh-color-cream); }
       .cream .blue .black .star { color: var(--wh-color-gold); }
       .night { background: var(--night); color: var(--house-ink); }
-      .serif { font-family: "Instrument Serif", serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.95; }
-      .mono { font-family: "Geist Mono Variable", monospace; }
+      .any { --w: 64; font-family: "Anybody Variable", sans-serif; font-weight: 600; font-variation-settings: "wdth" var(--w); letter-spacing: -0.012em; line-height: 0.95; white-space: nowrap; }
       .stack span { display: block; }
       .tile { position: relative; display: grid; place-items: center; }
       img { display: block; }
@@ -43,10 +42,10 @@
     <section class="page" style="padding:0;display:grid;grid-template-columns:1fr 1fr">
       <div class="night" style="padding:72px 80px;position:relative">
         <img src="watl/logo/watl-wordmark-on-night.svg" alt="WATL" height="40" />
-        <p class="serif" style="font-size:104px;margin-top:150px">The studio</p>
-        <p class="lede" style="font-size:23px;max-width:25em">WATL designs and builds. It speaks quietly, on a night ground, and lets the growing branch carry the page.</p>
+        <p class="any" style="font-size:110px;margin-top:150px">The studio</p>
+        <p class="lede" style="font-size:23px;max-width:25em">WATL designs and builds. Its letters grow with the page, and the branch grows in front of them.</p>
         <table class="abs" style="left:80px;bottom:72px;width:640px">
-          <tr><th>Type</th><td>Instrument Serif, Geist Mono</td></tr>
+          <tr><th>Type</th><td>Anybody, Geist</td></tr>
           <tr><th>Ground</th><td>Night</td></tr>
           <tr><th>Image</th><td>The procedural wattle branch</td></tr>
         </table>
@@ -65,7 +64,7 @@
 
     <section class="page gold">
       <p class="black abs" aria-hidden="true" style="right:-70px;top:-10px;font-size:1240px;line-height:1">*</p>
-      <h2 style="max-width:9em">A bloom and a footnote</h2>
+      <h2>A bloom<br />and a footnote</h2>
       <p class="lede" style="max-width:19em;color:var(--wh-color-ink)">The asterisk in Wattle Black is a wattle flower. It is also the mark that says there is more to this, further down.</p>
       <ul class="abs" style="left:80px;bottom:72px;width:600px;color:var(--wh-color-ink)">
         <li>It follows the name. It never leads.</li>
@@ -85,7 +84,7 @@
           <div class="tile" style="background:#fff"><img src="wattle-health/logo/wattle-health-row-black.svg" alt="Row lockup, black on white" width="420" /></div>
         </div>
       </div>
-      <p style="margin-top:28px;max-width:62em">Stacked is the first choice. Use the row where height is short. The starburst is gold only on blue; everywhere else the lockup is one colour.</p>
+      <p style="margin-top:28px;max-width:62em">Stacked is the first choice. Use the row where height is short. The starburst is gold only on blue; everywhere else the lockup is one&nbsp;colour.</p>
     </section>
 
     <section class="page cream">
@@ -131,13 +130,13 @@
     <section class="page blue">
       <h2 style="font-size:150px">Wattle Black</h2>
       <p class="black" aria-label="Capitals, lowercase, figures and punctuation" style="font-size:92px;line-height:1.2;margin-top:36px;white-space:nowrap">ABCDEFGHIJKLMNOPQRS<br />TUVWXYZabcdefghijklm<br />nopqrstuvwxyz0123456<br />789!?&amp;@#$%()<span class="star">*</span>éñöç€→</p>
-      <p class="abs" style="left:80px;bottom:64px;max-width:46em">One weight, 900. 193 characters: printable ASCII, Western European accents, arrows. Every counter is cut square, every outer corner is turned, and nothing is optically apologetic.</p>
+      <p class="abs" style="left:80px;bottom:64px;max-width:46em">One weight, 900. 193 characters: printable ASCII, Western European accents, arrows. Every counter is cut square and every outer corner is turned.</p>
     </section>
 
     <section class="page cream">
       <h2>How it is built</h2>
       <svg class="abs" style="left:80px;top:180px" width="900" height="560" viewBox="0 0 900 560" role="img" aria-label="Metric lines on the word Hag">
-        <text x="0" y="400" font-family="Wattle Black" font-weight="900" font-size="400" fill="#144eac">Hag*</text>
+        <text x="0" y="400" font-family="Wattle Black" font-weight="900" font-size="400" fill="#144eac">Hag</text>
         <g stroke="#172644" stroke-width="1.5"><path d="M0 100H1000M0 168.75H1000M0 400H1000M0 487.5H1000" stroke-dasharray="6 5" /></g>
       </svg>
       <div class="abs small" style="left:996px;top:180px;font-weight:600">
@@ -158,8 +157,8 @@
     <section class="page cream">
       <h2>Setting it</h2>
       <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:52px;gap:56px 72px">
-        <div><p class="black" style="font-size:104px;height:190px"><span>Coming<br />into view</span></p><h3 style="margin-top:20px">Tight when stacked</h3><p>Line height 0.86 for a lockup of two lines with no descenders above. 1.15 for anything else.</p></div>
-        <div><p class="black" style="font-size:104px;height:190px;letter-spacing:.08em;opacity:.38">Coming<br />into view</p><h3 style="margin-top:20px">Never tracked</h3><p>Tracking is zero and kerning is on. The spacing is part of the drawing.</p></div>
+        <div><p class="black" style="font-size:104px;height:190px"><span>Wattle<br />Health</span></p><h3 style="margin-top:20px">Tight when stacked</h3><p>Line height 0.86 for a lockup of two lines with no descenders above. 1.15 for anything else.</p></div>
+        <div><p class="black" style="font-size:104px;height:190px;letter-spacing:.08em;opacity:.38">Wattle<br />Health</p><h3 style="margin-top:20px">Never tracked</h3><p>Tracking is zero and kerning is on. The spacing is part of the drawing.</p></div>
         <div><p class="black" style="font-size:32px;height:110px;line-height:1.15;display:flex;align-items:end">Thirty-two pixels is the floor</p><h3 style="margin-top:20px">Never small</h3><p>Below 32 px on screen the openings in a and e close. Change to Geist instead.</p></div>
         <div><p class="black" style="font-size:64px;height:110px;line-height:1.15;display:flex;align-items:end">Wattle, not WATTLE</p><h3 style="margin-top:20px">Mixed case first</h3><p>Capitals belong to the roller tape and to addresses. Names and sentences take a capital and then lowercase.</p></div>
       </div>
@@ -177,14 +176,17 @@
         </table>
       </div>
       <div class="night" style="padding:72px 80px">
-        <p class="serif" style="font-size:80px">The studio's pair</p>
-        <p class="serif" style="font-size:150px;margin-top:62px">Instrument <i style="color:var(--house-gold-bright)">Serif</i></p>
-        <p class="mono" style="font-size:46px;margin-top:34px;letter-spacing:-.02em">Geist Mono</p>
-        <p class="lede" style="font-size:23px">WATL never sets its own words in Wattle Black, and Wattle Health never borrows the serif. The one place they meet is the venture's name on the studio's site.</p>
-        <table style="margin-top:44px">
-          <tr><th>Headline</th><td>Serif, one phrase in gold italic</td></tr>
-          <tr><th>Label</th><td>Mono, capitals, 0.14 em</td></tr>
-          <tr><th>Wordmark</th><td>Mono 600, 0.22 em</td></tr>
+        <h2 class="any" style="font-size:80px;font-weight:600;color:inherit">The studio's pair</h2>
+        <div style="margin-top:36px" aria-label="Anybody at widths 50, 90 and 150">
+          <p class="any" style="--w:50;font-size:168px;line-height:.9">Anybody</p>
+          <p class="any" style="--w:90;font-size:112px;line-height:1">Anybody</p>
+          <p class="any" style="--w:150;font-size:62px;line-height:1.1">Anybody</p>
+        </div>
+        <p class="lede" style="font-size:23px">One weight, every width. A line is set as low and wide as the measure allows, then drawn upward. WATL never uses Wattle Black for its own words, and Wattle Health never uses Anybody.</p>
+        <table style="margin-top:28px">
+          <tr><th>Statement</th><td>Every line fills the measure, width 50 to 150</td></tr>
+          <tr><th>Title</th><td>Width 64 at rest, opens under the hand</td></tr>
+          <tr><th>Wordmark</th><td>Width 150, weight 600</td></tr>
         </table>
       </div>
     </section>
@@ -192,20 +194,20 @@
     <section class="page night" style="padding:0">
       <img class="abs" src="../public/assets/wattle-golden-poster.webp" alt="The procedural golden wattle branch in flower" style="right:0;top:0;width:1440px;height:900px;object-fit:cover" />
       <div class="abs" style="left:80px;top:72px;width:640px">
-        <p class="serif" style="font-size:104px">The studio's <i style="color:var(--house-gold-bright)">ground</i></p>
+        <p class="any" style="font-size:110px">The studio's<br />ground</p>
         <p class="lede" style="font-size:23px;max-width:22em">Night, ink and two golds. The branch supplies every other colour, so nothing else on the page competes with it.</p>
       </div>
-      <div class="abs mono" style="left:80px;bottom:72px;display:flex;gap:18px;font-size:16px;line-height:1.5">
-        <div style="width:138px"><div style="height:92px;background:#090909;border:1px solid #f2f0e829"></div><p class="mono" style="font-size:16px;margin-top:10px">Night<br />#090909</p></div>
-        <div style="width:138px"><div style="height:92px;background:#f2f0e8"></div><p class="mono" style="font-size:16px;margin-top:10px">Ink<br />#F2F0E8</p></div>
-        <div style="width:138px"><div style="height:92px;background:#b59a4d"></div><p class="mono" style="font-size:16px;margin-top:10px">Gold<br />#B59A4D</p></div>
-        <div style="width:138px"><div style="height:92px;background:#e9c85a"></div><p class="mono" style="font-size:16px;margin-top:10px">Bright<br />#E9C85A</p></div>
+      <div class="abs" style="left:80px;bottom:72px;display:flex;gap:18px;font-size:16px;line-height:1.5">
+        <div style="width:138px"><div style="height:92px;background:#090909;border:1px solid #f2f0e829"></div><p style="font-size:16px;margin-top:10px">Night<br />#090909</p></div>
+        <div style="width:138px"><div style="height:92px;background:#f2f0e8"></div><p style="font-size:16px;margin-top:10px">Ink<br />#F2F0E8</p></div>
+        <div style="width:138px"><div style="height:92px;background:#b59a4d"></div><p style="font-size:16px;margin-top:10px">Gold<br />#B59A4D</p></div>
+        <div style="width:138px"><div style="height:92px;background:#e9c85a"></div><p style="font-size:16px;margin-top:10px">Bright<br />#E9C85A</p></div>
       </div>
     </section>
 
     <section class="page cream" style="padding:0">
       <div id="tape" aria-hidden="true"></div>
-      <div class="abs cream" style="left:80px;bottom:0;width:700px;padding:44px 48px 60px 0">
+      <div class="abs cream" style="left:0;bottom:0;width:820px;padding:44px 48px 60px 80px">
         <h2>The roller</h2>
         <p style="margin-top:20px">A single line of capitals and a starburst, repeating every 175.15 mm with 12 mm letters. It runs edge to edge, on tape, tissue, walls or the side of a box. One colour, no gaps, no second message. The production outline is <b>typeface/Imprint.svg</b>.</p>
       </div>

@@ -129,14 +129,15 @@ def _record(face, name):
 
 
 def watl():
-    source = ROOT / "node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"
-    face = Face(instantiateVariableFont(TTFont(source), {"wght": 600}))
+    source = ROOT / "node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2"
+    face = Face(instantiateVariableFont(TTFont(source), {"wght": 600, "wdth": 150}))
     upm, cap = face.font["head"].unitsPerEm, face.font["OS/2"].sCapHeight
     left = face.font["hmtx"]["W"][1]
-    # 0.22 em is the wordmark's tracking in src/styles/chrome.css.
-    runs, end = face.line("WATL", x=-left, y=cap, tracking=0.22 * upm)
+    # The .display setting in src/styles/base.css, at the top of the width axis.
+    tracking = -0.012 * upm
+    runs, end = face.line("WATL", x=-left, y=cap, tracking=tracking)
     glyph = face.font["glyf"]["L"]
-    width = end - 0.22 * upm - (face.font["hmtx"]["L"][0] - glyph.xMax)
+    width = end - tracking - (face.font["hmtx"]["L"][0] - glyph.xMax)
     for way, colour in {"on-night": HOUSE["ink"], "black": "#000000", "white": "#ffffff"}.items():
         svg(BRAND / f"watl/logo/watl-wordmark-{way}.svg", width, cap, paint(runs, colour, colour), "WATL")
     (BRAND / "watl/logo/watl-mark.svg").write_text((ROOT / "public/assets/favicon.svg").read_text())

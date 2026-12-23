@@ -13,7 +13,7 @@ changed here first, then in `src/motion/tokens.ts`.
 | The seven CSS grounds (strata / contours / ember / grain) and their dissolve rule | Web Animations dissolve → GSAP timeline through the shared tokens |
 | Accessibility contract: keyboard orbit, live region, reduced motion, poster fallback | Vendored Framer Motion springs → a 40-line spring integrator on the GSAP ticker |
 | Search identity: title, description, OG/Twitter, JSON-LD graph, robots, sitemap | Vendored Three.js → npm `three@0.185.1`, bundled by Vite |
-| Lifecycle meter, ground switch, bloom brush cursor | Client rail (tiny scroll box) → a real Clients section |
+| Ground switch, bloom brush cursor | Client rail (tiny scroll box) → a real Clients section |
 | Node regression tests for bloom math, growth, L-system | HTTP smoke test → smoke test against the Vite build |
 
 The glb in `assets/` is a Three.js export of an earlier bouquet (1.77 M
@@ -26,16 +26,18 @@ The canvas is fixed and full-bleed. The document scrolls over it. Lenis owns
 the scroll; ScrollTrigger reads Lenis; one master timeline drives the branch.
 
 ```
-fixed   Chrome         wordmark · nav (Practice / Clients / Contact) · ground dot
-fixed   Cultivation    lifecycle meter, bottom-left
-fixed   Scroll cue     bottom-right, gone after 4 % scroll
-fixed   <Canvas>       branch, star field, effects — z-index 0, alpha over CSS ground
+fixed   Arrival type   three statements, z-index -1, behind the canvas
+fixed   <Canvas>       branch, star field, effects; z-index 0, alpha over CSS ground
+fixed   Chrome         wordmark, nav, in difference blend; leaves on scroll down,
+                       returns on scroll up and at the end. Ground dot beside it
+fixed   Scroll cue     under the wordmark, gone after 4 % scroll
 
-flow    #arrival       100vh, pinned for 420vh (340vh < 720px)
-flow    #practice      ≥ 100vh   three practice rows
-flow    #clients       ≥ 80vh    two client rows
-flow    #contact       ≥ 100vh   "Help your business bloom."
-flow    footer         compact
+flow    #arrival          100vh, pinned for 420vh (340vh < 720px)
+flow    #practice         three lines that open to the column under the hand
+flow    #clients          Bay Health, ADHDme, Healthy Futures
+flow    #healthy-futures  daylight ground, no branch, the client's own words
+flow    Wattle Health     blue band, rolling starburst, links to /wattle-health
+flow    #contact          260vh with a sticky frame: the rack focus
 ```
 
 Lenis: `lerp 0.085`, `wheelMultiplier 1`, `touchMultiplier 1.35`,
@@ -61,7 +63,6 @@ DUR.camera 1.6  DUR.bloom 2.7 (BLOOM_DURATION_MS)  DUR.dissolve 0.5
 SCRUB.hero 0.9  SCRUB.section 0.6
 STAGGER.letters 0.056  STAGGER.lines 0.08  STAGGER.rows 0.08  STAGGER.heads 0.135
 
-SPRING.magnet { stiffness 260, damping 24, mass 0.9 }   contact link, ground dot
 SPRING.drift  { stiffness 42,  damping 22, mass 1.4 }   pointer parallax on light / atmosphere
 SPRING.orbit  { stiffness 38,  damping 14, mass 1.6 }   user drag offset on the camera rig
 ```
@@ -78,9 +79,9 @@ mass ≥ 1.4 and a duration ≥ 1.1 s; anything lighter uses `EASE.lift` or
 
 | t | Branch | Camera | Type |
 | --- | --- | --- | --- |
-| load | growth 0 → 0.28 over 1.4 s `EASE.out` (the first two phyllodes unfold at 0.28), started by the scene the moment it is ready; canvas opacity 0 → 1 over 0.9 s | authored portrait × 1.34 distance | wordmark letters rise (0.68 s, stagger 0.056, delay 0.12); headline lines fade up 12 px (1.1 s, stagger 0.08, `EASE.settle`, delay 0.35); scroll cue at 1.6 s |
-| 0.00 – 0.52 | growth 0.28 → 1.00 (linear in t; the stage curves in `tree-growth.js` do the easing) | distance 1.34× → 1.06× on `EASE.inOut`; target.y tracks the growing tip: `bounds.min.y + 0.22 h` → authored centre | 0.16 – 0.32: headline fades out in place; 0.34 – 0.48: practice line enters |
-| 0.52 – 0.90 | bloom wave in t-space: heads ranked by `0.62 · height + 0.38 · birth`, head *i* starts at `0.52 + 0.20 · rank` and runs 0.18 of t through the eight acts; the wave scrub is t itself | 0.55 – 0.90: distance → 0.62×, azimuth 24° → 40°, elevation 4.5° → 9°, offset → 0.20, target → densest raceme centroid; DoF focus follows target, bokeh 0 → 2.2 over 0.60 – 0.80 | 0.58 – 0.72: "Systems that grow into form." rises |
+| load | growth 0 → 0.28 over 1.4 s `EASE.out` (the first two phyllodes unfold at 0.28), started by the scene the moment it is ready; canvas opacity 0 → 1 over 0.9 s | authored portrait × 1.34 distance | headline lines rise out of the ground (1.54 s, `EASE.settle`, delay 0.15); scroll cue at 1.6 s |
+| 0.00 – 0.52 | growth 0.28 → 1.00 (linear in t; the stage curves in `tree-growth.js` do the easing) | distance 1.34× → 1.06× on `EASE.inOut`; target.y tracks the growing tip: `bounds.min.y + 0.22 h` → authored centre | 0 – 0.36: headline drawn from low and wide to the height of the frame; 0.40 – 0.50: it smears upward and is gone |
+| 0.52 – 0.90 | bloom wave in t-space: heads ranked by `0.62 · height + 0.38 · birth`, head *i* starts at `0.52 + 0.20 · rank` and runs 0.18 of t through the eight acts; the wave scrub is t itself | 0.55 – 0.90: distance → 0.62×, azimuth 24° → 40°, elevation 4.5° → 9°, target → densest raceme centroid, then slid 0.24 of the frame to the right of centre so it sits beside the type; focus follows target, blur radius 0 → 1.1 % of the frame height over 0.60 – 0.80 | 0.54 – 0.72: "Systems that grow into form."; from 0.80: "Give power to your ideas." Both keep to the left 60 % of a wide frame |
 | 0.90 – 1.00 | settle | distance → 1.06×, azimuth → 30°, bokeh → 0 | text exits, pin releases |
 
 Interactive bloom stays on top: a head's rendered progress is
@@ -99,7 +100,7 @@ branch right).
 | arrival end | 1.06 | 30° | 4.5° | 0.38 | |
 | practice | 1.10 | 24° | 4.5° | 0.42 | row hover nudges azimuth to 24 / 38 / 52° over 1.2 s |
 | clients | 0.92 | 46° | 8° | 0.44 | row hover: selection light 0 → 0.18 in 0.4 s |
-| contact | 1.25 | 18° | 2° | 0.30 | bloom intensity 0.42 → 0.62; the lifecycle meter, the arrival's instrument, is hidden in every section |
+| contact | 0.44 | 40° | 9° | 0.02 | in close, then out of focus: see section 6b |
 
 Section text keeps to the left six columns with its rules ending where the
 text ends; the branch composes into the right six.
@@ -109,7 +110,7 @@ a bottom scrim.
 
 ## 6. Post-processing (one `EffectComposer`, high profile: MSAA 4; low: 0)
 
-Order: `DepthOfField` (high profile, hero close-up only) → `Bloom` →
+Order: `LensEffect` (high profile: motion blur and depth of field) → `Bloom` →
 `ChromaticAberration` → `ToneMapping(NEUTRAL)` → `SMAA`.
 
 ```
@@ -120,8 +121,11 @@ Bloom       mipmapBlur, luminanceThreshold 1.0, luminanceSmoothing 0.12,
             1.32 in linear light; petals and cups get 0.20 and 0.12 of it as
             emissive intensity. 1.7 blew the cores out to white.
 CA          offset (0.0008, 0.0011), radialModulation, modulationOffset 0.40
-DoF         focalLength 0.02, bokehScale 0 → 2.2 (scrubbed), focus at the
-            active raceme; disabled outside 0.55 ≤ t ≤ 0.95 and on low profile
+Lens        one gather. Motion: 12 taps along the canopy's screen velocity
+            (× 0.85) plus a radial term for dollies (× 0.9), normalised to a
+            60 Hz shutter. Focus: 24-tap spiral, radius from depth, 0 → 0.011
+            of the frame height. The library's own depth-of-field pass was
+            dropped: it writes an opaque frame, and the type is behind it.
 Vignette / grain / strata stay in CSS behind the transparent canvas.
 ```
 
@@ -132,7 +136,7 @@ Tone         Neutral. AgX was trialled (`?tone=agx`) and rejected: it
 Lighting: a procedural environment rendered once from four drei
 light-formers (warm key 2.2 upper-left, cool rim 1.6 behind-right, earth
 bounce 0.6 below, sky 0.5 above; map intensity 0.85) plus the analytic rig
-(hemisphere 0.7, key 1.25, rim 0.6, fill 0.28). Phyllodes are a physical
+(hemisphere 0.7, key 2.1, rim 1.5, fill 0.28). Phyllodes are a physical
 material with sheen 0.55 and roughness 0.6; bark 0.84; cups and petals 0.62.
 No HDRI is fetched; nothing leaves the origin.
 
@@ -141,6 +145,18 @@ Renderer: `NoToneMapping` on the renderer (the composer tone-maps), exposure
 `frameloop="demand"` with a ticker that invalidates only while something is
 moving (scroll, tween, pointer, autonomous sway) and at 30 fps on the low
 profile.
+
+## 6b. Motion blur on the type, and the rack focus
+
+`src/ui/Smear.tsx` holds one SVG filter: a vertical Gaussian of 0.34 px per
+px/frame of scroll, up to 26, plus whatever a transition adds. It is off the
+page while nothing moves, and never runs on a phone or with reduced motion.
+
+`#contact` ends the page as a rack focus. `--defocus` runs 0 → 1 on the stage
+(1.9 vmax of blur, 40 % darker, 25 % more saturated) while `--resolve` brings
+"Help your business bloom." from 1.4 vmax of blur to sharp. It is CSS on the
+canvas, so it is the same on both profiles. With reduced motion the branch is
+already soft and the words already sharp.
 
 ## 6a. Where the lag was, and the budget that removed it
 
@@ -170,14 +186,15 @@ Measured with `tools/bench-engine.mjs` on a quiet machine, high profile:
 
 ## 7. Type and layout
 
-- Display: Instrument Serif (self-hosted via `@fontsource/instrument-serif`),
-  400 and italic. Headline `clamp(2.6rem, 6.4vw, 6.6rem)`, line-height 0.9,
-  tracking −0.02em; it fades in a line at a time and fades out on the
-  scroll without travelling. Section titles `clamp(2.4rem, 6vw, 5.6rem)`.
-- Mono: Geist Mono variable (self-hosted). Labels 0.68rem / 0.14em uppercase,
-  meters and indices tabular.
+- Display: Anybody variable (self-hosted), weight 600, width axis 50 to 150.
+  `src/motion/fit.ts` measures each line and sets it to fill the measure at
+  any height, so growing a line is moving along the axis, never scaling.
+  Titles rest at width 64 and open to the column under the hand.
+- Text: Geist variable (self-hosted), sentence case, 15 px and up. There are
+  no small capitals, numerals or eyebrows.
+- The venture keeps its own face, Wattle Black. See `brand/README.md`.
 - Grid: 12 columns, gutter 1.5rem, page padding `clamp(1.25rem, 3vw, 3rem)`.
-  Text lives in columns 1–5; the branch composes into 6–12.
+  Titles live in the left half; the branch composes into the right.
 - Ink `#f2f0e8`, gold `#b59a4d`, night `#090909`; the seven ground palettes
   are unchanged.
 
@@ -211,3 +228,7 @@ changed at least once after looking at those frames.
   invisible, or three.js throws mid-frame and every later draw call is lost.
 - The bloom wave and the camera acts share one t-space; scrubbing the wave
   over half the pin compressed it into the last quarter.
+- The canvas renders on demand, so any effect that depends on velocity must
+  ask for frames until it is back at zero, or its last streak stays put.
+- `body` must not paint a background. The grounds and the arrival type sit
+  below zero, and a painted `body` covers both.

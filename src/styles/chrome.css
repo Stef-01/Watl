@@ -37,6 +37,13 @@
   opacity: 1;
 }
 
+/* The rack focus. Contact writes --defocus; the canvas is scaled a little so
+   the blur never drags the frame's own edge into view. */
+.stage.is-defocused :is(canvas, .stage__fallback) {
+  filter: blur(calc(var(--defocus) * 1.9vmax)) brightness(calc(1 - var(--defocus) * 0.4)) saturate(calc(1 + var(--defocus) * 0.25));
+  transform: scale(calc(1 + var(--defocus) * 0.09));
+}
+
 .stage__fallback {
   position: absolute;
   inset: 0;
@@ -63,139 +70,78 @@
   pointer-events: auto;
 }
 
-/* Direct manipulation gets the visual field to itself. */
-.chrome,
-.cultivation {
-  transition: opacity var(--duration-ui) ease;
-}
-
-:is(.chrome, .cultivation)[data-orbiting="true"] {
-  opacity: 0.34;
-}
-
-/* The meter is the arrival's instrument. Once a section takes the page it
-   steps aside, so no row ever lands on it. */
-.cultivation:not([data-section="arrival"]) {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--duration-ui) ease,
-    visibility 0s linear var(--duration-ui);
-}
-
 /* ---------- Chrome ---------- */
 .chrome {
   top: max(var(--page-pad), env(safe-area-inset-top));
-  right: max(var(--page-pad), env(safe-area-inset-right));
+  right: calc(max(var(--page-pad), env(safe-area-inset-right)) + 3rem);
   left: max(var(--page-pad), env(safe-area-inset-left));
+  z-index: 11;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
+  color: #f2f0e8;
+  mix-blend-mode: difference;
+  transition:
+    opacity var(--duration-ui) ease,
+    transform var(--duration-reveal) var(--ease-settle);
 }
 
-/* Sections scroll under the chrome, so it stands on a short fade of the
-   ground. The arrival has nothing passing beneath it and stays clear. */
-.chrome::before {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: calc(var(--page-pad) * 2 + 3rem);
-  background: linear-gradient(to bottom, var(--night) 60%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-ui) ease;
+/* Out of the way while reading on, back at the first move up. */
+.chrome[data-away="true"]:not(:focus-within) {
+  transform: translateY(calc(-100% - var(--page-pad) * 2));
 }
 
-.chrome:not([data-section="arrival"])::before {
-  opacity: 0.94;
+/* Direct manipulation gets the visual field to itself. */
+.chrome[data-orbiting="true"] {
+  opacity: 0.34;
 }
 
 .wordmark {
-  display: inline-flex;
-  margin: 0;
+  --w: 150;
   padding: 0.75rem 0;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: var(--ink);
+  font-size: 1.25rem;
   text-decoration: none;
+  transition: font-variation-settings var(--duration-reveal) var(--ease-settle);
 }
 
-.wordmark span {
-  display: inline-block;
+.wordmark:hover,
+.wordmark:focus-visible {
+  --w: 50;
 }
 
 .chrome__nav {
   display: flex;
-  align-items: center;
-  gap: clamp(1rem, 2.4vw, 2.4rem);
-}
-
-.chrome__nav ul {
-  display: flex;
-  gap: clamp(0.9rem, 2vw, 1.8rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: clamp(1rem, 2.2vw, 2.25rem);
 }
 
 .chrome__link {
-  position: relative;
-  display: inline-block;
-  padding: 0.35rem 0;
-  font-family: var(--mono);
-  font-size: var(--label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--muted);
-  transition: color var(--duration-fast) ease;
+  padding: 0.75rem 0;
+  font-size: var(--small);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1.5px;
+  transition: text-decoration-color var(--duration-fast) ease;
 }
 
-.chrome__link::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-  background: var(--gold);
-  opacity: 0.72;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
+.chrome__link:hover,
 .chrome__link[aria-current="true"] {
-  color: var(--ink);
-}
-
-.chrome__link[aria-current="true"]::after {
-  transform: scaleX(0.4);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chrome__link:hover {
-    color: var(--gold);
-  }
-
-  .chrome__link:hover::after {
-    transform: scaleX(1);
-  }
+  text-decoration-color: currentColor;
 }
 
 @media (max-width: 720px) {
-  .chrome__nav ul {
+  .chrome__link:not(:last-child) {
     display: none;
   }
 }
 
 /* ---------- The ground switch ---------- */
 .ground-switch {
-  position: relative;
+  top: max(var(--page-pad), env(safe-area-inset-top));
+  right: max(var(--page-pad), env(safe-area-inset-right));
+  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -223,10 +169,7 @@
   right: calc((2.75rem - 9px) / 2);
   white-space: nowrap;
   pointer-events: none;
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--small);
   color: var(--muted);
   opacity: 0;
   transform: translateX(0.4rem);
@@ -370,97 +313,12 @@
   }
 }
 
-/* ---------- The lifecycle meter ---------- */
-.cultivation {
-  left: max(var(--page-pad), env(safe-area-inset-left));
-  bottom: calc(var(--page-pad) + env(safe-area-inset-bottom));
-  width: clamp(12rem, 16vw, 14.5rem);
-  color: var(--muted);
-  font-family: var(--mono);
-  text-transform: uppercase;
-}
-
-.cultivation__state {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  line-height: 1;
-}
-
-.cultivation__value {
-  color: rgba(var(--ink-rgb), 0.68);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-
-.cultivation__track {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 1px;
-  margin-top: 0.72rem;
-  overflow: visible;
-  background: rgba(var(--ink-rgb), 0.14);
-}
-
-.cultivation__track::after {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: var(--bud-mark, 72%);
-  width: 1px;
-  height: 5px;
-  background: rgba(var(--ink-rgb), 0.3);
-  transition: opacity var(--duration-fast) ease;
-}
-
-.cultivation:not([data-phase="growth"]) .cultivation__track::after {
-  opacity: 0;
-}
-
-.cultivation__fill {
-  position: absolute;
-  inset: 0;
-  display: block;
-  background: var(--gold);
-  box-shadow: 0 0 0.8rem rgba(var(--gold-rgb), 0.16);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: none;
-  will-change: transform;
-}
-
-.cultivation__prompt {
-  margin: 0.64rem 0 0;
-  color: var(--quiet);
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
-  line-height: 1.45;
-}
-
-.cultivation[data-phase="bloom"] .cultivation__state,
-.cultivation[data-phase="complete"] .cultivation__state {
-  color: rgba(var(--gold-rgb), 0.76);
-}
-
-.cultivation[data-phase="complete"] .cultivation__fill {
-  box-shadow: 0 0 1.2rem rgba(var(--gold-rgb), 0.3);
-}
-
 /* ---------- The scroll cue ---------- */
 .scroll-cue {
-  right: max(var(--page-pad), env(safe-area-inset-right));
-  bottom: calc(var(--page-pad) + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: flex-end;
-  gap: 0.8rem;
-  color: var(--quiet);
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  top: calc(max(var(--page-pad), env(safe-area-inset-top)) + 3.75rem);
+  left: max(var(--page-pad), env(safe-area-inset-left));
+  color: var(--muted);
+  font-size: var(--small);
 }
 
 /* GSAP fades the cue in on the outer element; the exit lives on the inner
@@ -582,11 +440,8 @@
 
 .loader p,
 .scene-error__copy {
-  font-family: var(--mono);
-  font-size: 0.625rem;
+  font-size: var(--small);
   line-height: 1.6;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -622,7 +477,6 @@
 }
 
 .scene-error__title {
-  font-family: var(--serif);
   font-size: 1.2rem;
 }
 
@@ -639,10 +493,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font-size: var(--small);
   cursor: pointer;
   transition: color 160ms ease, background-color 160ms ease;
 }
@@ -671,7 +522,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wordmark span,
   .ground-switch__name,
   .ground-switch__dot::before,
   .ground-switch__swatches,

@@ -5,28 +5,29 @@
  * that except the flower layers, which the engine writes un-tone-mapped at
  * `FX.emissiveGain`; the phyllodes, bark and stars stay below it and never
  * glow. Chromatic aberration is radially masked so the centre of the frame is
- * clean. Depth of field exists only for the hero's close-up act, on the high
- * profile, with its focus on the raceme the camera is looking at.
+ * clean. The lens pass, on the high profile, blurs with the camera's own
+ * movement and, in the close-up act, throws everything but the raceme out of
+ * focus. Every pass keeps alpha: the arrival type is behind this canvas.
  *
  * The composer tone-maps at the end (the renderer is `flat`), then SMAA.
  */
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   Bloom,
   ChromaticAberration,
-  DepthOfField,
   EffectComposer,
   SMAA,
   ToneMapping,
   Vignette,
 } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
-import { Vector2 } from "three";
-import type { BloomEffect, DepthOfFieldEffect } from "postprocessing";
+import { MathUtils, Vector2, Vector3 } from "three";
+import type { BloomEffect } from "postprocessing";
 
-import { FX } from "../motion/tokens";
+import { FX, MOTION_BLUR } from "../motion/tokens";
 import { useEngine } from "./engineContext";
+import { LensEffect } from "./LensEffect";
 import { pose, scrub } from "./scrub";
 import { pageQuery, useWatl } from "../state/store";
 
@@ -56,10 +57,41 @@ export function Effects() {
   const engine = useEngine();
   const profile = useWatl((s) => s.profile);
   const bloomRef = useRef<BloomEffect>(null);
-  const dofRef = useRef<DepthOfFieldEffect>(null);
   const high = profile === "high";
+  const reduced = useWatl((s) => s.reduced);
 
   const appliedGain = useRef(-1);
+  const camera = useThree((s) => s.camera);
+  const lens = useMemo(() => new LensEffect(), []);
+  const height = useThree((s) => s.size.height * s.viewport.dpr);
+  const travel = useRef({ point: new Vector3(), x: 0, y: 0, distance: 0, zoom: 0, vx: 0, vy: 0, primed: false });
+
+  /* Where the canopy sits on screen now, against where it sat last frame, is
+     the frame's velocity. It is normalised to a 60 Hz shutter so a dropped
+     frame does not double the streak. */
+  useFrame(({ invalidate }, delta) => {
+    if (!high) return;
+    const t = travel.current;
+    t.point.copy(engine.focusTarget).project(camera);
+    const distance = camera.position.distanceTo(engine.focusTarget);
+    if (t.primed && !reduced) {
+      const shutter = Math.min(1, 1 / 60 / Math.max(delta, 1e-3));
+      const ease = 0.45;
+      t.vx = MathUtils.lerp(t.vx, (t.point.x - t.x) * 0.5 * shutter * MOTION_BLUR.streak, ease);
+      t.vy = MathUtils.lerp(t.vy, (t.point.y - t.y) * 0.5 * shutter * MOTION_BLUR.streak, ease);
+      t.zoom = MathUtils.lerp(t.zoom, (1 - distance / t.distance) * shutter * MOTION_BLUR.zoom, ease);
+      const limit = (value: number) => (Math.abs(value) < 3e-4 ? 0 : MathUtils.clamp(value, -0.09, 0.09));
+      lens.move(limit(t.vx), limit(t.vy), limit(t.zoom));
+      /* The canvas renders on demand: without another frame the last streak
+         would stay on screen. */
+      if (limit(t.vx) || limit(t.vy) || limit(t.zoom)) invalidate();
+    }
+    t.x = t.point.x;
+    t.y = t.point.y;
+    t.distance = distance;
+    t.primed = true;
+    lens.focus(distance, scrub.bokeh * (1 - pose.weight) * fxLive.bokehMax * height);
+  });
 
   useFrame(() => {
     if (appliedGain.current !== fxLive.emissiveGain) {
@@ -76,12 +108,6 @@ export function Effects() {
         bloom.luminanceMaterial.threshold = fxLive.bloomThreshold;
       }
     }
-    const dof = dofRef.current;
-    if (dof) {
-      const scale = scrub.bokeh * (1 - pose.weight) * fxLive.bokehMax;
-      if (Math.abs(dof.bokehScale - scale) > 0.001) dof.bokehScale = scale;
-      dof.target = engine.focusTarget;
-    }
     if (chromaticOffset.x !== fxLive.chromatic) {
       chromaticOffset.set(fxLive.chromatic, fxLive.chromatic * (FX.chromatic.y / FX.chromatic.x));
     }
@@ -89,14 +115,7 @@ export function Effects() {
 
   return (
     <EffectComposer multisampling={high ? 4 : 0} enableNormalPass={false}>
-      {high ? (
-        <DepthOfField
-          ref={dofRef}
-          focalLength={FX.dof.focalLength}
-          bokehScale={0}
-          target={engine.focusTarget}
-        />
-      ) : <></>}
+      {high ? <primitive object={lens} dispose={null} /> : <></>}
       <Bloom
         ref={bloomRef}
         mipmapBlur

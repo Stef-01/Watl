@@ -123,6 +123,15 @@ export function CameraRig() {
       authoredDistance * MIN_ZOOM,
       authoredDistance * MAX_ZOOM,
     );
+
+    /* Focus centres the raceme; slide the frame so it sits beside the type
+       instead, by the pose's own offset, along the camera's right. */
+    if (!portrait && focus > 0) {
+      const fov = MathUtils.degToRad(camera.fov);
+      const slide = focus * offsetFraction * 2 * distance * Math.tan(fov / 2) * camera.aspect;
+      scratch.composed.x -= Math.cos(azimuth) * slide;
+      scratch.composed.z += Math.sin(azimuth) * slide;
+    }
     scratch.direction.set(
       Math.sin(azimuth) * Math.cos(elevation),
       Math.sin(elevation),
