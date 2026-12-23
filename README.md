@@ -16,7 +16,7 @@ is loaded from a model file; the plant renders from rules.
 | --- | --- |
 | React 19 + Vite | The document, the chrome and the sections |
 | React Three Fiber + drei | Owns the renderer, camera and frame loop; the engine's scene graph is mounted as a primitive. drei renders a procedural light-former environment for image-based lighting and trades pixel ratio for frame rate with `PerformanceMonitor` |
-| `@react-three/postprocessing` | One composer: a lens pass (camera motion blur, close-up depth of field), thresholded bloom, radial chromatic aberration, neutral tone mapping, SMAA |
+| `@react-three/postprocessing` | One composer, one merged full-screen pass: thresholded bloom, vignette, neutral tone mapping |
 | GSAP + ScrollTrigger + CustomEase + SplitText | The pinned arrival scrub, section reveals, camera poses, the ground dissolve |
 | Lenis | Smoothed native scrolling, driven from the GSAP ticker so scrub and scroll share a frame |
 | zustand | The page's shared state; the scene writes to it only on change |
@@ -61,19 +61,21 @@ at 0.9 s, tweens a plain `scrub` record the scene reads each frame: growth
 runs 0.2 → 1 across the first 52 % of the pin while the camera tracks the
 rising tip; the bloom wave then opens the heads bottom-up, each head running
 its eight acts over 18 % of the pin; the camera comes in to the densest raceme
-with depth of field rising and falling inside the act, and settles to the
-authored portrait by 90 %. The type sits *behind* the canvas, so the branch
-grows in front of the letters. It is set in a variable-width face and drawn
-upward by the same timeline, from a low wide line to the height of the frame.
+and settles to the authored portrait by 90 %. The type sits *behind* the
+canvas, so the branch grows in front of the letters. The headline is drawn from
+the font's own outlines (`src/type/`): each letter is a stem with its own plot
+and its own spring, and the dot of the i is a wattle bud that opens.
 
 **Sections** take the camera when they enter — a tweened pose on the heavy
-settle curve over 1.6 s — and hand it back when they leave. A practice or
-client line opens to the width of its column under the hand; practice nudges
-the azimuth and clients warm the branch's selection light. Healthy Futures
-leaves the night for daylight, with no branch at all.
+settle curve over 1.6 s — and hand it back when they leave. The practice is
+one ribbon of type that twines round the branch, behind it and in front of it.
+The clients' work hangs behind the branch; the last sheet is plain daylight and
+opens until it is the ground Healthy Futures stands on. No two sections move the
+same way.
 
 **The end is a rack focus.** The camera goes in close, then the flowers blur
-as "Help your business bloom." comes sharp.
+as "Help your business bloom." comes sharp and its full stop flowers. It is the
+only blur on the page.
 
 **Interaction stays on top.** A fine pointer sweeping the mature branch still
 opens buds in a four-head brush; a click opens one; a drag orbits on a spring
@@ -87,8 +89,8 @@ durations, the springs, the scrub values, the hero bands and the camera poses.
 else in `src/`.
 
 **Reduced motion** removes Lenis and the pin. The branch renders mature and
-fully open, section poses are set instantly, nothing smears, and every title
-is set at its resting width.
+fully open, section poses are set instantly, the headline is already grown and
+the practice is a plain list.
 
 ## Grounds
 

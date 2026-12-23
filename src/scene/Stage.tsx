@@ -40,6 +40,7 @@ export function Stage() {
   const treeStage = useWatl((s) => s.treeStage);
   const finale = useWatl((s) => s.finale);
   const setProfile = useWatl((s) => s.setProfile);
+  const covered = useWatl((s) => s.covered);
   const [pointerFocus, setPointerFocus] = useState(false);
 
   const profile = useMemo(() => {
@@ -101,8 +102,8 @@ export function Stage() {
           <Canvas
             id="wattle-canvas"
             className="stage__canvas"
-            dpr={[dpr[0], dpr[1]]}
-            frameloop="demand"
+            dpr={[1, dpr[1]]}
+            frameloop={covered ? "never" : "demand"}
             flat
             gl={{
               antialias: false,

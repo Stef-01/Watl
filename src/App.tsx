@@ -6,7 +6,6 @@ import { pageQuery, useWatl } from "./state/store";
 import { Stage } from "./scene/Stage";
 import { Backdrop } from "./ui/Backdrop";
 import { Chrome } from "./ui/Chrome";
-import { Smear } from "./ui/Smear";
 import { ScrollCue } from "./ui/ScrollCue";
 import { BloomCursor } from "./ui/BloomCursor";
 import { SceneStatus } from "./ui/SceneStatus";
@@ -84,7 +83,6 @@ export function App() {
       {!poster && (
         <>
           <Chrome />
-          <Smear />
           <ScrollCue />
           <SceneStatus />
         </>

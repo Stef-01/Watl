@@ -50,6 +50,7 @@ export function WattleScene({ profile, stageRef }: Props) {
   const reduced = useWatl((s) => s.reduced);
   const finePointer = useWatl((s) => s.finePointer);
   const hidden = useWatl((s) => s.hidden);
+  const covered = useWatl((s) => s.covered);
   const ground = useWatl((s) => s.ground);
   const tune = useWatl((s) => s.tune);
 
@@ -158,6 +159,10 @@ export function WattleScene({ profile, stageRef }: Props) {
   }, [engine, hidden, invalidate]);
 
   useEffect(() => {
+    if (!covered) invalidate();
+  }, [covered, invalidate]);
+
+  useEffect(() => {
     engine.setThreadsVisible(ground !== "night");
     invalidate();
   }, [engine, ground, invalidate]);
@@ -231,19 +236,21 @@ export function WattleScene({ profile, stageRef }: Props) {
   }, []);
 
   /* drei's PerformanceMonitor watches the frame rate the composer actually
-     achieves and trades pixel ratio for it: a sustained dip drops the canvas
-     to the profile's floor, a recovery restores the cap, and after three
-     flip-flops it settles on the floor for good. */
-  const dprRange = engine.profile.id === "high" ? DPR.high : DPR.low;
+     achieves and trades pixel ratio for it, a step at a time, between the
+     profile's floor and cap. After three flip-flops it stays at the floor. The
+     constrained profile runs at 30 fps by design, so it is judged by that. */
+  const high = engine.profile.id === "high";
+  const [floor, cap] = high ? DPR.high : DPR.low;
 
   return (
     <EngineContext.Provider value={engine}>
       <PerformanceMonitor
-        bounds={() => [38, 58]}
+        bounds={() => (high ? [42, 57] : [21, 28])}
         flipflops={3}
-        onDecline={() => setDpr(dprRange[0])}
-        onIncline={() => setDpr(Math.min(window.devicePixelRatio || 1, dprRange[1]))}
-        onFallback={() => setDpr(dprRange[0])}
+        factor={1}
+        step={0.34}
+        onChange={({ factor }) => setDpr(floor + (Math.max(floor, Math.min(window.devicePixelRatio || 1, cap)) - floor) * factor)}
+        onFallback={() => setDpr(floor)}
       />
       <primitive object={engine.scene} />
       <Lighting />

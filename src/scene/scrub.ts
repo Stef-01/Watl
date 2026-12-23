@@ -22,8 +22,6 @@ export interface ScrubState {
   focus: number;
   /** 0 = target follows the growing tip, 1 = authored centre. */
   tipFollow: number;
-  /** Depth of field bokeh scale. */
-  bokeh: number;
   /** Bloom effect intensity. */
   bloomIntensity: number;
 }
@@ -37,7 +35,6 @@ export const scrub: ScrubState = {
   offset: POSES.load.offset,
   focus: 0,
   tipFollow: 1,
-  bokeh: 0,
   bloomIntensity: POSES.load.bloomIntensity,
 };
 

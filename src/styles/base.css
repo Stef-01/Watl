@@ -92,16 +92,6 @@ a {
   white-space: nowrap;
 }
 
-.defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-
-.is-smeared .smears {
-  filter: url("#smear");
-}
-
 .noscript-message {
   position: fixed;
   z-index: 30;

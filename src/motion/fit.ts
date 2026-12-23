@@ -84,13 +84,4 @@ export function fitLines(elements: HTMLElement[], box: () => { width: number; he
   };
 }
 
-/** The axis value that makes one line, at its current size, span `width`. */
-export function stretchToSpan(element: HTMLElement, width: number) {
-  const size = parseFloat(getComputedStyle(element).fontSize);
-  const held = element.style.getPropertyValue("--w");
-  const line = measure(element);
-  element.style.setProperty("--w", held);
-  return stretchFor(line, width / size);
-}
-
 export const displayReady = () => document.fonts.load('600 100px "Anybody Variable"');

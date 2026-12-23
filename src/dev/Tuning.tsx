@@ -1,6 +1,6 @@
 /**
  * Instrument before polish. `?tune=1` mounts Leva with the values the eye
- * dials — bloom, aberration, depth of field, the section poses. The r3f-perf
+ * dials — bloom and the section poses. The r3f-perf
  * panel is mounted inside the canvas by WattleScene under the same flag.
  * Numbers are copied back into src/motion/tokens.ts by hand; nothing here
  * runs in production.
@@ -21,12 +21,6 @@ export function Tuning() {
       bloomThreshold: { value: FX.bloom.threshold, min: 0, max: 2, step: 0.01 },
       bloomRadius: { value: FX.bloom.radius, min: 0, max: 1, step: 0.01 },
       overrideBloom: { value: false },
-    }),
-    Aberration: folder({
-      chromatic: { value: FX.chromatic.x, min: 0, max: 0.005, step: 0.0001 },
-    }),
-    "Depth of field": folder({
-      bokehMax: { value: FX.dof.bokehMax, min: 0, max: 0.03, step: 0.0005 },
     }),
     Emissive: folder({
       emissiveGain: { value: FX.emissiveGain, min: 0.5, max: 4, step: 0.02 },
@@ -49,8 +43,6 @@ export function Tuning() {
       const engine = engineHandle.current;
       const snapshot = {
         bloom: { intensity: fxLive.bloomIntensity, threshold: fxLive.bloomThreshold, radius: fxLive.bloomRadius },
-        chromatic: fxLive.chromatic,
-        bokehMax: fxLive.bokehMax,
         pose: { distance: pose.distance, azimuth: pose.azimuth, elevation: pose.elevation, offset: pose.offset },
         qa: engine?.qa.snapshot(),
       };
@@ -62,10 +54,8 @@ export function Tuning() {
     fxLive.bloomIntensity = values.overrideBloom ? values.bloomIntensity : null;
     fxLive.bloomThreshold = values.bloomThreshold;
     fxLive.bloomRadius = values.bloomRadius;
-    fxLive.chromatic = values.chromatic;
-    fxLive.bokehMax = values.bokehMax;
     fxLive.emissiveGain = values.emissiveGain;
-  }, [values.bloomIntensity, values.bloomThreshold, values.bloomRadius, values.overrideBloom, values.chromatic, values.bokehMax, values.emissiveGain]);
+  }, [values.bloomIntensity, values.bloomThreshold, values.bloomRadius, values.overrideBloom, values.emissiveGain]);
 
   useEffect(() => {
     if (!values.drivePose) return;

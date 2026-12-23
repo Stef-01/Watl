@@ -62,6 +62,9 @@ interface WatlStore {
   reduced: boolean;
   finePointer: boolean;
   hidden: boolean;
+  /** Something opaque is over the whole branch, or it is as blurred as it
+   *  gets. Nothing it could draw would be seen, so it does not draw. */
+  covered: boolean;
   ground: Ground;
   groundOpen: boolean;
   cultivation: Cultivation | null;
@@ -81,6 +84,7 @@ interface WatlStore {
   setReduced(reduced: boolean): void;
   setFinePointer(fine: boolean): void;
   setHidden(hidden: boolean): void;
+  setCovered(covered: boolean): void;
   setGround(ground: Ground): void;
   setGroundOpen(open: boolean): void;
   setCultivation(cultivation: Cultivation): void;
@@ -106,6 +110,7 @@ export const useWatl = create<WatlStore>((set) => ({
   reduced: typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   finePointer: typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches,
   hidden: typeof document !== "undefined" && document.hidden,
+  covered: false,
   ground: typeof window !== "undefined" ? readStoredGround() : "night",
   groundOpen: false,
   cultivation: null,
@@ -125,6 +130,7 @@ export const useWatl = create<WatlStore>((set) => ({
   setReduced: (reduced) => set({ reduced }),
   setFinePointer: (finePointer) => set({ finePointer }),
   setHidden: (hidden) => set({ hidden }),
+  setCovered: (covered) => set((s) => (s.covered === covered ? s : { covered })),
   setGround: (ground) => set({ ground }),
   setGroundOpen: (groundOpen) => set({ groundOpen }),
   setCultivation: (cultivation) => set({ cultivation }),
