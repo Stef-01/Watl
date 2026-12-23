@@ -3048,7 +3048,12 @@ function createFilamentLines(items, material) {
   return lines;
 }
 
-function createTipPoints(items, material) {
+/* The instanced stamens carry the mature flower. These roles stay in the data
+   for the bloom acts and the QA metrics, but are not drawn. */
+const UNDRAWN_TIPS = new Set(["floret-anther", "center", "flower-receptacle"]);
+
+function createTipPoints(allItems, material) {
+  const items = state.qa ? allItems : allItems.filter((item) => !UNDRAWN_TIPS.has(item.role));
   const positions = [];
   const colors = [];
   const sizes = [];
@@ -3058,9 +3063,7 @@ function createTipPoints(items, material) {
     const position = item.position.clone().sub(GATHER_POINT);
     positions.push(position.x, position.y, position.z);
     appendColor(colors, item.color);
-    /* The instanced stamens carry the mature flower. These roles stay in
-       the data for the bloom acts and the QA metrics, but are not drawn. */
-    sizes.push(item.role === "floret-anther" || item.role === "center" || item.role === "flower-receptacle" ? 0 : item.size);
+    sizes.push(UNDRAWN_TIPS.has(item.role) ? 0 : item.size);
     seeds.push(item.bloomNoise ?? item.bloomOrder ?? ((item.headIndex ?? 0) * 0.61803398875) % 1);
   }
 
@@ -3620,7 +3623,8 @@ function applyBloomEffects(dirtyHeads) {
     }
   }
 
-  for (const renderable of state.bloom.renderables.filaments) {
+  /* The line stamens are never drawn; only the QA metrics read them. */
+  for (const renderable of state.qa ? state.bloom.renderables.filaments : []) {
     const positions = renderable.positionBuffer.array;
     const colors = renderable.colorBuffer.array;
     const visibility = renderable.visibilityAttribute.array;

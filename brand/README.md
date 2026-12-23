@@ -3,7 +3,7 @@
 Two brands live here. **WATL** is the studio. **Wattle Health** is a venture of
 the studio, and is coming soon.
 
-Read `Wattle-Brand-Guidelines.pdf` first. It is 16 pages and covers both.
+Read `Wattle-Brand-Guidelines.pdf` first. It is 17 pages and covers both.
 
 | | WATL | Wattle Health |
 | --- | --- | --- |

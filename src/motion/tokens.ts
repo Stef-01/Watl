@@ -82,6 +82,10 @@ export interface SpringConfig {
 export const SPRING = {
   drift: { stiffness: 42, damping: 22, mass: 1.4 },
   orbit: { stiffness: 38, damping: 14, mass: 1.6 },
+  /** A letter growing: it overshoots a little, then stands. */
+  sprout: { stiffness: 58, damping: 9.5, mass: 1 },
+  /** A stem in wind: slower to straighten than it was to bend. */
+  stem: { stiffness: 26, damping: 4.2, mass: 1 },
 } as const satisfies Record<string, SpringConfig>;
 
 /** Pointer parallax ranges as a fraction of the viewport. */
@@ -108,22 +112,19 @@ export const HERO = {
   pinVhMobile: 340,
   preGrowth: 0.28,
   growthEnd: 0.52,
-  /** The headline rises with the shoot, then smears upward and is gone. */
-  headlineGrow: 0.36,
-  headlineExit: [0.4, 0.5],
+  /** How far the letters come up by themselves before anyone scrolls. */
+  seedling: 0.42,
+  /** The headline grows with the shoot, then outgrows the frame. */
+  headlineGrow: 0.34,
+  headlineExit: [0.37, 0.52],
   closeup: [0.55, 0.9],
-  bloomLine: [0.54, 0.62],
-  /** The bloom line leaves early enough that it never shares the frame with
-   *  the slogan: all three statements occupy it one at a time. */
-  bloomExit: 0.72,
-  dof: [0.6, 0.8],
+  /** The grid appears, stands, and has become the sentence by the second
+   *  number. All three statements have the frame one at a time. */
+  formLine: [0.5, 0.68],
+  formExit: 0.76,
   settle: [0.9, 1],
-  /**
-   * The closing line. In as the camera begins its settle, a held beat at the
-   * full portrait, then out before the pin releases — the slogan is the last
-   * thing the arrival says, and it says it alone.
-   */
-  sloganLine: [0.8, 1],
+  /** The closing line, read by a current; gone before the pin releases. */
+  powerLine: [0.82, 1],
   cueFade: 0.04,
 } as const;
 
@@ -141,16 +142,16 @@ export const POSES = {
   grown: { distance: 1.06, azimuth: 24, elevation: 4.5, offset: 0.38, bloomIntensity: 0.42 },
   closeup: { distance: 0.62, azimuth: 40, elevation: 9, offset: 0.24, bloomIntensity: 0.5 },
   arrival: { distance: 1.06, azimuth: 30, elevation: 4.5, offset: 0.38, bloomIntensity: 0.42 },
-  practice: { distance: 1.1, azimuth: 24, elevation: 4.5, offset: 0.42, bloomIntensity: 0.42 },
+  practice: { distance: 1.02, azimuth: 24, elevation: 9, offset: 0.02, bloomIntensity: 0.42 },
   clients: { distance: 0.92, azimuth: 46, elevation: 8, offset: 0.44, bloomIntensity: 0.46 },
   contact: { distance: 0.44, azimuth: 40, elevation: 9, offset: 0.02, bloomIntensity: 0.6 },
 } as const satisfies Record<string, CameraPose>;
 
 export type PoseKey = keyof typeof POSES;
 
-/** Practice rows nudge the azimuth on hover. Degrees. */
-export const PRACTICE_AZIMUTHS = [24, 38, 52] as const;
-export const PRACTICE_HOVER_DURATION = 1.2;
+/** Degrees the branch turns for each phrase of the practice. It turns the
+ *  same way as the ribbon round it, but heavier. */
+export const PRACTICE_TURN = 46;
 
 /** Portrait viewports centre the branch and put the text on a scrim. */
 export const PORTRAIT_OFFSET = 0.08;
@@ -163,15 +164,6 @@ export const FX = {
     intensity: 0.42,
     radius: 0.62,
     levels: 6,
-  },
-  chromatic: {
-    x: 0.0008,
-    y: 0.0011,
-    modulationOffset: 0.4,
-  },
-  /** Blur radius at full bokeh, as a share of the frame height. */
-  dof: {
-    bokehMax: 0.011,
   },
   vignette: {
     offset: 0.28,
@@ -198,19 +190,9 @@ export const FINALE = {
   to: 0.62,
 } as const;
 
-/** Motion blur. `smear` is px of vertical blur per px/frame of scroll on the
- *  type; `streak` scales the camera's own screen-space velocity. */
-export const MOTION_BLUR = { smear: 0.34, smearMax: 26, streak: 0.85, zoom: 0.9 } as const;
-
-/** The width axis: letters in bud, and at rest. */
-export const WIDTH = { bud: 50, rest: 64 } as const;
-
-/** Selection light on a hovered client row. */
-export const SELECTION_LIGHT = { intensity: 0.18, duration: 0.4 } as const;
-
 export const DPR = {
-  high: [1, 1.4],
-  low: [1, 1.12],
+  high: [0.8, 1.4],
+  low: [0.8, 1.12],
 } as const;
 
 export const LOW_PROFILE_FPS = 30;

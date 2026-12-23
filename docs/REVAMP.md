@@ -33,8 +33,11 @@ fixed   Chrome         wordmark, nav, in difference blend; leaves on scroll down
 fixed   Scroll cue     under the wordmark, gone after 4 % scroll
 
 flow    #arrival          100vh, pinned for 420vh (340vh < 720px)
-flow    #practice         three lines that open to the column under the hand
-flow    #clients          Bay Health, ADHDme, Healthy Futures
+flow    #practice         400vh, sticky: three phrases on a helix round the branch
+flow    #clients          420vh, sticky: the work hangs behind the branch; the
+                          last sheet opens into the yellow below it
+flow    #adhdme           1150vh hold: three sentences that act themselves out,
+                          736 calls, the idea; then the reels and the findings
 flow    #healthy-futures  daylight ground, no branch, the client's own words
 flow    Wattle Health     blue band, rolling starburst, links to /wattle-health
 flow    #contact          260vh with a sticky frame: the rack focus
@@ -74,15 +77,15 @@ mass ≥ 1.4 and a duration ≥ 1.1 s; anything lighter uses `EASE.lift` or
 ## 4. The hero scrub (pin 420vh, `scrub: SCRUB.hero`)
 
 `t` is pin progress 0 → 1. One GSAP timeline tweens a plain object
-`{ growth, bloom, dolly, azimuth, elevation, targetLift, focus, bokeh }`;
+`{ growth, bloom, dolly, azimuth, elevation, targetLift, focus }`;
 `useFrame` reads the object.
 
 | t | Branch | Camera | Type |
 | --- | --- | --- | --- |
-| load | growth 0 → 0.28 over 1.4 s `EASE.out` (the first two phyllodes unfold at 0.28), started by the scene the moment it is ready; canvas opacity 0 → 1 over 0.9 s | authored portrait × 1.34 distance | headline lines rise out of the ground (1.54 s, `EASE.settle`, delay 0.15); scroll cue at 1.6 s |
-| 0.00 – 0.52 | growth 0.28 → 1.00 (linear in t; the stage curves in `tree-growth.js` do the easing) | distance 1.34× → 1.06× on `EASE.inOut`; target.y tracks the growing tip: `bounds.min.y + 0.22 h` → authored centre | 0 – 0.36: headline drawn from low and wide to the height of the frame; 0.40 – 0.50: it smears upward and is gone |
-| 0.52 – 0.90 | bloom wave in t-space: heads ranked by `0.62 · height + 0.38 · birth`, head *i* starts at `0.52 + 0.20 · rank` and runs 0.18 of t through the eight acts; the wave scrub is t itself | 0.55 – 0.90: distance → 0.62×, azimuth 24° → 40°, elevation 4.5° → 9°, target → densest raceme centroid, then slid 0.24 of the frame to the right of centre so it sits beside the type; focus follows target, blur radius 0 → 1.1 % of the frame height over 0.60 – 0.80 | 0.54 – 0.72: "Systems that grow into form."; from 0.80: "Give power to your ideas." Both keep to the left 60 % of a wide frame |
-| 0.90 – 1.00 | settle | distance → 1.06×, azimuth → 30°, bokeh → 0 | text exits, pin releases |
+| load | growth 0 → 0.28 over 1.4 s `EASE.out` (the first two phyllodes unfold at 0.28), started by the scene the moment it is ready; canvas opacity 0 → 1 over 0.9 s | authored portrait × 1.34 distance | letters seed and come up to 0.42 of their height over 1.76 s, each on `SPRING.sprout`; scroll cue at 1.6 s |
+| 0.00 – 0.52 | growth 0.28 → 1.00 (linear in t; the stage curves in `tree-growth.js` do the easing) | distance 1.34× → 1.06× on `EASE.inOut`; target.y tracks the growing tip: `bounds.min.y + 0.22 h` → authored centre | 0 – 0.34: the letters grow, each in its own order; 0.37 – 0.52: they outgrow the frame |
+| 0.52 – 0.90 | bloom wave in t-space: heads ranked by `0.62 · height + 0.38 · birth`, head *i* starts at `0.52 + 0.20 · rank` and runs 0.18 of t through the eight acts; the wave scrub is t itself | 0.55 – 0.90: distance → 0.62×, azimuth 24° → 40°, elevation 4.5° → 9°, target → densest raceme centroid, then slid 0.24 of the frame to the right of centre so it sits beside the type | 0.50 – 0.68: a grid of letters becomes "Systems that grow into form."; from 0.82 a gold current reads out "Give power to your ideas." Both keep to the left 60 % of a wide frame |
+| 0.90 – 1.00 | settle | distance → 1.06×, azimuth → 30° | text exits, pin releases |
 
 Interactive bloom stays on top: a head's rendered progress is
 `max(scroll progress, hover/click progress)`. The hover brush (fine pointers
@@ -98,8 +101,8 @@ branch right).
 | Section | distance | azimuth | elevation | offset | notes |
 | --- | --- | --- | --- | --- | --- |
 | arrival end | 1.06 | 30° | 4.5° | 0.38 | |
-| practice | 1.10 | 24° | 4.5° | 0.42 | row hover nudges azimuth to 24 / 38 / 52° over 1.2 s |
-| clients | 0.92 | 46° | 8° | 0.44 | row hover: selection light 0 → 0.18 in 0.4 s |
+| practice | 1.02 | 24° | 9° | 0.02 | centred, inside the ribbon; turns 46° for each phrase |
+| clients | 0.92 | 46° | 8° | 0.44 | the work hangs behind it |
 | contact | 0.44 | 40° | 9° | 0.02 | in close, then out of focus: see section 6b |
 
 Section text keeps to the left six columns with its rules ending where the
@@ -110,8 +113,9 @@ a bottom scrim.
 
 ## 6. Post-processing (one `EffectComposer`, high profile: MSAA 4; low: 0)
 
-Order: `LensEffect` (high profile: motion blur and depth of field) → `Bloom` →
-`ChromaticAberration` → `ToneMapping(NEUTRAL)` → `SMAA`.
+Order: `Bloom` → `Vignette` → `ToneMapping(NEUTRAL)`, merged into one pass. The
+lens blur, chromatic aberration and SMAA were removed: each was another full-screen
+pass, and together they read as a soft picture rather than a cinematic one.
 
 ```
 Bloom       mipmapBlur, luminanceThreshold 1.0, luminanceSmoothing 0.12,
@@ -120,12 +124,6 @@ Bloom       mipmapBlur, luminanceThreshold 1.0, luminanceSmoothing 0.12,
             pom-pom mass, fuzz and anther sprites carry an emissive gain of
             1.32 in linear light; petals and cups get 0.20 and 0.12 of it as
             emissive intensity. 1.7 blew the cores out to white.
-CA          offset (0.0008, 0.0011), radialModulation, modulationOffset 0.40
-Lens        one gather. Motion: 12 taps along the canopy's screen velocity
-            (× 0.85) plus a radial term for dollies (× 0.9), normalised to a
-            60 Hz shutter. Focus: 24-tap spiral, radius from depth, 0 → 0.011
-            of the frame height. The library's own depth-of-field pass was
-            dropped: it writes an opaque frame, and the type is behind it.
 Vignette / grain / strata stay in CSS behind the transparent canvas.
 ```
 
@@ -141,16 +139,26 @@ material with sheen 0.55 and roughness 0.6; bark 0.84; cups and petals 0.62.
 No HDRI is fetched; nothing leaves the origin.
 
 Renderer: `NoToneMapping` on the renderer (the composer tone-maps), exposure
-1.1, `SRGBColorSpace`, `dpr` clamped to `[1, 1.4]` high / `[1, 1.12]` low,
-`frameloop="demand"` with a ticker that invalidates only while something is
+1.1, `SRGBColorSpace`, `dpr` governed between 0.8 and 1.4 high / 1.12 low,
+`frameloop="demand"`, or `"never"` while the branch is covered, with a ticker that invalidates only while something is
 moving (scroll, tween, pointer, autonomous sway) and at 30 fps on the low
 profile.
 
-## 6b. Motion blur on the type, and the rack focus
+## 6b. Type that moves, and the rack focus
 
-`src/ui/Smear.tsx` holds one SVG filter: a vertical Gaussian of 0.34 px per
-px/frame of scroll, up to 26, plus whatever a transition adds. It is off the
-page while nothing moves, and never runs on a phone or with reduced motion.
+One idea per section, and no idea twice. Nothing on the scroll path is blurred
+and nothing changes a font size per frame; what grows or bends is drawn from
+outlines on a 2D canvas.
+
+- `src/type/sprout.ts`, the headline. A letter fills its plot sideways, then has
+  only up to go. The upper line stands on whatever has grown beneath it.
+- `src/type/vine.ts`, the practice. Every point of every letter is wrapped on a
+  cylinder and projected. Far side on a canvas behind the branch, near side on
+  one in front.
+- `src/type/blossom.ts`, the dot of the i and the last full stop.
+
+The outlines are in `src/type/anybody.json`, written by `tools/build-glyphs.py`.
+The width axis is linear, so two masters per letter are enough.
 
 `#contact` ends the page as a rack focus. `--defocus` runs 0 → 1 on the stage
 (1.9 vmax of blur, 40 % darker, 25 % more saturated) while `--resolve` brings
@@ -183,6 +191,14 @@ Measured with `tools/bench-engine.mjs` on a quiet machine, high profile:
   so no shader compile ever stalls a visible frame.
 - `ScrollTrigger.config({ ignoreMobileResize: true })` stops address-bar
   resizes from re-pinning the arrival mid-scroll.
+
+Second pass, with the denser flowers (`bench-engine.mjs`, before → after):
+wave frame average 27 → 7 ms high, 5 → 3 ms low.
+
+- The line stamens and three kinds of pollen point were computed and uploaded
+  every frame and never drawn. They now run only for the QA metrics.
+- Behind ADHDme, Healthy Futures and Wattle Health, and once the last blur has landed,
+  the canvas stops altogether.
 
 ## 7. Type and layout
 
@@ -232,3 +248,5 @@ changed at least once after looking at those frames.
   ask for frames until it is back at zero, or its last streak stays put.
 - `body` must not paint a background. The grounds and the arrival type sit
   below zero, and a painted `body` covers both.
+- A selector string inside a scoped `useGSAP` only searches that component. A
+  trigger that points at another section needs the element itself.

@@ -1,7 +1,7 @@
 /**
  * Healthy Futures, in daylight. The one stretch of the page with no branch,
- * no night and nothing moving behind the words. Each passage comes into focus
- * as it is reached, which is the subject of the work.
+ * no night and nothing moving behind the words: the subject is attention, so
+ * the page stops asking for it.
  *
  * The words are the client's own.
  */
@@ -9,7 +9,7 @@ import { useRef } from "react";
 
 import { gsap, SplitText, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
-import { SCRUB, STAGGER } from "../motion/tokens";
+import { DUR, SCRUB, STAGGER } from "../motion/tokens";
 import { useWatl } from "../state/store";
 
 const FOCUS = [
@@ -28,47 +28,46 @@ export function HealthyFutures() {
   useGSAP(() => {
     const root = ref.current;
     if (!root) return;
-    const lines = gsap.utils.toArray<HTMLElement>(".futures__title span", root);
     const title = root.querySelector<HTMLElement>(".futures__title")!;
+    const lines = gsap.utils.toArray<HTMLElement>(".display", title);
     const fit = fitLines(lines, () => ({ width: title.clientWidth, height: window.innerHeight * 0.74 }));
-    const grow = { at: reduced ? 0.6 : 0 };
-    const draw = () => { fit.measure(); fit.set(grow.at); };
+    const draw = () => { fit.measure(); fit.set(0.75); };
     draw();
     displayReady().then(draw);
     window.addEventListener("resize", draw);
     const off = () => window.removeEventListener("resize", draw);
+
     if (reduced) return off;
 
-    gsap.to(grow, {
-      at: 1,
-      ease: "none",
-      onUpdate: () => fit.set(grow.at),
-      scrollTrigger: { trigger: root, start: "top 90%", end: "top 5%", scrub: SCRUB.section },
+    gsap.from(lines, {
+      yPercent: 112,
+      duration: DUR.title,
+      ease: ease("settle"),
+      stagger: STAGGER.lines,
+      scrollTrigger: { trigger: title, start: "top 72%", once: true },
     });
-    const splits = gsap.utils.toArray<HTMLElement>("[data-focus]", root).map((passage) => {
-      const split = new SplitText(passage, { type: "lines", linesClass: "line" });
-      gsap.from(split.lines, {
-        filter: "blur(9px)",
-        opacity: 0.25,
-        stagger: STAGGER.lines,
-        ease: ease("out"),
-        scrollTrigger: { trigger: passage, start: "top 92%", end: "bottom 62%", scrub: SCRUB.section },
-      });
-      return split;
+    /* The lead is read at the pace it is scrolled. */
+    const split = new SplitText(root.querySelector(".futures__lead"), { type: "words", aria: "none" });
+    gsap.from(split.words, {
+      opacity: 0.5,
+      stagger: STAGGER.lines,
+      ease: "none",
+      scrollTrigger: { trigger: ".futures__lead", start: "top 82%", end: "bottom 48%", scrub: SCRUB.section },
     });
     return () => {
       off();
-      splits.forEach((split) => split.revert());
+      split.revert();
     };
   }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });
 
   return (
     <section ref={ref} className="futures" id="healthy-futures" aria-labelledby="futures-title">
       <h2 className="futures__title" id="futures-title" aria-label="Healthy Futures">
-        <span className="display" aria-hidden="true">Healthy</span>
-        <span className="display" aria-hidden="true">Futures</span>
+        {["Healthy", "Futures"].map((line) => (
+          <span key={line} className="futures__line" aria-hidden="true"><span className="display">{line}</span></span>
+        ))}
       </h2>
-      <p className="futures__lead" data-focus>
+      <p className="futures__lead">
         As technology becomes increasingly embedded in everyday life, we aim to raise awareness of its impact on mental
         health, attention, sleep, social development and overall wellbeing.
       </p>

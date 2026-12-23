@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://watl-three.vercel.app/sitemap.xml
+Sitemap: https://watl.com.au/sitemap.xml

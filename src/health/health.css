@@ -1,8 +1,8 @@
 /* Wattle Health, before it opens.
 
-   The name is there from the first frame, one tone off the blue it sits on.
-   The starburst is the only place it can be read: a gold ground, clipped to
-   the typeface's own asterisk, carrying the same name in the same position. */
+   Read top to bottom without a script this is a plain page: six grounds, set
+   large. `.live` is added by main.ts when motion is welcome; it pins each
+   frame and lets one fixed canvas draw the stars under the words. */
 @import "../../brand/typeface/wattle-black.css";
 @import "../../brand/wattle-health/tokens.css";
 @import "@fontsource-variable/geist/wght.css";
@@ -13,31 +13,135 @@
   box-sizing: border-box;
 }
 
-html,
-body {
-  height: 100%;
-  margin: 0;
+html {
   background: var(--wh-color-blue);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  overflow: hidden;
-  color: var(--wh-color-cream);
-  font-family: var(--wh-font-text);
-  -webkit-font-smoothing: antialiased;
-}
-
-.health {
   --pad: clamp(1.25rem, 3vw, 3rem);
   --pad-top: max(var(--pad), env(safe-area-inset-top));
   --pad-right: max(var(--pad), env(safe-area-inset-right));
   --pad-bottom: max(var(--pad), env(safe-area-inset-bottom));
   --pad-left: max(var(--pad), env(safe-area-inset-left));
-  position: fixed;
-  inset: 0;
+  margin: 0;
+  overflow-x: clip;
+  color: var(--wh-color-cream);
+  font-family: var(--wh-font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  user-select: none;
-  -webkit-user-select: none;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0.35rem;
+}
+
+/* The canvas paints the ground as well as the stars, so while the page is
+   live the sections over it are clear. */
+.stage {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100lvh;
+}
+
+.frame {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--pad-top) + 4rem) var(--pad-right) calc(var(--pad-bottom) + 1rem) var(--pad-left);
+  overflow: clip;
+}
+
+.live .frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+/* Everything said out loud. Two lines or five, it is one weight and one size,
+   and it goes to the edge. */
+.huge {
+  margin: 0;
+  max-width: 11em;
+  font-family: var(--wh-font-display);
+  font-size: clamp(2.75rem, min(9.4vw, 17vh), 11rem);
+  font-weight: 900;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+/* ---------- The marks that stay ---------- */
+.marks {
+  position: fixed;
+  z-index: 5;
+  inset: var(--pad-top) var(--pad-right) auto var(--pad-left);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+  font-size: var(--wh-size-label);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color var(--duration-ui, 220ms) ease;
+}
+
+.marks[data-on="light"] {
+  color: var(--wh-color-blue);
+}
+
+.marks a {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+/* A 44px target around a 17px line, without moving the line. */
+.marks a::after {
+  content: "";
+  position: absolute;
+  inset: -0.9rem -0.5rem;
+}
+
+.marks__by {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 0.3em;
+}
+
+.marks a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- 1 and 6. The name ---------- */
+.open,
+.end {
+  background: var(--wh-color-blue);
+}
+
+/* The last screen has a button under the name, so the name sits higher. */
+.end .name {
+  top: 44%;
+  font-size: min(21.5vw, 30vh);
+}
+
+.live .open {
+  height: 230vh;
 }
 
 /* "Health*" is 4.34 em wide, so 21.5vw fills the measure at any width. The
@@ -51,10 +155,7 @@ body {
   font-size: min(21.5vw, 34vh);
   font-weight: 900;
   line-height: var(--wh-leading-display);
-  font-kerning: normal;
-  letter-spacing: 0;
   white-space: nowrap;
-  color: var(--wh-color-cream);
   transform: translateY(-50%);
 }
 
@@ -67,13 +168,14 @@ body {
   color: var(--wh-color-gold);
 }
 
-/* With the script running, the letters go down to one tone off the ground and
+/* With motion on, the letters go down to one tone off the ground and
    the live starburst takes over from the printed one. */
 .js h1.name {
   color: var(--wh-color-blue-deep);
 }
 
-.js .name__star {
+.js .open .name__star,
+.live .end .name__star {
   color: transparent;
 }
 
@@ -82,99 +184,321 @@ body {
   inset: 0;
   visibility: hidden;
   background: var(--wh-color-gold);
+  color: var(--wh-color-blue);
   pointer-events: none;
 }
 
-.bloom .name {
-  color: var(--wh-color-blue);
-}
-
-.health__open {
+.open__go {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.health__open:focus-visible {
-  outline: 2px solid currentColor;
+.open__go:focus-visible {
   outline-offset: -0.75rem;
 }
 
-.health__label,
-.health__note {
+.note {
   position: absolute;
+  left: var(--pad-left);
+  bottom: var(--pad-bottom);
   margin: 0;
-  pointer-events: none;
-}
-
-.health__label {
-  font-size: var(--wh-size-label);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.health__label--name {
-  top: var(--pad-top);
-  left: var(--pad-left);
-}
-
-.health__label--by {
-  right: var(--pad-right);
-  bottom: var(--pad-bottom);
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  pointer-events: auto;
-}
-
-/* A 44px target around a 17px line, without moving the line. */
-.health__label--by::after {
-  content: "";
-  position: absolute;
-  inset: -0.9rem -0.75rem;
-}
-
-.health__label--by:hover {
-  text-decoration-thickness: 2px;
-}
-
-.health__label--by:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 0.4rem;
-}
-
-.health__note {
-  left: var(--pad-left);
-  bottom: var(--pad-bottom);
   font-family: var(--wh-font-display);
   font-size: var(--wh-size-display-min);
   font-weight: 900;
   line-height: var(--wh-leading-running);
-  /* Descenders hang below the label it shares a baseline with. */
-  margin-bottom: -0.3rem;
+  pointer-events: none;
 }
 
-.health__note > :first-child {
+.note > span {
   color: var(--wh-color-gold);
 }
 
-.health[data-open="true"],
-.health[data-open="true"] .health__note > :first-child {
+/* Once the aperture is the page, the note is standing on gold. */
+.open[data-gold="true"] .note,
+.open[data-gold="true"] .note > span {
   color: var(--wh-color-blue);
+}
+
+/* ---------- 2. The chart ---------- */
+.chart {
+  background: var(--wh-color-gold);
+  color: var(--wh-color-blue);
+}
+
+.live .chart {
+  height: 420vh;
+}
+
+.chart .frame {
+  background: var(--wh-color-gold);
+}
+
+/* A record, set the way records are: small, even, and all of it present. */
+.chart__wall {
+  position: absolute;
+  inset: calc(var(--pad-top) + 3.5rem) var(--pad-right) auto var(--pad-left);
+  height: calc(100% - var(--pad-top) - 3.5rem);
+  margin: 0;
+  overflow: hidden;
+  columns: 13rem;
+  column-gap: 2rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+}
+
+.chart__wall span {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  break-inside: avoid;
+  white-space: nowrap;
+}
+
+.chart__knows {
+  position: relative;
+  padding-top: 24vh;
+}
+
+.live .chart__knows {
+  position: absolute;
+  bottom: var(--pad-bottom);
+  left: var(--pad-left);
+  padding: 0;
+}
+
+.chart__wipe {
+  margin: 4rem calc(var(--pad-right) * -1) -1rem calc(var(--pad-left) * -1);
+  padding: 4rem var(--pad-right) 4rem var(--pad-left);
+  background: var(--wh-color-blue);
+  color: var(--wh-color-cream);
+}
+
+.live .chart__wipe {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding-block: 0;
+}
+
+/* ---------- 3. The questions ---------- */
+.asks {
+  background: var(--wh-color-blue);
+}
+
+.asks__title {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  padding: 0 var(--pad-right) 0 var(--pad-left);
+}
+
+.ask {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6rem var(--pad-right) 4rem var(--pad-left);
+}
+
+.ask h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.ask__choices {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.ask label {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ask input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ask label span {
+  display: block;
+  font-family: var(--wh-font-display);
+  font-size: clamp(3.25rem, min(9.8vw, 21vh), 12.5rem);
+  font-weight: 900;
+  line-height: 0.92;
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+
+@media (hover: hover) {
+  .ask label:hover span {
+    color: var(--wh-color-gold);
+  }
+}
+
+.ask input:checked + span {
+  color: var(--wh-color-gold);
+}
+
+.ask:has(:checked) input:not(:checked) + span {
+  color: #0f3c88;
+}
+
+.ask input:focus-visible + span {
+  outline: 3px solid currentColor;
+  outline-offset: 0.3rem;
+}
+
+/* ---------- 4. The match ---------- */
+.match {
+  background: var(--wh-color-blue);
+}
+
+.live .match {
+  height: 1000vh;
+}
+
+.match__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match__lines li {
+  max-width: 11em;
+  font-family: var(--wh-font-display);
+  font-size: clamp(2.75rem, min(9.4vw, 17vh), 11rem);
+  font-weight: 900;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+html:not(.live) :is(.match__line, .match__lines li) {
+  padding-block: 0.35em;
+}
+
+.live :is(.match__line, .match__lines li) {
+  position: absolute;
+  bottom: var(--pad-bottom);
+  left: var(--pad-left);
+  max-width: min(9.6em, calc(100% - var(--pad-left) - var(--pad-right)));
+  visibility: hidden;
+}
+
+/* ---------- 5. The visit ---------- */
+.visit {
+  background: var(--wh-color-cream);
+  color: var(--wh-color-blue);
+}
+
+.live .visit {
+  height: 560vh;
+}
+
+.drum {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--wh-font-display);
+  font-size: clamp(2.75rem, min(9.4vw, 15vh), 11rem);
+  font-weight: 900;
+  line-height: 0.92;
+}
+
+.drum li {
+  max-width: 10em;
+  padding-block: 0.3em;
+  text-wrap: balance;
+}
+
+/* The type is on a roller: each line comes up over the front of it. */
+.live .drum {
+  position: absolute;
+  inset: 0;
+  perspective: 160vh;
+}
+
+.live .drum li {
+  position: absolute;
+  top: 42%;
+  left: var(--pad-left);
+  padding: 0;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.visit__copy {
+  max-width: 34em;
+  margin: 3rem 0 0;
+  font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.live .visit__copy {
+  position: absolute;
+  right: var(--pad-right);
+  bottom: var(--pad-bottom);
+  left: var(--pad-left);
+}
+
+/* ---------- 6. The end ---------- */
+.live .end {
+  height: 220vh;
+}
+
+.end__keep {
+  position: absolute;
+  right: var(--pad-right);
+  bottom: calc(var(--pad-bottom) + 4.75rem);
+  padding: 0.85rem 1.35rem;
+  border: 0;
+  background: var(--wh-color-gold);
+  color: var(--wh-color-ink);
+  font: 600 1.0625rem/1.2 var(--wh-font-text);
+  cursor: pointer;
+}
+
+.end__keep:hover {
+  background: var(--wh-color-cream);
+}
+
+.end__small {
+  position: absolute;
+  right: var(--pad-right);
+  bottom: var(--pad-bottom);
+  max-width: min(31rem, 46vw);
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+/* While the canvas is painting the ground. */
+.live :is(.asks, .match, .visit, .end) {
+  background: none;
 }
 
 /* On an upright phone the name runs down the screen the way it runs off the
    roller, which nearly doubles its size. main.ts reads the writing mode to
-   find the asterisk. The byline moves up beside the label. */
+   find the asterisk. */
 @media (max-aspect-ratio: 2 / 3) {
   .name {
     left: 50%;
@@ -183,9 +507,46 @@ body {
     transform: translate(-50%, -50%);
   }
 
-  .health__label--by {
-    top: var(--pad-top);
-    bottom: auto;
+  .end .name {
+    top: 41%;
+    font-size: min(40vw, (100vh - 22rem) / 4.4);
+  }
+
+  .huge,
+  .match__lines li,
+  .drum {
+    font-size: clamp(2.75rem, 14.2vw, 5rem);
+  }
+
+  .ask {
+    justify-content: flex-end;
+    padding-bottom: calc(var(--pad-bottom) + 1.5rem);
+  }
+
+  .ask label span {
+    font-size: clamp(2.75rem, 15.4vw, 6rem);
+  }
+
+  .chart__wall {
+    columns: 2;
+    column-gap: 1.25rem;
+    font-size: 0.75rem;
+  }
+
+  .end .note {
+    bottom: calc(var(--pad-bottom) + 8.4rem);
+  }
+
+  .end__keep {
+    right: auto;
+    bottom: calc(var(--pad-bottom) + 4.6rem);
+    left: var(--pad-left);
+  }
+
+  .end__small {
+    left: var(--pad-left);
+    max-width: none;
+    text-align: left;
   }
 }
 
@@ -193,4 +554,33 @@ body {
   .js h1.name {
     color: var(--wh-color-cream);
   }
+
+  .ask:has(:checked) input:not(:checked) + span {
+    color: var(--wh-color-cream);
+  }
+}
+
+/* Without the scroll-driven frames it is a page: the marks stay at the top of
+   it, and the record, which only reads as a texture, is left out. */
+html:not(.live) .marks {
+  position: absolute;
+}
+
+html:not(.live) .chart__wall,
+.still .bloom {
+  display: none;
+}
+
+html:not(.live) .chart .frame {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+html:not(.live) .chart__wipe {
+  margin-bottom: 0;
+}
+
+/* Reduced motion: the star stands beside the questions and changes at once. */
+.still .asks {
+  background: none;
 }

@@ -16,7 +16,7 @@ is loaded from a model file; the plant renders from rules.
 | --- | --- |
 | React 19 + Vite | The document, the chrome and the sections |
 | React Three Fiber + drei | Owns the renderer, camera and frame loop; the engine's scene graph is mounted as a primitive. drei renders a procedural light-former environment for image-based lighting and trades pixel ratio for frame rate with `PerformanceMonitor` |
-| `@react-three/postprocessing` | One composer: a lens pass (camera motion blur, close-up depth of field), thresholded bloom, radial chromatic aberration, neutral tone mapping, SMAA |
+| `@react-three/postprocessing` | One composer, one merged full-screen pass: thresholded bloom, vignette, neutral tone mapping |
 | GSAP + ScrollTrigger + CustomEase + SplitText | The pinned arrival scrub, section reveals, camera poses, the ground dissolve |
 | Lenis | Smoothed native scrolling, driven from the GSAP ticker so scrub and scroll share a frame |
 | zustand | The page's shared state; the scene writes to it only on change |
@@ -61,19 +61,23 @@ at 0.9 s, tweens a plain `scrub` record the scene reads each frame: growth
 runs 0.2 → 1 across the first 52 % of the pin while the camera tracks the
 rising tip; the bloom wave then opens the heads bottom-up, each head running
 its eight acts over 18 % of the pin; the camera comes in to the densest raceme
-with depth of field rising and falling inside the act, and settles to the
-authored portrait by 90 %. The type sits *behind* the canvas, so the branch
-grows in front of the letters. It is set in a variable-width face and drawn
-upward by the same timeline, from a low wide line to the height of the frame.
+and settles to the authored portrait by 90 %. The type sits *behind* the
+canvas, so the branch grows in front of the letters. The headline is drawn from
+the font's own outlines (`src/type/`): each letter is a stem with its own plot
+and its own spring, and the dot of the i is a wattle bud that opens.
 
 **Sections** take the camera when they enter — a tweened pose on the heavy
-settle curve over 1.6 s — and hand it back when they leave. A practice or
-client line opens to the width of its column under the hand; practice nudges
-the azimuth and clients warm the branch's selection light. Healthy Futures
-leaves the night for daylight, with no branch at all.
+settle curve over 1.6 s — and hand it back when they leave. The practice is
+one ribbon of type that twines round the branch, behind it and in front of it.
+The clients' work hangs behind the branch; the last sheet is ADHDme's yellow and
+opens until it is the ground its section stands on. That section holds one frame
+while three sentences do what they say, then counts the problem, then lets the
+visitor choose between three ways of saying hello. No two sections move the
+same way.
 
 **The end is a rack focus.** The camera goes in close, then the flowers blur
-as "Help your business bloom." comes sharp.
+as "Help your business bloom." comes sharp and its full stop flowers. It is the
+only blur on the page.
 
 **Interaction stays on top.** A fine pointer sweeping the mature branch still
 opens buds in a four-head brush; a click opens one; a drag orbits on a spring
@@ -87,8 +91,8 @@ durations, the springs, the scrub values, the hero bands and the camera poses.
 else in `src/`.
 
 **Reduced motion** removes Lenis and the pin. The branch renders mature and
-fully open, section poses are set instantly, nothing smears, and every title
-is set at its resting width.
+fully open, section poses are set instantly, the headline is already grown and
+the practice is a plain list.
 
 ## Grounds
 
@@ -134,8 +138,13 @@ shown with an explanation and a reload.
 ## Wattle Health and the brand package
 
 `/wattle-health` is a second page in the same build: a coming-soon page for
-the studio's own venture, with none of the 3D. `brand/` holds the typeface,
-logos, tokens, artwork and a 16-page guide. Start at `brand/README.md`.
+the studio's own venture, with none of the 3D. It asks six questions about how
+you like to be looked after, turns the answers into the rays of a star, and
+finds the one star that meshes with it. Answers never leave the page.
+`src/health/main.ts` runs the scroll, `scene.ts` draws the stars and `fit.js`
+holds the geometry, which `npm run test:star-fit` proves for all 64 sets of
+answers. Without motion or JavaScript it is an ordinary page. `brand/` holds the typeface,
+logos, tokens, artwork and a 17-page guide. Start at `brand/README.md`.
 
 ## Layout of the repository
 
@@ -148,7 +157,7 @@ src/motion/                tokens, GSAP registration, the spring integrator, Len
 src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
 src/health/                the venture page: starburst aperture and its styles
-src/ui/                    Chrome, Arrival, Practice, Clients, HealthyFutures, Venture, Contact
+src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact
 src/styles/                tokens, base, grounds, chrome, sections
 brand/                     typeface, logos, tokens, artwork, guidelines
 tools/                     tests, smoke test, capture loop, probes
@@ -156,5 +165,5 @@ reference/                 the previous single-file site and the old bouquet exp
 docs/REVAMP.md             the plan and the numbers
 ```
 
-The production origin is `https://watl-three.vercel.app/`; `vercel.json`
+The production origin is `https://watl.com.au/`; `vercel.json`
 serves the Vite build with immutable asset caching.

@@ -90,8 +90,8 @@ const relative = files.map((file) => file.slice(dist.length + 1));
 const indexHtml = await readFile(join(dist, "index.html"), "utf8");
 
 await check("the shell carries one consistent search and social identity", () => {
-  assert.match(indexHtml, /<link rel="canonical" href="https:\/\/watl-three\.vercel\.app\/"/);
-  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/watl-three\.vercel\.app\/assets\/wattle-golden-poster\.webp"/);
+  assert.match(indexHtml, /<link rel="canonical" href="https:\/\/watl\.com\.au\/"/);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/watl\.com\.au\/assets\/wattle-golden-poster\.webp"/);
   assert.match(indexHtml, /<meta name="twitter:card" content="summary_large_image"/);
   assert.match(indexHtml, /"@type": "WebSite"/);
   assert.match(indexHtml, /"@type": "Organization"/);
@@ -129,7 +129,7 @@ await check("the source keeps its motion, accessibility and interaction contract
   const stage = await readFile(join(root, "src/scene/Stage.tsx"), "utf8");
   assert.match(stage, /aria-keyshortcuts="Enter Space ArrowUp ArrowDown ArrowLeft ArrowRight \+ - Home"/);
   assert.match(stage, /aria-describedby="scene-description scene-pointer-instructions keyboard-instructions"/);
-  assert.match(stage, /frameloop="demand"/, "the canvas renders on demand");
+  assert.match(stage, /frameloop=\{covered \? "never" : "demand"\}/, "the canvas renders on demand, and not at all when covered");
   const status = await readFile(join(root, "src/ui/SceneStatus.tsx"), "utf8");
   assert.match(status, /role="status" aria-live="polite"/);
   const arrival = await readFile(join(root, "src/ui/Arrival.tsx"), "utf8");
@@ -137,7 +137,7 @@ await check("the source keeps its motion, accessibility and interaction contract
   assert.match(arrival, /pin: true/, "the arrival is pinned");
   const effects = await readFile(join(root, "src/scene/Effects.tsx"), "utf8");
   assert.match(effects, /luminanceThreshold=\{FX\.bloom\.threshold\}/, "bloom is thresholded from tokens");
-  assert.match(effects, /radialModulation/, "aberration is radially masked");
+  assert.doesNotMatch(effects, /ChromaticAberration|DepthOfField|SMAA|Lens/, "one merged post pass");
   const smooth = await readFile(join(root, "src/motion/Smooth.tsx"), "utf8");
   assert.match(smooth, /if \(!enabled\) return <>\{children\}<\/>;/, "reduced motion skips Lenis");
   const interaction = await readFile(join(root, "src/scene/Interaction.tsx"), "utf8");

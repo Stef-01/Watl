@@ -6,7 +6,6 @@ import { pageQuery, useWatl } from "./state/store";
 import { Stage } from "./scene/Stage";
 import { Backdrop } from "./ui/Backdrop";
 import { Chrome } from "./ui/Chrome";
-import { Smear } from "./ui/Smear";
 import { ScrollCue } from "./ui/ScrollCue";
 import { BloomCursor } from "./ui/BloomCursor";
 import { SceneStatus } from "./ui/SceneStatus";
@@ -14,6 +13,7 @@ import { Arrival } from "./ui/Arrival";
 import { Practice } from "./ui/Practice";
 import { Clients } from "./ui/Clients";
 import { Contact } from "./ui/Contact";
+import { Adhdme } from "./ui/Adhdme";
 import { HealthyFutures } from "./ui/HealthyFutures";
 import { Venture } from "./ui/Venture";
 import { Tuning } from "./dev/Tuning";
@@ -84,7 +84,6 @@ export function App() {
       {!poster && (
         <>
           <Chrome />
-          <Smear />
           <ScrollCue />
           <SceneStatus />
         </>
@@ -95,6 +94,7 @@ export function App() {
             <Arrival />
             <Practice />
             <Clients />
+            <Adhdme />
             <HealthyFutures />
             <Venture />
             <Contact />
