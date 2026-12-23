@@ -515,7 +515,7 @@ function applyTreeGrowth(progress, force = false) {
     renderable.mesh.visible = stages.buds > 0.001 && renderable.mesh.count > 0;
   }
   for (const renderable of state.bloom?.renderables.filaments ?? []) {
-    renderable.lines.visible = stages.buds > 0.001 && renderable.items.length > 0;
+    renderable.lines.visible = false;
   }
 
   state.growth.complete = state.growth.progress >= 1;
@@ -826,12 +826,12 @@ function addLighting(scene) {
   hemisphere.name = "hemisphere";
   scene.add(hemisphere);
 
-  const key = new THREE.DirectionalLight(0xfff5d7, 1.25);
+  const key = new THREE.DirectionalLight(0xfff5d7, 2.1);
   key.name = "key";
   key.position.set(-4.2, 6.5, 5.2);
   scene.add(key);
 
-  const rim = new THREE.DirectionalLight(0xd9e4ff, 0.6);
+  const rim = new THREE.DirectionalLight(0xe6edff, 1.5);
   rim.name = "rim";
   rim.position.set(4.8, 2.6, -4.4);
   scene.add(rim);
@@ -2042,7 +2042,9 @@ function createLeafGeometry() {
       const ridge = Math.sin(Math.PI * y) * (1 - Math.pow(edgeT, 1.4)) * 0.024;
       const longitudinalCurve = Math.pow(y, 1.55) * 0.12;
       const edgeFlutter = Math.sin(y * Math.PI * 2.2 + crossT * 1.5) * edgeT * 0.008;
-      const x = crossT * width;
+      /* Sickle-shaped, as the species is: the whole blade bows to one side. */
+      const bow = Math.sin(Math.PI * Math.pow(y, 0.86)) * 0.62;
+      const x = crossT * width + bow;
       const z = ridge + longitudinalCurve + edgeFlutter;
       positions.push(x, y, z);
       const tone = 0.79 + (1 - edgeT) * 0.14 + y * 0.045;
@@ -2383,7 +2385,24 @@ function enableTimedPhyllodeGrowth(material, growthUniform) {
         float grazing = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.0);
         diffuseColor.rgb *= 0.965 + mainNerve * 0.095 + (sideNerveA + sideNerveB) * 0.035;
         vec3 sunlitEdge = diffuseColor.rgb * vec3(0.96, 1.08, 0.9) + vec3(0.012, 0.024, 0.008);
-        diffuseColor.rgb = mix(diffuseColor.rgb, sunlitEdge, grazing * 0.2);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, sunlitEdge, grazing * 0.2);
+        /* Young at the tip, old at the stem, with the fine parallel grain of
+           a leathery blade and a pale margin. */
+        float grain = sin(vPhyllodeUv.x * 118.0) * 0.5 + 0.5;
+        float margin = smoothstep(0.90, 0.985, abs(vPhyllodeUv.x - 0.5) * 2.0);
+        diffuseColor.rgb *= mix(vec3(0.78, 0.86, 0.80), vec3(1.22, 1.16, 0.82), vPhyllodeUv.y) * (0.94 + grain * 0.08);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.33, 0.10), margin * 0.45);`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `/* Light through the blade: what makes a leaf read as living rather
+           than painted when the key is behind it. */
+        vec3 leafKey = normalize((viewMatrix * vec4(-0.46, 0.66, 0.59, 0.0)).xyz);
+        vec3 leafRim = normalize((viewMatrix * vec4(0.62, 0.34, -0.71, 0.0)).xyz);
+        float through = pow(max(0.0, dot(-normal, leafKey)), 1.3) * 0.62
+          + pow(max(0.0, dot(-normal, leafRim)), 1.6) * 0.5;
+        outgoingLight += diffuseColor.rgb * vec3(1.5, 1.45, 0.42) * through * (1.0 - mainNerve * 0.45);
+        #include <opaque_fragment>`,
       )
       .replace(
         "#include <alphatest_fragment>",
@@ -2391,7 +2410,7 @@ function enableTimedPhyllodeGrowth(material, growthUniform) {
         #include <alphatest_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => "watl-lanceolate-phyllode-growth-v3";
+  material.customProgramCacheKey = () => "watl-lanceolate-phyllode-growth-v4";
 }
 
 function enableInstancedVisibility(material, cacheKey, growthUniform = null) {
@@ -2819,6 +2838,29 @@ function createCoreInstances(items, geometry, material) {
   return mesh;
 }
 
+/* One light for the whole flower. The normal is the direction from the centre
+   of the head, never of the individual speck, so a pom-pom reads as a sphere:
+   lemon where the key lands, burnt amber where it turns away, and a thin pale
+   rim where the back light comes through the fringe. Values are linear. */
+const FLOWER_LIGHT = `
+  vec3 flowerLight(vec3 normal, vec3 toEye, float depth, float seed) {
+    const vec3 KEY = vec3(-0.46, 0.66, 0.59);
+    const vec3 RIM = vec3(0.62, 0.34, -0.71);
+    vec3 umber = vec3(0.200, 0.066, 0.002);
+    vec3 amber = vec3(0.720, 0.330, 0.004);
+    vec3 yellow = vec3(0.960, 0.650, 0.014);
+    vec3 lemon = vec3(1.000, 0.880, 0.200);
+    float wrap = clamp(dot(normal, KEY) * 0.56 + 0.44, 0.0, 1.0);
+    float level = wrap * mix(0.34, 1.0, depth) + (seed - 0.5) * 0.17;
+    vec3 tone = mix(umber, amber, smoothstep(0.02, 0.30, level));
+    tone = mix(tone, yellow, smoothstep(0.24, 0.62, level));
+    tone = mix(tone, lemon, smoothstep(0.62, 1.0, level));
+    float fringe = pow(1.0 - abs(dot(normal, toEye)), 2.4);
+    float back = max(0.0, dot(normal, RIM));
+    return tone + vec3(0.95, 0.72, 0.24) * fringe * back * depth * 0.55;
+  }
+`;
+
 function createPompomMassPoints(items, material) {
   const positions = [];
   const colors = [];
@@ -2828,7 +2870,8 @@ function createPompomMassPoints(items, material) {
     const position = item.position.clone().sub(GATHER_POINT);
     positions.push(position.x, position.y, position.z);
     appendColor(colors, new THREE.Color(item.undercoatColor ?? item.color));
-    sizes.push(item.radius * 1.42);
+    /* Inside the fringe: this is what the stamens grow out of. */
+    sizes.push(item.radius * 0.86);
     seeds.push(((item.index + 1) * 0.61803398875) % 1);
   }
 
@@ -2866,82 +2909,53 @@ function createPompomMassMaterial() {
       attribute float aSize;
       attribute float aVisibility;
       attribute float aSeed;
-      attribute vec3 color;
-      varying vec3 vColor;
       varying float vVisibility;
       varying float vSeed;
+      varying mat3 vToWorld;
       uniform float uPixelRatio;
       uniform float uPointScale;
 
       void main() {
-        vColor = color;
         vVisibility = aVisibility;
         vSeed = aSeed;
+        vToWorld = transpose(mat3(viewMatrix));
         vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
         float attenuation = uPointScale / max(0.4, -viewPosition.z);
-        gl_PointSize = max(1.0, aSize * attenuation * uPixelRatio);
+        gl_PointSize = max(1.0, aSize * smoothstep(0.0, 0.8, aVisibility) * attenuation * uPixelRatio);
+        /* A flat sprite standing in for a ball: bring it to the ball's front,
+           so the pedicel behind it stays behind it. */
+        viewPosition.xyz *= 1.0 - aSize * 0.34 / max(0.4, -viewPosition.z);
         gl_Position = projectionMatrix * viewPosition;
       }
     `,
     fragmentShader: `
-      uniform float uEmissiveGain;
-      varying vec3 vColor;
       varying float vVisibility;
       varying float vSeed;
+      varying mat3 vToWorld;
+      ${FLOWER_LIGHT}
 
-      float hash21(vec2 point) {
-        point = fract(point * vec2(123.34, 456.21));
-        point += dot(point, point + 45.32 + vSeed * 11.0);
-        return fract(point.x * point.y);
-      }
-
-      float valueNoise(vec2 point) {
-        vec2 cell = floor(point);
-        vec2 local = fract(point);
-        local = local * local * (3.0 - 2.0 * local);
-        float a = hash21(cell);
-        float b = hash21(cell + vec2(1.0, 0.0));
-        float c = hash21(cell + vec2(0.0, 1.0));
-        float d = hash21(cell + vec2(1.0, 1.0));
-        return mix(mix(a, b, local.x), mix(c, d, local.x), local.y);
+      float hash31(vec3 p) {
+        p = fract(p * 0.1031 + vSeed);
+        p += dot(p, p.zyx + 31.32);
+        return fract((p.x + p.y) * p.z);
       }
 
       void main() {
-        if (vVisibility <= 0.001) discard;
+        if (vVisibility <= 0.02) discard;
         vec2 point = gl_PointCoord * 2.0 - 1.0;
-        float angle = atan(point.y, point.x);
-        float fibrousEdge = 1.0
-          + 0.052 * sin(angle * 19.0 + vSeed * 29.0)
-          + 0.028 * sin(angle * 37.0 - vSeed * 41.0);
-        float radius = length(point) / fibrousEdge;
+        float radius = length(point);
         if (radius > 1.0) discard;
-        float sphereDepth = sqrt(max(0.0, 1.0 - radius * radius));
-        vec3 normal = normalize(vec3(point.x, -point.y, sphereDepth));
-        vec3 lightDirection = normalize(vec3(-0.4, 0.5, 1.0));
-        float diffuse = max(0.0, dot(normal, lightDirection));
-        float coarseFiber = valueNoise(point * 23.0 + vSeed * 7.0);
-        float fineFiber = valueNoise(point * 57.0 - vSeed * 13.0);
-        float radialFiber = 0.82 + 0.18 * sin(
-          angle * 73.0 + radius * 91.0 + fineFiber * 6.0 + vSeed * 17.0
-        );
-        float micro = (0.66 + coarseFiber * 0.34 + fineFiber * 0.12) * radialFiber;
-        float alpha = 1.0 - smoothstep(0.76, 1.0, radius);
-        alpha *= 0.86 + fineFiber * 0.14;
-        /* Preserve the reference's saturated lemon yellow. Fine structural
-           variation should read as crossing filaments, not as grey/brown
-           blotches that desaturate the whole head. */
-        float fiberLight = 0.84 + micro * 0.22;
-        vec3 color = vColor * (0.86 + sphereDepth * 0.18 + diffuse * 0.1) * fiberLight;
-        color *= vec3(1.06, 1.04, 0.72);
-        color *= uEmissiveGain;
-        gl_FragColor = vec4(color, alpha * vVisibility * 0.98);
+        vec3 view = vec3(point.x, -point.y, sqrt(1.0 - radius * radius));
+        vec3 normal = normalize(vToWorld * view);
+        /* Between the stamens: mostly shade, broken into fine cells. */
+        float cell = hash31(floor(normal * 26.0));
+        gl_FragColor = vec4(flowerLight(normal, vToWorld[2], 0.30 + cell * 0.22, cell), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
     `,
-    transparent: true,
     depthTest: true,
-    depthWrite: false,
+    depthWrite: true,
   });
   material.name = "Soft_Globular_Pompom_Mass_Material";
   return material;
@@ -3044,7 +3058,9 @@ function createTipPoints(items, material) {
     const position = item.position.clone().sub(GATHER_POINT);
     positions.push(position.x, position.y, position.z);
     appendColor(colors, item.color);
-    sizes.push(item.size);
+    /* The instanced stamens carry the mature flower. These roles stay in
+       the data for the bloom acts and the QA metrics, but are not drawn. */
+    sizes.push(item.role === "floret-anther" || item.role === "center" || item.role === "flower-receptacle" ? 0 : item.size);
     seeds.push(item.bloomNoise ?? item.bloomOrder ?? ((item.headIndex ?? 0) * 0.61803398875) % 1);
   }
 
@@ -3108,13 +3124,10 @@ function createPompomFuzzPoints(items, material) {
   const count = items.length;
   const positions = new Float32Array(count * 3);
   const origins = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const seeds = new Float32Array(count);
-  const shades = new Float32Array(count);
   const siteDelays = new Float32Array(count);
-  const progressAttribute = new THREE.Float32BufferAttribute(new Float32Array(count), 1);
-  const color = new THREE.Color();
+  const progressAttribute = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
 
   for (let index = 0; index < count; index += 1) {
     const item = items[index];
@@ -3124,7 +3137,6 @@ function createPompomFuzzPoints(items, material) {
     const seed = item.bloomNoise
       ?? item.bloomOrder
       ?? ((item.headIndex ?? 0) * 0.61803398875) % 1;
-    color.set(item.color);
 
     positions[offset] = position.x;
     positions[offset + 1] = position.y;
@@ -3132,12 +3144,8 @@ function createPompomFuzzPoints(items, material) {
     origins[offset] = origin.x;
     origins[offset + 1] = origin.y;
     origins[offset + 2] = origin.z;
-    colors[offset] = color.r;
-    colors[offset + 1] = color.g;
-    colors[offset + 2] = color.b;
     sizes[index] = item.size;
     seeds[index] = seed;
-    shades[index] = 0.88 + seed * 0.12;
     siteDelays[index] = THREE.MathUtils.clamp(seed, 0, 1);
 
     /* Fuzz has no directional site normal, so its delay is its deterministic
@@ -3148,18 +3156,20 @@ function createPompomFuzzPoints(items, material) {
   }
 
   progressAttribute.setUsage(THREE.DynamicDrawUsage);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("aOrigin", new THREE.Float32BufferAttribute(origins, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
-  geometry.setAttribute("aSeed", new THREE.Float32BufferAttribute(seeds, 1));
-  geometry.setAttribute("aShade", new THREE.Float32BufferAttribute(shades, 1));
+  /* One ribbon per stamen: x is the side, y runs from the base to the pollen
+     tip. `position` is the tip and is per instance, like everything else. */
+  const geometry = new THREE.InstancedBufferGeometry();
+  geometry.setAttribute("aCorner", new THREE.Float32BufferAttribute([-1, 0, 1, 0, 1, 1, -1, 1], 2));
+  geometry.setIndex([0, 1, 2, 0, 2, 3]);
+  geometry.instanceCount = count;
+  geometry.setAttribute("position", new THREE.InstancedBufferAttribute(positions, 3));
+  geometry.setAttribute("aOrigin", new THREE.InstancedBufferAttribute(origins, 3));
+  geometry.setAttribute("aSize", new THREE.InstancedBufferAttribute(sizes, 1));
+  geometry.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seeds, 1));
   geometry.setAttribute("aProgress", progressAttribute);
-  geometry.computeBoundingSphere();
-  geometry.name = "GPU_Morphed_Pompom_Fuzz_Points";
+  geometry.name = "GPU_Morphed_Pompom_Stamens";
 
-  const points = new THREE.Points(geometry, material);
+  const points = new THREE.Mesh(geometry, material);
   points.name = "GPU_Morphed_Pompom_Fuzz";
   points.frustumCulled = false;
   const ranges = buildHeadRanges(items);
@@ -3177,76 +3187,91 @@ function createPompomFuzzPoints(items, material) {
 }
 
 function createPompomFuzzMaterial() {
+  const high = state.profile.id === "high";
   const material = new THREE.ShaderMaterial({
     uniforms: {
-      uPixelRatio: { value: 1 },
-      uPointScale: { value: 920 },
       uEmissiveGain: { value: 1 },
       uGrowthScale: { value: 1 },
+      uViewport: { value: 900 },
+      /* The constrained profile grows fewer stamens, so each is broader. */
+      uWidth: { value: high ? 1.2 : 2.1 },
     },
     vertexShader: `
+      attribute vec2 aCorner;
       attribute vec3 aOrigin;
       attribute float aSize;
       attribute float aSeed;
-      attribute float aShade;
       attribute float aProgress;
-      attribute vec3 color;
-      varying vec3 vColor;
-      varying float vVisibility;
+      varying vec2 vCorner;
+      varying vec3 vNormal;
+      varying vec3 vToEye;
       varying float vSeed;
-      uniform float uPixelRatio;
-      uniform float uPointScale;
+      varying float vAspect;
       uniform float uGrowthScale;
+      uniform float uViewport;
+      uniform float uWidth;
+
+      float hash(float n) { return fract(sin(n) * 43758.5453); }
 
       void main() {
-        float progress = clamp(aProgress, 0.0, 1.0);
-        vColor = color * mix(aShade, 1.0, progress);
-        vVisibility = progress;
-        vSeed = aSeed;
-        vec3 morphedPosition = mix(aOrigin, position, progress);
-        vec4 viewPosition = modelViewMatrix * vec4(morphedPosition, 1.0);
-        float attenuation = uPointScale / max(0.4, -viewPosition.z);
-        float pointScale = mix(${BUD_TIP_SCALE.toFixed(2)}, 1.0, progress);
-        gl_PointSize = max(1.0, aSize * pointScale * attenuation * uPixelRatio * uGrowthScale);
-        gl_Position = projectionMatrix * viewPosition;
+        float progress = clamp(aProgress, 0.0, 1.0) * uGrowthScale;
+        vec3 reach = position - aOrigin;
+        float span = length(reach);
+        vec3 normal = reach / max(span, 1e-5);
+        float h = hash(dot(position, vec3(917.0, 613.0, 761.0)));
+        /* Uneven lengths make the fringe; a slight lean stops it reading as
+           a pincushion. */
+        vec3 lean = vec3(h - 0.5, hash(h * 91.7) - 0.62, hash(h * 37.1) - 0.5);
+        vec3 tip = aOrigin + reach * mix(0.12, 1.06 + 0.46 * h, progress) + lean * span * 0.42 * progress;
+
+        vec4 base4 = modelViewMatrix * vec4(aOrigin, 1.0);
+        vec4 tip4 = modelViewMatrix * vec4(tip, 1.0);
+        vec3 axis = tip4.xyz - base4.xyz;
+        vec3 toEye = normalize(-tip4.xyz);
+        vec3 side = normalize(cross(axis, toEye) + vec3(1e-6, 0.0, 0.0));
+        /* Never thinner than a pixel and a bit, or the fringe crawls. */
+        float pixel = -tip4.z / (projectionMatrix[1][1] * uViewport * 0.5);
+        float halfWidth = max(aSize * uWidth * (0.8 + 0.5 * h), pixel * 0.85) * smoothstep(0.02, 0.3, progress);
+        float lengthInView = length(axis);
+        vec3 along = axis / max(lengthInView, 1e-5);
+        vec3 place = mix(base4.xyz, tip4.xyz + along * halfWidth, aCorner.y) + side * aCorner.x * halfWidth;
+
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        vToEye = normalize(cameraPosition - (modelMatrix * vec4(tip, 1.0)).xyz);
+        vCorner = aCorner;
+        vSeed = hash(h * 17.3 + aSeed);
+        vAspect = (lengthInView + halfWidth) / max(halfWidth, 1e-5);
+        gl_Position = projectionMatrix * vec4(place, 1.0);
+        /* The far side of the head is behind the core: never shade it. */
+        if (progress <= 0.002 || dot(vNormal, vToEye) < -0.42) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       }
     `,
     fragmentShader: `
-      uniform float uEmissiveGain;
-      varying vec3 vColor;
-      varying float vVisibility;
+      varying vec2 vCorner;
+      varying vec3 vNormal;
+      varying vec3 vToEye;
       varying float vSeed;
-      uniform float uGrowthScale;
+      varying float vAspect;
+      uniform float uEmissiveGain;
+      ${FLOWER_LIGHT}
 
       void main() {
-        if (vVisibility <= 0.001) discard;
-        vec2 point = gl_PointCoord * 2.0 - 1.0;
-        float angle = atan(point.y, point.x);
-        float edgeVariation = 1.0
-          + sin(angle * 7.0 + vSeed * 31.0) * 0.026
-          + sin(angle * 13.0 - vSeed * 19.0) * 0.014;
-        float radius = length(point) / edgeVariation;
-        if (radius > 1.0) discard;
-        float edgeWidth = max(fwidth(radius) * 1.5, 0.018);
-        float alpha = 1.0 - smoothstep(1.0 - edgeWidth, 1.0, radius);
-        float sphereDepth = sqrt(max(0.0, 1.0 - radius * radius));
-        vec3 normal = normalize(vec3(point.x, -point.y, sphereDepth));
-        vec3 lightDirection = normalize(vec3(-0.42, 0.52, 1.0));
-        float diffuse = max(0.0, dot(normal, lightDirection));
-        float highlight = pow(diffuse, 9.0);
-        float fibril = 0.975 + 0.025 * sin(angle * 17.0 + vSeed * 43.0)
-          * smoothstep(0.32, 0.92, radius);
-        vec3 color = vColor * (0.88 + diffuse * 0.2 + highlight * 0.035) * fibril;
-        float growthVisibility = smoothstep(0.18, 0.45, uGrowthScale);
-        color *= uEmissiveGain;
-        gl_FragColor = vec4(color, alpha * vVisibility * growthVisibility);
+        /* Pollen at the end, a thread below it. */
+        float fromTip = (1.0 - vCorner.y) * vAspect;
+        float pollen = length(vec2(vCorner.x, fromTip - 1.0));
+        bool isPollen = pollen < 1.0;
+        if (!isPollen && (abs(vCorner.x) > 0.40 || fromTip < 1.0)) discard;
+        float depth = isPollen ? 1.0 : mix(0.22, 0.86, vCorner.y);
+        vec3 color = flowerLight(normalize(vNormal), normalize(vToEye), depth, vSeed);
+        if (isPollen) color *= 1.06 - pollen * pollen * 0.34;
+        /* Only pollen in full light passes 1.0, so only it can glow. */
+        color *= mix(1.0, uEmissiveGain, isPollen ? smoothstep(0.55, 1.0, color.g) * 0.55 : 0.0);
+        gl_FragColor = vec4(color, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
     `,
-    transparent: true,
-    depthTest: true,
-    depthWrite: true,
+    side: THREE.DoubleSide,
   });
   material.name = "GPU_Morphed_Pompom_Fuzz_Material";
   return material;
@@ -3279,7 +3304,7 @@ function createPointsMaterial() {
         vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
         float attenuation = uPointScale / max(0.4, -viewPosition.z);
         gl_PointSize = max(1.0, aSize * attenuation * uPixelRatio * uGrowthScale);
-        gl_Position = projectionMatrix * viewPosition;
+        gl_Position = aSize > 0.0 ? projectionMatrix * viewPosition : vec4(2.0, 2.0, 2.0, 1.0);
       }
     `,
     fragmentShader: `
@@ -3704,7 +3729,7 @@ function applyBloomEffects(dirtyHeads) {
       const range = renderable.ranges[headIndex];
       if (!range) continue;
       const head = state.bloom.heads[headIndex];
-      const timeline = spatialAllowed ? head.timeline : Number(head.committedOpen);
+      const timeline = spatialAllowed ? head.timeline : Number(head.committedOpen || head.scroll >= 1);
       const qaVisible = bloomRenderableVisible(headIndex);
       for (let index = range.start; index < range.start + range.count; index += 1) {
         const pollen = pollenBloomProgress(
@@ -5489,7 +5514,7 @@ export function createWattleEngine(config, engineHooks) {
     resize(width, height, pixelRatio, viewport) {
       if (viewport) state.viewport = viewport;
       if (state.pointsMaterial) state.pointsMaterial.uniforms.uPixelRatio.value = pixelRatio;
-      if (state.fuzzMaterial) state.fuzzMaterial.uniforms.uPixelRatio.value = pixelRatio;
+      if (state.fuzzMaterial) state.fuzzMaterial.uniforms.uViewport.value = height * pixelRatio;
       if (state.pompomMassMaterial) state.pompomMassMaterial.uniforms.uPixelRatio.value = pixelRatio;
       if (state.universeMaterial) state.universeMaterial.uniforms.uPixelRatio.value = pixelRatio;
       if (width > 0 && height > 0 && state.camera) {
