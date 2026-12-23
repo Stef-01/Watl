@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta id="theme-color" name="theme-color" content="#144eac" />
-    <meta name="description" content="Wattle Health. A WATL venture. Coming soon." />
+    <meta name="description" content="Healthcare matched to the person, not just the problem. Wattle Health is a WATL venture. Coming soon." />
     <link rel="canonical" href="https://watl-three.vercel.app/wattle-health" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_AU" />
     <meta property="og:site_name" content="Wattle Health" />
     <meta property="og:title" content="Wattle Health*" />
-    <meta property="og:description" content="* Coming soon." />
+    <meta property="og:description" content="Your chart has never asked what you’re afraid of. So we’ll ask. * Coming soon." />
     <meta property="og:url" content="https://watl-three.vercel.app/wattle-health" />
     <meta property="og:image" content="https://watl-three.vercel.app/assets/wattle-health-og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -22,32 +22,146 @@
 
     <title>Wattle Health* Coming soon</title>
     <link rel="icon" href="/assets/wattle-health-icon.svg" type="image/svg+xml" />
-    <script>document.documentElement.classList.add("js");</script>
+    <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="/src/health/health.css" />
   </head>
   <body>
-    <main class="health" id="health" data-open="false">
-      <h1 class="name" aria-label="Wattle Health">
-        <span aria-hidden="true">Wattle</span>
-        <span aria-hidden="true">Health<i class="name__star" id="star-home">*</i></span>
-      </h1>
+    <canvas class="stage" id="stage" aria-hidden="true"></canvas>
 
-      <!-- The same name on the bloom's own ground, seen only through the
-           starburst. main.ts writes its clip-path. -->
-      <div class="bloom" id="bloom" aria-hidden="true">
-        <p class="name">
-          <span>Wattle</span>
-          <span>Health<i class="name__star">*</i></span>
-        </p>
-      </div>
+    <header class="marks">
+      <a class="marks__name" href="#top">Wattle Health</a>
+      <a class="marks__by" href="/">A WATL venture</a>
+    </header>
 
-      <button class="health__open" id="open" type="button" aria-pressed="false" aria-label="Open the bloom"></button>
+    <main id="top">
+      <!-- 1. The name, hidden in its own ground. -->
+      <section class="open" id="open">
+        <div class="frame">
+          <h1 class="name" aria-label="Wattle Health">
+            <span aria-hidden="true">Wattle</span>
+            <span aria-hidden="true">Health<i class="name__star" id="star-home">*</i></span>
+          </h1>
+          <!-- The same name on the bloom's own ground, seen only through the
+               starburst. main.ts writes its clip-path. -->
+          <div class="bloom" id="bloom" aria-hidden="true">
+            <p class="name">
+              <span>Wattle</span>
+              <span>Health<i class="name__star">*</i></span>
+            </p>
+          </div>
+          <a class="open__go" href="#chart" aria-label="Open Wattle Health"></a>
+          <p class="note"><span aria-hidden="true">*</span> Coming soon.</p>
+        </div>
+      </section>
 
-      <p class="health__label health__label--name">Wattle Health</p>
-      <p class="health__note" id="note" role="status">
-        <span aria-hidden="true">*</span> <span id="note-text">Coming soon.</span>
-      </p>
-      <a class="health__label health__label--by" href="/">A WATL venture</a>
+      <!-- 2. Everything the system knows, and the thing it does not. -->
+      <section class="chart" id="chart">
+        <div class="frame">
+          <p class="chart__wall" id="wall" aria-hidden="true"></p>
+          <h2 class="huge chart__knows">Your chart knows your blood type.</h2>
+          <div class="chart__wipe" id="wipe">
+            <p class="huge">It has never asked what you’re afraid of.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Six questions no form has. Each answer moves two rays. -->
+      <form class="asks" id="asks" autocomplete="off">
+        <h2 class="huge asks__title">So we’ll ask.</h2>
+        <div class="ask" id="ask-news" role="radiogroup" aria-labelledby="q-news">
+          <h3 id="q-news">When it’s bad news, tell me</h3>
+          <div class="ask__choices">
+            <label><input type="radio" name="news" value="1" /><span>straight</span></label>
+            <label><input type="radio" name="news" value="0" /><span>gently</span></label>
+          </div>
+        </div>
+        <div class="ask" id="ask-decide" role="radiogroup" aria-labelledby="q-decide">
+          <h3 id="q-decide">When there’s a choice, I’d rather</h3>
+          <div class="ask__choices">
+            <label><input type="radio" name="decide" value="1" /><span>decide</span></label>
+            <label><input type="radio" name="decide" value="0" /><span>be guided</span></label>
+          </div>
+        </div>
+        <div class="ask" id="ask-explain" role="radiogroup" aria-labelledby="q-explain">
+          <h3 id="q-explain">Explain it to me with</h3>
+          <div class="ask__choices">
+            <label><input type="radio" name="explain" value="1" /><span>numbers</span></label>
+            <label><input type="radio" name="explain" value="0" /><span>a story</span></label>
+          </div>
+        </div>
+        <div class="ask" id="ask-fear" role="radiogroup" aria-labelledby="q-fear">
+          <h3 id="q-fear">When I’m frightened, I</h3>
+          <div class="ask__choices">
+            <label><input type="radio" name="fear" value="1" /><span>go quiet</span></label>
+            <label><input type="radio" name="fear" value="0" /><span>talk</span></label>
+          </div>
+        </div>
+        <div class="ask" id="ask-yes" role="radiogroup" aria-labelledby="q-yes">
+          <h3 id="q-yes">Before I say yes, I need</h3>
+          <div class="ask__choices">
+            <label><input type="radio" name="yes" value="1" /><span>time</span></label>
+            <label><input type="radio" name="yes" value="0" /><span>a plan</span></label>
+          </div>
+        </div>
+        <div class="ask" id="ask-room" role="radiogroup" aria-labelledby="q-room">
+          <h3 id="q-room">In the room, I want</h3>
+          <div class="ask__choices">
+            <label><input type="radio" name="room" value="1" /><span>my people</span></label>
+            <label><input type="radio" name="room" value="0" /><span>just us</span></label>
+          </div>
+        </div>
+      </form>
+
+      <!-- 4. The sift, and the star that fits. -->
+      <section class="match" id="match" aria-labelledby="match-title">
+        <div class="frame">
+          <h2 class="sr-only" id="match-title">Matched to you</h2>
+          <p class="huge match__line" data-line="crowd">Everyone who could look after you.</p>
+          <ol class="match__lines">
+            <li data-ask="news" data-one="Not the ones who’d soften it." data-zero="Not the ones who’d blurt it out.">Not the ones who’d soften it.</li>
+            <li data-ask="decide" data-one="Not the ones who’d decide for you." data-zero="Not the ones who’d leave you to it.">Not the ones who’d decide for you.</li>
+            <li data-ask="explain" data-one="Not the ones who’d hide the numbers." data-zero="Not the ones who only speak in numbers.">Not the ones who’d hide the numbers.</li>
+            <li data-ask="fear" data-one="Not the ones who’d miss the silence." data-zero="Not the ones who’d cut you off.">Not the ones who’d miss the silence.</li>
+            <li data-ask="yes" data-one="Not the ones who’d rush your yes." data-zero="Not the ones with no next step.">Not the ones who’d rush your yes.</li>
+            <li data-ask="room" data-one="Not the ones who’d send your people out." data-zero="Not the ones who’d fill the room.">Not the ones who’d send your people out.</li>
+          </ol>
+          <p class="huge match__line" data-line="near">Close isn’t a match.</p>
+          <p class="huge match__line" data-line="fit">Where you push, they give.</p>
+        </div>
+      </section>
+
+      <!-- 5. The visit, rolled off the drum. -->
+      <section class="visit" id="visit" aria-label="The visit">
+        <div class="frame">
+          <ul class="drum" id="drum">
+            <li>You tell it once.</li>
+            <li>They already know how you like to hear things.</li>
+            <li>Nobody fills the silence.</li>
+            <li>The appointment starts in the middle.</li>
+            <li>You are a person the whole way through.</li>
+          </ul>
+          <p class="visit__copy">
+            That is the visit we’re building. Care matched to who you are: how you decide, what frightens you, what
+            helps you hear hard things. The person first, then the problem.
+          </p>
+        </div>
+      </section>
+
+      <!-- 6. The name again, finished with the visitor's own star. -->
+      <section class="end" id="end">
+        <div class="frame">
+          <p class="name" aria-hidden="true">
+            <span>Wattle</span>
+            <span>Health<i class="name__star" id="star-end">*</i></span>
+          </p>
+          <p class="note"><span aria-hidden="true">*</span> Coming soon.</p>
+          <button class="end__keep" id="keep" type="button" hidden>Keep your star</button>
+          <p class="end__small">
+            Your answers never left this page. The stars are an illustration, nothing here is medical advice, and
+            Wattle Health isn’t open yet.
+          </p>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/health/main.ts"></script>
   </body>

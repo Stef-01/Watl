@@ -69,7 +69,7 @@
       <ul class="abs" style="left:80px;bottom:72px;width:600px;color:var(--wh-color-ink)">
         <li>It follows the name. It never leads.</li>
         <li>One gold starburst to a surface, plus the small one that opens a footnote.</li>
-        <li>Twelve rays, straight cut, taken from the font. Never redrawn.</li>
+        <li>Twelve rays, straight cut, taken from the font. Only a person’s own answers redraw it.</li>
         <li>If there is an asterisk, there is a footnote.</li>
       </ul>
     </section>
@@ -232,17 +232,29 @@
       <p class="abs" style="left:80px;bottom:64px">Curves and springs come from <b>src/motion/tokens.ts</b>, the same file the studio's site uses.</p>
     </section>
 
+    <section class="page blue">
+      <h2>It becomes yours</h2>
+      <svg id="pair" class="abs" style="right:80px;top:250px" width="700" height="402" viewBox="-1.05 -1.25 4.36 2.5" aria-label="A gold star with uneven rays, meshed with the cream star cut to fit it"></svg>
+      <ul class="abs" style="left:80px;bottom:72px;width:640px">
+        <li><b>Six questions, twelve rays.</b> Each answer sets one ray and the ray opposite: long for the first answer, short for the second.</li>
+        <li><b>One star fits.</b> Its gaps are as deep as your rays are long. All 64 sets of answers are tested: the match turns freely, and one different answer jams it.</li>
+        <li><b>The visitor is gold.</b> Whoever fits them is cream on blue, blue on cream.</li>
+        <li><b>It is an illustration.</b> Answers stay on the page. Never present it as an assessment, a diagnosis or a working product.</li>
+        <li><b>The logo keeps its even rays.</b> A personal star stands in for the asterisk only on that person’s own screen or poster.</li>
+      </ul>
+    </section>
+
     <section class="page gold">
       <h2>What it says</h2>
       <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:56px;color:var(--wh-color-ink)">
         <div>
           <p class="black" style="font-size:80px;line-height:1.15;color:var(--wh-color-blue)">* Coming soon.<br />* In bud.</p>
-          <p class="lede" style="max-width:24em">Two lines, both footnotes. Nothing explains them.</p>
+          <p class="lede" style="max-width:24em">Two lines, both footnotes. Everywhere but the page itself, nothing explains them.</p>
         </div>
         <ul>
-          <li><b>Say less than you know.</b> The name, the footnote, the studio. Stop there.</li>
+          <li><b>Say less than you know.</b> The name, the footnote, the studio. Only the page asks more, and it asks about you.</li>
           <li><b>Be plain.</b> Short, ordinary words. No riddles, no countdown, no "revolutionary".</li>
-          <li><b>Make no claim.</b> Not what it treats, who it is for or when it opens, until each is settled. Health advertising in Australia is regulated, so clear any claim before it is printed.</li>
+          <li><b>Make no claim.</b> The page may say what the visit should feel like. Not what it treats, how well it works or when it opens, until each is settled. Health advertising in Australia is regulated, so clear any claim before it is printed.</li>
           <li><b>Write the name in full.</b> Wattle Health. Never WH, never Wattle on its own, which reads as the studio.</li>
           <li><b>Keep dots off it.</b> The starburst is a flower from a typeface. It is never tiled into anything resembling Aboriginal dot painting, which belongs to particular people and Country.</li>
         </ul>
@@ -266,6 +278,10 @@
     </section>
 
     <script type="module">
+      import { APART, partnerOutline, personOutline } from "../src/health/fit.js";
+      const answers = [1, 0, 0, 1, 0, 1];
+      const drawn = (ring, dx, fill) => `<path fill="${fill}" transform="translate(${dx} 0)" d="M${ring.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join("L")}Z"/>`;
+      document.getElementById("pair").innerHTML = drawn(personOutline(answers), 0, "#ffcc3e") + drawn(partnerOutline(answers), APART, "#fff8e8");
       const pairs = [["#fff8e8", "#144eac"], ["#ffcc3e", "#144eac"], ["#144eac", "#ffcc3e"], ["#144eac", "#fff8e8"], ["#172644", "#fff8e8"], ["#172644", "#ffcc3e"], ["#ffcc3e", "#fff8e8"], ["#11439a", "#144eac"]];
       const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
       const names = { "#fff8e8": "Cream", "#144eac": "Blue", "#ffcc3e": "Gold", "#172644": "Ink", "#11439a": "Deep blue" };

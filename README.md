@@ -136,8 +136,13 @@ shown with an explanation and a reload.
 ## Wattle Health and the brand package
 
 `/wattle-health` is a second page in the same build: a coming-soon page for
-the studio's own venture, with none of the 3D. `brand/` holds the typeface,
-logos, tokens, artwork and a 16-page guide. Start at `brand/README.md`.
+the studio's own venture, with none of the 3D. It asks six questions about how
+you like to be looked after, turns the answers into the rays of a star, and
+finds the one star that meshes with it. Answers never leave the page.
+`src/health/main.ts` runs the scroll, `scene.ts` draws the stars and `fit.js`
+holds the geometry, which `npm run test:star-fit` proves for all 64 sets of
+answers. Without motion or JavaScript it is an ordinary page. `brand/` holds the typeface,
+logos, tokens, artwork and a 17-page guide. Start at `brand/README.md`.
 
 ## Layout of the repository
 
