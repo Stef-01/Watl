@@ -69,8 +69,10 @@ and its own spring, and the dot of the i is a wattle bud that opens.
 **Sections** take the camera when they enter — a tweened pose on the heavy
 settle curve over 1.6 s — and hand it back when they leave. The practice is
 one ribbon of type that twines round the branch, behind it and in front of it.
-The clients' work hangs behind the branch; the last sheet is plain daylight and
-opens until it is the ground Healthy Futures stands on. No two sections move the
+The clients' work hangs behind the branch; the last sheet is ADHDme's yellow and
+opens until it is the ground its section stands on. That section holds one frame
+while three sentences do what they say, then counts the problem, then lets the
+visitor choose between three ways of saying hello. No two sections move the
 same way.
 
 **The end is a rack focus.** The camera goes in close, then the flowers blur
@@ -155,7 +157,7 @@ src/motion/                tokens, GSAP registration, the spring integrator, Len
 src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
 src/health/                the venture page: starburst aperture and its styles
-src/ui/                    Chrome, Arrival, Practice, Clients, HealthyFutures, Venture, Contact
+src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact
 src/styles/                tokens, base, grounds, chrome, sections
 brand/                     typeface, logos, tokens, artwork, guidelines
 tools/                     tests, smoke test, capture loop, probes
@@ -163,5 +165,5 @@ reference/                 the previous single-file site and the old bouquet exp
 docs/REVAMP.md             the plan and the numbers
 ```
 
-The production origin is `https://watl-three.vercel.app/`; `vercel.json`
+The production origin is `https://watl.com.au/`; `vercel.json`
 serves the Vite build with immutable asset caching.

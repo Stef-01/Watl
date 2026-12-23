@@ -44,6 +44,9 @@ function stretchFor(line: Line, em: number) {
 
 export interface FittedBlock {
   set(grow: number): void;
+  /** Keep the full height and press the block into a share of the width: the
+   *  letters condense as far as they are drawn to, then buckle. */
+  squeeze(share: number): void;
   measure(): void;
 }
 
@@ -72,6 +75,14 @@ export function fitLines(elements: HTMLElement[], box: () => { width: number; he
         const share = left / (order.length - taken);
         high[index] = Math.max(low[index] * 0.6, Math.min(tallest, share));
         left -= high[index];
+      });
+    },
+    squeeze(share) {
+      lines.forEach((line, index) => {
+        const em = (width * share) / high[index];
+        line.element.style.fontSize = `${high[index].toFixed(2)}px`;
+        line.element.style.setProperty("--w", stretchFor(line, em).toFixed(2));
+        line.element.style.transform = `scaleX(${Math.min(1, em / line.em[0]).toFixed(4)})`;
       });
     },
     set(grow) {

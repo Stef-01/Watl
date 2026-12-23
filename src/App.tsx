@@ -13,6 +13,7 @@ import { Arrival } from "./ui/Arrival";
 import { Practice } from "./ui/Practice";
 import { Clients } from "./ui/Clients";
 import { Contact } from "./ui/Contact";
+import { Adhdme } from "./ui/Adhdme";
 import { HealthyFutures } from "./ui/HealthyFutures";
 import { Venture } from "./ui/Venture";
 import { Tuning } from "./dev/Tuning";
@@ -93,6 +94,7 @@ export function App() {
             <Arrival />
             <Practice />
             <Clients />
+            <Adhdme />
             <HealthyFutures />
             <Venture />
             <Contact />

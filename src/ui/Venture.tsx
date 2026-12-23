@@ -13,12 +13,22 @@ import { useWatl } from "../state/store";
 export function Venture() {
   const ref = useRef<HTMLAnchorElement>(null);
   const reduced = useWatl((s) => s.reduced);
+  const setCovered = useWatl((s) => s.setCovered);
 
   useGSAP(() => {
     const band = ref.current;
     const lens = band?.querySelector<HTMLElement>(".venture__lens");
     const name = band?.querySelector<HTMLElement>(".venture__name");
     if (!band || !lens || !name) return;
+    /* From ADHDme to the end of this band the ground is solid, so the branch
+       is not even drawn. This is the last of those sections to mount. */
+    ScrollTrigger.create({
+      trigger: document.getElementById("adhdme"),
+      start: "top top",
+      endTrigger: band,
+      end: "bottom bottom",
+      onToggle: ({ isActive }) => setCovered(isActive),
+    });
     const roll = { at: reduced ? 0.5 : 0 };
     const draw = () => {
       const { clientWidth: width } = band;

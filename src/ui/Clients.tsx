@@ -1,7 +1,7 @@
 /**
  * Clients. The work hangs behind the branch and changes with the scroll, or
- * with the name under the hand. The last sheet is plain daylight: it opens
- * until it is the ground the next section stands on.
+ * with the name under the hand. The last sheet opens until it is the
+ * ground the next section stands on.
  */
 import { useRef } from "react";
 
@@ -11,9 +11,9 @@ import { useWatl } from "../state/store";
 import { useSectionPose } from "./useSectionPose";
 
 const CLIENTS = [
-  { name: "Bay Health", href: "https://bayhealth.com.au/", note: "bayhealth.com.au", image: "/assets/work-bay-health.webp" },
-  { name: "ADHDme", href: "https://www.adhdme.au/", note: "adhdme.au", image: "/assets/work-adhdme.webp" },
-  { name: "Healthy Futures", href: "#healthy-futures", note: "Digital wellbeing for young people", image: null },
+  { name: "Bay Health", href: "https://bayhealth.com.au/", note: "bayhealth.com.au", word: null },
+  { name: "Healthy Futures", href: "#healthy-futures", note: "Digital wellbeing for young people", word: "safely" },
+  { name: "ADHDme", href: "#adhdme", note: "Finding a clinician who gets you", word: "me" },
 ];
 
 /** Where the last sheet starts opening, in section progress. */
@@ -52,8 +52,9 @@ export function Clients() {
         const rise = (h - top - bottom) * (1 - up[i].value);
         sheet.style.clipPath = `inset(${(top + rise).toFixed(1)}px ${(frame[1] * w * give).toFixed(1)}px ${bottom.toFixed(1)}px ${(frame[3] * w * give).toFixed(1)}px)`;
         sheet.style.visibility = up[i].value > 0.001 ? "visible" : "hidden";
-        const image = sheet.firstElementChild as HTMLElement | null;
-        if (image) image.style.transform = `scale(${(1.14 - 0.14 * up[i].value).toFixed(4)})`;
+        const inside = sheet.firstElementChild as HTMLElement;
+        inside.style.transform = `scale(${(1.14 - 0.14 * up[i].value).toFixed(4)})`;
+        if (i === sheets.length - 1) inside.style.opacity = String(Math.max(0, 1 - last.open * 4));
       });
     };
     const show = contextSafe!(() => {
@@ -108,9 +109,11 @@ export function Clients() {
   return (
     <>
       <div ref={wallRef} className="wall" data-hung="false" aria-hidden="true">
-        {CLIENTS.map(({ name, image }) => (
+        {CLIENTS.map(({ name, word }) => (
           <div key={name} className="wall__sheet">
-            {image && <img src={image} alt="" width="1920" height="1350" loading="lazy" decoding="async" />}
+            {word
+              ? <p className="wall__word display">{word}</p>
+              : <img src="/assets/work-bay-health.webp" alt="" width="1920" height="1350" loading="lazy" decoding="async" />}
           </div>
         ))}
       </div>

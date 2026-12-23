@@ -9,6 +9,7 @@ import "./styles/base.css";
 import "./styles/grounds.css";
 import "./styles/chrome.css";
 import "./styles/sections.css";
+import "./styles/adhdme.css";
 
 import { applyMotionTokens } from "./motion/cssVars";
 import { App } from "./App";

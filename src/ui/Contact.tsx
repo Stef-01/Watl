@@ -112,7 +112,7 @@ export function Contact() {
           ))}
         </h2>
         <footer className="contact__foot">
-          <p>Bring us your next product, campaign, or ambitious idea.</p>
+          <p>Tell us what you’re making and who it’s for.</p>
           <p className="contact__links">
             <a href={`mailto:${EMAIL}?subject=Help%20my%20business%20bloom`}>{EMAIL}</a>
             <a href={`mailto:${EMAIL}?subject=Book%20a%20meeting%20with%20WATL&body=Hi%20WATL%2C%0A%0AWe%27d%20like%20to%20book%20a%20meeting%20about%3A%0A`}>

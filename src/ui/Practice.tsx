@@ -16,15 +16,15 @@ import { useSectionPose } from "./useSectionPose";
 const ROWS = [
   {
     title: "Digital products",
-    copy: "Products built end to end: the strategy, the interface, and the engineering underneath it.",
+    copy: "Websites and apps, planned, designed and coded by the same people.",
   },
   {
     title: "Social media marketing strategy",
-    copy: "Strategy, content systems and campaigns that give a brand one voice across every platform.",
+    copy: "What to say, where and how often, so your brand sounds like itself on every platform.",
   },
   {
     title: "Product design",
-    copy: "Research, interface and design systems, shaped with weight and restraint and shipped from the browser.",
+    copy: "We watch people use it, then redraw it until nothing needs explaining.",
   },
 ];
 

@@ -135,8 +135,29 @@
   inset: 0;
 }
 
-.wall__sheet:last-child {
+.wall__sheet:nth-child(2) {
   background: var(--daylight);
+  color: var(--daylight-ink);
+}
+
+.wall__sheet:nth-child(3) {
+  background: #f1bc31;
+  color: #1a1c1c;
+}
+
+.wall__word {
+  --w: 50;
+  position: absolute;
+  top: 48%;
+  left: 52.5%;
+  margin: 0;
+  font-size: 23vw;
+  translate: 0 -50%;
+}
+
+.wall__sheet:nth-child(3) .wall__word {
+  --w: 74;
+  font-size: 31vw;
 }
 
 .wall__sheet img {
@@ -174,7 +195,7 @@
   --w: 78;
   display: block;
   font-size: clamp(2.75rem, 6.6vw, 8rem);
-  opacity: 0.34;
+  opacity: 0.42;
   transition: opacity var(--duration-ui) ease;
 }
 
@@ -252,6 +273,7 @@
 
 .futures__aside > p {
   max-width: 24em;
+  text-wrap: pretty;
 }
 
 .futures__focus {
@@ -272,6 +294,7 @@
   display: grid;
   align-content: end;
   gap: 1.5em;
+  text-wrap: pretty;
 }
 
 .futures__text h3 {
@@ -424,16 +447,7 @@
     display: none !important;
   }
 
-  .contact__stop {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin: 0 -0.32em 0 -0.36em;
-  vertical-align: baseline;
-  translate: 0 0.4em;
-}
-
-.contact__title--tall {
+  .contact__title--tall {
     display: block !important;
   }
 }
@@ -454,6 +468,16 @@
     width: 90%;
     height: 40%;
     object-position: left top;
+  }
+
+  .wall__word {
+    top: 31%;
+    left: 8%;
+    font-size: 45vw;
+  }
+
+  .wall__sheet:nth-child(3) .wall__word {
+    font-size: 62vw;
   }
 
   /* The branch stands behind the words on a phone, so it steps back at the

@@ -90,8 +90,8 @@ const relative = files.map((file) => file.slice(dist.length + 1));
 const indexHtml = await readFile(join(dist, "index.html"), "utf8");
 
 await check("the shell carries one consistent search and social identity", () => {
-  assert.match(indexHtml, /<link rel="canonical" href="https:\/\/watl-three\.vercel\.app\/"/);
-  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/watl-three\.vercel\.app\/assets\/wattle-golden-poster\.webp"/);
+  assert.match(indexHtml, /<link rel="canonical" href="https:\/\/watl\.com\.au\/"/);
+  assert.match(indexHtml, /<meta property="og:image" content="https:\/\/watl\.com\.au\/assets\/wattle-golden-poster\.webp"/);
   assert.match(indexHtml, /<meta name="twitter:card" content="summary_large_image"/);
   assert.match(indexHtml, /"@type": "WebSite"/);
   assert.match(indexHtml, /"@type": "Organization"/);

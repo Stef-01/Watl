@@ -35,7 +35,9 @@ fixed   Scroll cue     under the wordmark, gone after 4 % scroll
 flow    #arrival          100vh, pinned for 420vh (340vh < 720px)
 flow    #practice         400vh, sticky: three phrases on a helix round the branch
 flow    #clients          420vh, sticky: the work hangs behind the branch; the
-                          last sheet opens into the daylight below it
+                          last sheet opens into the yellow below it
+flow    #adhdme           1150vh hold: three sentences that act themselves out,
+                          736 calls, the idea; then the reels and the findings
 flow    #healthy-futures  daylight ground, no branch, the client's own words
 flow    Wattle Health     blue band, rolling starburst, links to /wattle-health
 flow    #contact          260vh with a sticky frame: the rack focus
@@ -195,7 +197,7 @@ wave frame average 27 → 7 ms high, 5 → 3 ms low.
 
 - The line stamens and three kinds of pollen point were computed and uploaded
   every frame and never drawn. They now run only for the QA metrics.
-- Behind Healthy Futures and Wattle Health, and once the last blur has landed,
+- Behind ADHDme, Healthy Futures and Wattle Health, and once the last blur has landed,
   the canvas stops altogether.
 
 ## 7. Type and layout
@@ -246,3 +248,5 @@ changed at least once after looking at those frames.
   ask for frames until it is back at zero, or its last streak stays put.
 - `body` must not paint a background. The grounds and the arrival type sit
   below zero, and a painted `body` covers both.
+- A selector string inside a scoped `useGSAP` only searches that component. A
+  trigger that points at another section needs the element itself.

@@ -1,14 +1,13 @@
 /**
  * Healthy Futures, in daylight. The one stretch of the page with no branch,
  * no night and nothing moving behind the words: the subject is attention, so
- * the page stops asking for it. The branch is not even drawn from here until
- * the venture has passed.
+ * the page stops asking for it.
  *
  * The words are the client's own.
  */
 import { useRef } from "react";
 
-import { gsap, ScrollTrigger, SplitText, useGSAP, ease } from "../motion/gsap";
+import { gsap, SplitText, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { DUR, SCRUB, STAGGER } from "../motion/tokens";
 import { useWatl } from "../state/store";
@@ -25,7 +24,6 @@ const FOCUS = [
 export function HealthyFutures() {
   const ref = useRef<HTMLElement>(null);
   const reduced = useWatl((s) => s.reduced);
-  const setCovered = useWatl((s) => s.setCovered);
 
   useGSAP(() => {
     const root = ref.current;
@@ -39,13 +37,6 @@ export function HealthyFutures() {
     window.addEventListener("resize", draw);
     const off = () => window.removeEventListener("resize", draw);
 
-    ScrollTrigger.create({
-      trigger: root,
-      start: "top top",
-      endTrigger: "#wattle-health",
-      end: "bottom bottom",
-      onToggle: ({ isActive }) => setCovered(isActive),
-    });
     if (reduced) return off;
 
     gsap.from(lines, {
@@ -56,9 +47,9 @@ export function HealthyFutures() {
       scrollTrigger: { trigger: title, start: "top 72%", once: true },
     });
     /* The lead is read at the pace it is scrolled. */
-    const split = new SplitText(root.querySelector(".futures__lead"), { type: "words" });
+    const split = new SplitText(root.querySelector(".futures__lead"), { type: "words", aria: "none" });
     gsap.from(split.words, {
-      opacity: 0.16,
+      opacity: 0.5,
       stagger: STAGGER.lines,
       ease: "none",
       scrollTrigger: { trigger: ".futures__lead", start: "top 82%", end: "bottom 48%", scrub: SCRUB.section },
