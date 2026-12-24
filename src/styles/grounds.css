@@ -144,9 +144,8 @@
   pointer-events: none;
 }
 
-/* The light the branch stands in — screened, so it lifts the ground behind
-   the branch without lightening the branch itself. It breathes on a
-   19-second cycle, slowly enough that you never catch it moving. */
+/* The light the branch stands in. It lifts the ground behind
+   the branch without lightening the branch itself. */
 .stage__light {
   position: fixed;
   inset: 0;
@@ -154,13 +153,11 @@
   display: block;
   pointer-events: none;
   background: radial-gradient(44% 38% at 50% 45%, rgba(221, 225, 214, 0.045) 0%, rgba(221, 225, 214, 0.014) 46%, rgba(221, 225, 214, 0) 72%);
-  mix-blend-mode: screen;
-  animation: breathe 19s var(--ease-in-out) infinite;
 }
 
-@keyframes breathe {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.72; transform: scale(1.055); }
+/* A solid section has the whole frame, so nothing behind it is composited. */
+:root[data-covered="true"] :is(.backdrop, .stage__light) {
+  visibility: hidden;
 }
 
 /* ---------- The palettes ---------- */
@@ -219,16 +216,10 @@
   background-image: radial-gradient(140% 110% at 50% 46%, rgba(3, 4, 10, 0) 46%, rgba(0, 0, 2, 0.72) 100%);
 }
 
-:root[data-ground="night"] .backdrop::before {
-  opacity: 0;
-}
-
+:root[data-ground="night"] .backdrop__atmosphere,
+:root[data-ground="night"] .backdrop::before,
 :root[data-ground="night"] .backdrop::after {
-  opacity: 0.02;
-}
-
-:root[data-ground="night"] :is(.backdrop__atmosphere, .backdrop::before) {
-  animation-play-state: paused;
+  display: none;
 }
 
 /* Wash takes the geology off and puts soft overlapping blooms in its place —
@@ -275,7 +266,8 @@
   opacity: 0.085;
 }
 
-:root[data-ambient-motion="paused"] :is(.backdrop__atmosphere, .backdrop::before, .stage__light) {
+:root[data-ambient-motion="paused"] .backdrop__atmosphere,
+:root[data-ambient-motion="paused"] .backdrop::before {
   animation-play-state: paused;
 }
 

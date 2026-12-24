@@ -82,7 +82,7 @@ export function Arrival() {
     };
     gsap.ticker.add(tick);
     if (finePointer) window.addEventListener("pointermove", onPointer, { passive: true });
-    gsap.to(headline, { seeded: 1, duration: DUR.title * 1.6, ease: "none", delay: 0.1 });
+    gsap.to(headline, { seeded: 1, duration: DUR.seed, ease: "none", delay: 0.1 });
 
     const splits = [form, power].map((statement) => new SplitText(statement.querySelectorAll(".display"), { type: "chars", charsClass: "char" }));
     const [formChars, powerChars] = splits.map((split) => split.chars as HTMLElement[]);

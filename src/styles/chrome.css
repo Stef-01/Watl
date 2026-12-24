@@ -30,7 +30,7 @@
 .stage canvas {
   display: block;
   opacity: 0;
-  transition: opacity 900ms var(--ease-out);
+  transition: opacity var(--duration-reveal) var(--ease-out);
 }
 
 .stage[data-state="ready"] canvas {
@@ -102,12 +102,21 @@
   padding: 0.75rem 0;
   font-size: 1.25rem;
   text-decoration: none;
-  transition: font-variation-settings var(--duration-reveal) var(--ease-settle);
+  transition: font-variation-settings var(--duration-ui) var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
-.wordmark:hover,
 .wordmark:focus-visible {
   --w: 50;
+}
+
+@media (hover: hover) {
+  .wordmark:hover {
+    --w: 50;
+  }
+}
+
+:is(.wordmark, .chrome__link):active {
+  scale: 0.97;
 }
 
 .chrome__nav {
@@ -123,12 +132,17 @@
   text-decoration: underline transparent;
   text-underline-offset: 0.35em;
   text-decoration-thickness: 1.5px;
-  transition: text-decoration-color var(--duration-fast) ease;
+  transition: text-decoration-color var(--duration-fast) ease, scale var(--duration-press) var(--ease-out);
 }
 
-.chrome__link:hover,
 .chrome__link[aria-current="true"] {
   text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .chrome__link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 @media (max-width: 720px) {
@@ -188,9 +202,9 @@
   background: rgba(var(--dust), 0.55);
   opacity: 0.55;
   transition:
-    opacity 180ms ease,
-    background-color 240ms ease,
-    box-shadow 180ms ease,
+    opacity var(--duration-ui) ease,
+    background-color var(--duration-ui) ease,
+    box-shadow var(--duration-ui) ease,
     transform var(--duration-press) var(--ease-out);
 }
 
@@ -200,7 +214,8 @@
 }
 
 .ground-switch__toggle:active .ground-switch__dot {
-  transform: scale(0.97);
+  /* Nine pixels wide: anything gentler cannot be seen. */
+  transform: scale(0.75);
 }
 
 .ground-switch:focus-within .ground-switch__name,
@@ -224,7 +239,7 @@
   opacity: 0;
   transform: scale(0.92);
   transition:
-    opacity 180ms ease,
+    opacity var(--duration-ui) ease,
     transform var(--duration-ui) var(--ease-out);
 }
 
@@ -250,8 +265,8 @@
   transform-origin: top right;
   transition:
     opacity var(--duration-fast) ease,
-    transform 180ms var(--ease-out),
-    visibility 0s linear 180ms;
+    transform var(--duration-ui) var(--ease-out),
+    visibility 0s linear var(--duration-ui);
   pointer-events: none;
 }
 
@@ -275,7 +290,7 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    opacity 180ms ease,
+    opacity var(--duration-ui) ease,
     transform var(--duration-press) var(--ease-out);
 }
 
@@ -422,8 +437,8 @@
 
 .loader {
   transition:
-    opacity 500ms var(--ease-out),
-    visibility 500ms step-end;
+    opacity var(--duration-ui) var(--ease-out),
+    visibility var(--duration-ui) step-end;
 }
 
 .loader[data-visible="false"] {
@@ -495,7 +510,7 @@
   color: var(--muted);
   font-size: var(--small);
   cursor: pointer;
-  transition: color 160ms ease, background-color 160ms ease;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
 }
 
 .scene-error button:hover,

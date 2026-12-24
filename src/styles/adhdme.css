@@ -293,6 +293,24 @@
   text-wrap: balance;
 }
 
+/* The answer lands where the question was. */
+@media (prefers-reduced-motion: no-preference) {
+  .reels__said > * {
+    transition: opacity var(--duration-ui) ease, translate var(--duration-reveal) var(--ease-settle);
+  }
+
+  .reels__said > p {
+    transition-delay: 60ms;
+  }
+
+  @starting-style {
+    .reels__said > * {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+}
+
 .reels__row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -392,12 +410,23 @@
   color: var(--black);
   font: 550 1rem/1.2 var(--text);
   cursor: pointer;
-  transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease;
+  transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease, scale var(--duration-press) var(--ease-out);
 }
 
-.reel__choose:is(:hover, [aria-pressed="true"]) {
+.reel__choose[aria-pressed="true"] {
   background: var(--black);
   color: var(--yellow);
+}
+
+:is(.reel__choose, .adhdme__visit):active {
+  scale: 0.97;
+}
+
+@media (hover: hover) {
+  .reel__choose:hover {
+    background: var(--black);
+    color: var(--yellow);
+  }
 }
 
 .reels[data-picked="true"] .reel[data-chosen="false"] .reel__screen {
@@ -494,12 +523,14 @@
   color: var(--yellow);
   font: 550 1rem/1.2 var(--text);
   text-decoration: none;
-  transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease;
+  transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease, scale var(--duration-press) var(--ease-out);
 }
 
-.adhdme .adhdme__visit:hover {
-  background: #fafaf7;
-  color: var(--black);
+@media (hover: hover) {
+  .adhdme .adhdme__visit:hover {
+    background: #fafaf7;
+    color: var(--black);
+  }
 }
 
 @media (max-width: 860px) {

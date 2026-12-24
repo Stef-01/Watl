@@ -20,14 +20,17 @@ export function Venture() {
     const lens = band?.querySelector<HTMLElement>(".venture__lens");
     const name = band?.querySelector<HTMLElement>(".venture__name");
     if (!band || !lens || !name) return;
-    /* From ADHDme to the end of this band the ground is solid, so the branch
-       is not even drawn. This is the last of those sections to mount. */
+    /* From ADHDme to the end of this band the ground is solid, so neither the
+       branch nor the sky behind it is drawn. This is the last of those sections to mount. */
     ScrollTrigger.create({
       trigger: document.getElementById("adhdme"),
       start: "top top",
       endTrigger: band,
       end: "bottom bottom",
-      onToggle: ({ isActive }) => setCovered(isActive),
+      onToggle: ({ isActive }) => {
+        setCovered(isActive);
+        document.documentElement.dataset.covered = String(isActive);
+      },
     });
     const roll = { at: reduced ? 0.5 : 0 };
     const draw = () => {

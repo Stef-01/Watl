@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 import { Smooth } from "./motion/Smooth";
 import { ScrollTrigger } from "./motion/gsap";
@@ -16,7 +16,8 @@ import { Contact } from "./ui/Contact";
 import { Adhdme } from "./ui/Adhdme";
 import { HealthyFutures } from "./ui/HealthyFutures";
 import { Venture } from "./ui/Venture";
-import { Tuning } from "./dev/Tuning";
+
+const Tuning = lazy(() => import("./dev/Tuning").then((module) => ({ default: module.Tuning })));
 
 const poster = pageQuery.get("poster") === "1";
 
@@ -101,7 +102,7 @@ export function App() {
           </>
         )}
       </main>
-      {tune && <Tuning />}
+      {tune && <Suspense fallback={null}><Tuning /></Suspense>}
     </Smooth>
   );
 }

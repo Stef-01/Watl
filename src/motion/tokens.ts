@@ -54,6 +54,8 @@ export const DUR = {
   ui: 0.22,
   reveal: 0.68,
   title: 1.1,
+  /** The headline coming up by itself, before anyone scrolls. */
+  seed: 1.76,
   camera: 1.6,
   bloom: 2.7,
   dissolve: 0.5,
