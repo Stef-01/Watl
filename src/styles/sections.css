@@ -423,6 +423,14 @@
   margin-top: 0.1em;
 }
 
+/* A phone on its side: the headline cannot be set any shorter, so the space
+   above it goes, and the foot keeps clear of the home indicator. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .contact__frame {
+    padding-top: 4.5rem;
+  }
+}
+
 .contact__stop {
   display: inline-block;
   width: 1em;

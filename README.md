@@ -151,10 +151,10 @@ logos, tokens, artwork and a 17-page guide. Start at `brand/README.md`.
 ```
 index.html                 the shell: meta, JSON-LD, first-paint ground
 wattle-health.html         the venture's coming-soon page
-src/main.tsx               fonts, styles, motion tokens → CSS, the app
+src/main.tsx               fonts, styles, motion tokens → CSS, when the page first paints
 src/App.tsx                Lenis, the fixed layers, the scrolling document
-src/motion/                tokens, GSAP registration, the spring integrator, Lenis bridge
-src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
+src/motion/                tokens, GSAP registration, type fitting, viewport, the spring integrator, Lenis bridge
+src/scene/                 Stage, Branch (all of Three.js, loaded after the words), WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
 src/health/                the venture page: starburst aperture and its styles
 src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact

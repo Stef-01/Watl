@@ -14,7 +14,7 @@ document.body.append(probe);
 const coarse = window.matchMedia("(pointer: coarse)");
 let width = window.innerWidth;
 let height = window.innerHeight;
-let frame = probe.offsetHeight;
+let frame = 0;
 const listeners = new Set<() => void>();
 
 window.addEventListener("resize", () => {
@@ -22,12 +22,13 @@ window.addEventListener("resize", () => {
   if (onlyTheBar) return;
   width = window.innerWidth;
   height = window.innerHeight;
-  frame = probe.offsetHeight;
+  frame = 0;
   listeners.forEach((listener) => listener());
 });
 
-/** The height of a full frame with the address bar showing, in px. */
-export const frameHeight = () => frame;
+/** The height of a full frame with the address bar showing, in px. Read when
+ *  first asked for, since reading it lays the page out. */
+export const frameHeight = () => (frame ||= probe.offsetHeight);
 
 /** Called when the window really changes size. Returns its own undo. */
 export function onResize(listener: () => void) {

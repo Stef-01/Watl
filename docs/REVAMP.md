@@ -184,13 +184,16 @@ Measured with `tools/bench-engine.mjs` on a quiet machine, high profile:
   what the GPU holds.
 - The QA packing metrics were computed at build time; they are now measured
   on first read.
-- The engine is built in `main.tsx` before React mounts, so its geometry work
-  lands on a still-black page instead of freezing the wordmark mid-rise.
+- Three.js and the engine are one chunk, `src/scene/Branch.tsx`, that the
+  interface never waits for. `branchChunk.ts` builds the geometry on the black
+  page if the chunk is there within 300 ms; otherwise the words go first and
+  the build waits until the headline has come up.
 - The canvas fades in only after one frame for the environment map, a
   parallel `compileAsync` of every program, and two composer warm-up frames,
   so no shader compile ever stalls a visible frame.
-- `ScrollTrigger.config({ ignoreMobileResize: true })` stops address-bar
-  resizes from re-pinning the arrival mid-scroll.
+- A phone's address bar never causes a measurement. `src/motion/viewport.ts`
+  drops the resize it fires, type is set against `frameHeight()` (100svh), and
+  what stands behind the page (canvas, wall, held frames) is 100lvh.
 
 Second pass, with the denser flowers (`bench-engine.mjs`, before → after):
 wave frame average 27 → 7 ms high, 5 → 3 ms low.
@@ -199,6 +202,15 @@ wave frame average 27 → 7 ms high, 5 → 3 ms low.
   every frame and never drawn. They now run only for the QA metrics.
 - Behind ADHDme, Healthy Futures and Wattle Health, and once the last blur has landed,
   the canvas stops altogether.
+
+Third pass (software renderer, 1440×900, before → after):
+
+- JavaScript needed before the words appear, gzipped: 540 → 148 KB.
+- Scrolling through the covered sections: 23 to 26 → 61 fps in the slowest.
+  `data-covered` on the root hides the sky as well as stopping the canvas.
+- Night sky no longer composites the grain and drift it had at zero opacity.
+- Shaders compiled during the first scroll: 7 → 0. The warm-up now compiles
+  against a linear buffer like the composer's, which is part of three's key.
 
 ## 7. Type and layout
 
@@ -250,3 +262,9 @@ changed at least once after looking at those frames.
   below zero, and a painted `body` covers both.
 - A selector string inside a scoped `useGSAP` only searches that component. A
   trigger that points at another section needs the element itself.
+- A pseudo-element inside `:is()` is invalid, and the browser drops it without
+  a word. Write those selectors out as a list.
+- three.js sets `data-engine` on its canvas before it has a context, so its
+  presence says nothing about whether WebGL started.
+- Anything measured with `getBoundingClientRect` includes its own transform.
+  Clear it first, as `fit.ts` does.
