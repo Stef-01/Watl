@@ -43,7 +43,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   overflow: clip;
 }
 
@@ -51,14 +51,14 @@
    colour exactly where the wall passes over it. */
 .adhdme__name {
   position: absolute;
-  bottom: calc(var(--page-pad) + env(safe-area-inset-bottom));
+  bottom: calc(var(--page-pad) + env(safe-area-inset-bottom) + var(--bar));
   left: var(--left);
   font: 600 var(--body) / 1.2 var(--text);
 }
 
 .adhdme__part {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--bar);
   opacity: 0;
   pointer-events: none;
 }

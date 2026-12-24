@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import type { PerspectiveCamera } from "three";
+import { HalfFloatType, WebGLRenderTarget, type PerspectiveCamera } from "three";
 
 import { createWattleEngine, type WattleEngine } from "./engine/wattle-engine.js";
 import type { Profile } from "./profile";
@@ -181,17 +181,30 @@ export function WattleScene({ profile, stageRef }: Props) {
   useFrame((_, delta) => {
     const now = performance.now();
 
-    /* Warm-up: the first frame lets drei finish the environment map, then
+    /* Warm-up: the first frame lets drei finish the environment map, with the
+       branch left out so that it is not compiled on the spot, then
        every program compiles in parallel off the main thread, then two more
        frames run the composer's own shaders. Only then does the canvas fade
        in, so no compile ever stalls a visible frame. */
     if (!readyRef.current) {
       warmFrames.current += 1;
       if (warmFrames.current === 1) {
+        engine.scene.visible = false;
         invalidate();
       } else if (!compileStarted.current) {
         compileStarted.current = true;
-        gl.compileAsync(rootScene, camera).catch(() => undefined).then(() => {
+        engine.scene.visible = true;
+        /* The composer draws the scene into a linear buffer, and three keys a
+           program on that. Compiled for the screen instead, every leaf and
+           flower would compile again on the scroll that first shows it. */
+        const buffer = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+        gl.setRenderTarget(buffer);
+        const compiled = gl.compileAsync(rootScene, camera);
+        gl.setRenderTarget(null);
+        engine.scene.visible = false;
+        compiled.catch(() => undefined).then(() => {
+          buffer.dispose();
+          engine.scene.visible = true;
           warmFrames.current = 2;
           invalidate();
         });

@@ -29,7 +29,16 @@ export async function firstPaint() {
   wordsFirst = performance.now();
 }
 
+/** Asked first, because a renderer that cannot start fails out of reach of
+ *  the error boundary that would show the still. */
+function requireWebGL() {
+  const context = document.createElement("canvas").getContext("webgl2");
+  if (!context) throw new Error("WebGL 2 is not available.");
+  context.getExtension("WEBGL_lose_context")?.loseContext();
+}
+
 export const Branch = lazy(async () => {
+  requireWebGL();
   const module = await chunk;
   if (!useWatl.getState().reduced) await wait(Math.max(0, wordsFirst + DUR.seed * 1000 - performance.now()));
   module.build();

@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { DUR, FINALE, SCRUB } from "../motion/tokens";
+import { frameHeight, onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 import { drawBlossom } from "../type/blossom";
 import { fitCanvas } from "../type/outline";
@@ -50,7 +51,7 @@ export function Contact() {
         /* The words are as tall as they like, once the foot has its room. */
         const { paddingTop, paddingBottom, rowGap } = getComputedStyle(frame);
         const left = frame.clientHeight - foot.offsetHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - parseFloat(rowGap);
-        return { width: set.clientWidth, height: Math.min(left, window.innerHeight * (conditions?.tall ? 0.62 : 0.7)) };
+        return { width: set.clientWidth, height: Math.min(left * 0.95, frameHeight() * (conditions?.tall ? 0.62 : 0.7)) };
       });
       const stop = set.querySelector("canvas")!;
       let flower: ReturnType<typeof fitCanvas>;
@@ -60,6 +61,7 @@ export function Contact() {
         stage.style.setProperty("--defocus", focus.toFixed(3));
         stage.classList.toggle("is-defocused", focus > 0.002);
         root.style.setProperty("--resolve", focus.toFixed(3));
+        foot.style.pointerEvents = focus > 0.99 ? "" : "none";
         flower.context.clearRect(0, 0, flower.width, flower.height);
         drawBlossom(flower.context, flower.width / 2, flower.height / 2, flower.width * 0.12, state.flower, state.flower * 0.6);
         /* Let the camera land before the picture is held. By then it is soft
@@ -74,9 +76,9 @@ export function Contact() {
       const remeasure = () => { fit.measure(); fit.set(0.9); flower = fitCanvas(stop, 2); draw(); };
       remeasure();
       displayReady().then(remeasure);
-      window.addEventListener("resize", remeasure);
+      const unlisten = onResize(remeasure);
       const off = () => {
-        window.removeEventListener("resize", remeasure);
+        unlisten();
         stage.classList.remove("is-defocused");
         if (still) setCovered(false);
         still?.kill();
@@ -103,7 +105,7 @@ export function Contact() {
       timeline
         .to(state, { focus: 1, duration: span, ease: ease("inOut") }, FINALE.from)
         .to(state, { flower: 1, duration: 0.3, ease: ease("lift") }, FINALE.to - 0.08)
-        .fromTo(".contact__foot", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, FINALE.to + 0.04)
+        .fromTo(foot, { opacity: 0 }, { opacity: 1, duration: 0.14 }, FINALE.to + 0.04)
         .to({}, { duration: 0.01 }, 0.99);
       return off;
     });
@@ -125,7 +127,13 @@ export function Contact() {
             </span>
           ))}
         </h2>
-        <footer className="contact__foot">
+        {/* Not yet visible, the links can still be reached by keyboard, so go to them. */}
+        <footer
+          className="contact__foot"
+          onFocus={({ target }) => {
+            if (target.matches(":focus-visible")) window.scrollTo({ top: document.documentElement.scrollHeight });
+          }}
+        >
           <p>Tell us what you’re making and who it’s for.</p>
           <p className="contact__links">
             <a href={`mailto:${EMAIL}?subject=Help%20my%20business%20bloom`}>{EMAIL}</a>

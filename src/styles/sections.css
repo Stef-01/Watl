@@ -24,7 +24,8 @@
 .arrival-type {
   position: fixed;
   z-index: -1;
-  inset: 0 max(var(--page-pad), env(safe-area-inset-right)) 0 max(var(--page-pad), env(safe-area-inset-left));
+  inset: 0 max(var(--page-pad), env(safe-area-inset-right)) auto max(var(--page-pad), env(safe-area-inset-left));
+  height: 100svh;
   color: var(--ink);
 }
 
@@ -54,9 +55,10 @@
 /* ---------- Practice ---------- */
 .vine {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100lvh;
   pointer-events: none;
 }
 
@@ -116,7 +118,8 @@
 .wall {
   position: fixed;
   z-index: -1;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100lvh;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -158,7 +161,7 @@
 
 .wall__word {
   position: absolute;
-  top: 48%;
+  top: 48svh;
   left: 52.35%;
   margin: 0;
   transform-origin: left;
@@ -167,10 +170,10 @@
 
 .wall__sheet img {
   position: absolute;
-  top: 17%;
+  top: 17svh;
   right: 3%;
   width: 47%;
-  height: 66%;
+  height: 66svh;
   object-fit: cover;
   object-position: left center;
 }
@@ -203,11 +206,18 @@
 }
 
 .client__name {
-  --w: 78;
+  --w: 62;
   display: block;
   font-size: clamp(2.5rem, min(6.6vw, 14vh), 8rem);
   opacity: 0.42;
-  transition: opacity var(--duration-ui) ease;
+  transition:
+    opacity var(--duration-ui) ease,
+    font-variation-settings var(--duration-ui) var(--ease-out);
+}
+
+/* The name being read opens, the way every title here does. */
+.client[data-current="true"] .client__name {
+  --w: 78;
 }
 
 .client__note {
@@ -408,11 +418,17 @@
   display: block;
 }
 
+/* Room for the tail of a y above the l of bloom. */
+.contact__title .display:last-child {
+  margin-top: 0.1em;
+}
+
 .contact__stop {
   display: inline-block;
   width: 1em;
   height: 1em;
-  margin: 0 -0.32em 0 -0.36em;
+  /* The top is pulled in so the flower never makes its line any taller. */
+  margin: -0.5em -0.32em 0 -0.36em;
   vertical-align: baseline;
   translate: 0 0.4em;
 }
@@ -426,7 +442,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem 3rem;
+  gap: 0.75rem 2rem;
   font-size: var(--body);
   line-height: 1.4;
 }
@@ -438,7 +454,8 @@
 .contact__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
 }
 
 .contact__links :is(a, button) {
@@ -497,15 +514,15 @@
   }
 
   .wall__sheet img {
-    top: 13%;
+    top: 13svh;
     right: 5%;
     width: 90%;
-    height: 40%;
+    height: 40svh;
     object-position: left top;
   }
 
   .wall__word {
-    top: calc((100% + 13% - var(--foot)) / 2 - 1%);
+    top: calc((113svh - var(--foot)) / 2 - 1svh);
     left: 9.5%;
   }
 

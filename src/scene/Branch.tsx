@@ -38,7 +38,7 @@ export default function Branch({ stageRef }: BranchProps) {
      a slow phone: a scene that is still building keeps its loader. */
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (useWatl.getState().sceneState === "loading" && !document.querySelector("canvas[data-engine]")) {
+      if (useWatl.getState().sceneState === "loading" && !document.querySelector("canvas[data-engine='wattle']")) {
         setSceneState("error", "The 3D branch did not start.");
       }
     }, 8000);
@@ -65,6 +65,8 @@ export default function Branch({ stageRef }: BranchProps) {
         gl.outputColorSpace = SRGBColorSpace;
         gl.toneMapping = NoToneMapping;
         gl.toneMappingExposure = 1.1;
+        /* Reading a program's log waits for the GPU. */
+        gl.debug.checkShaderErrors = import.meta.env.DEV;
         gl.domElement.dataset.engine = "wattle";
         gl.domElement.setAttribute("aria-hidden", "true");
       }}

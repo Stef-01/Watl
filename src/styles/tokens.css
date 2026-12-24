@@ -44,6 +44,8 @@
   --daylight-ink: #14140f;
 
   --page-pad: clamp(1.25rem, 3vw, 3rem);
+  /* What a phone's address bar takes from the screen while it shows. */
+  --bar: calc(100lvh - 100svh);
   --gutter: 1.5rem;
 
   --small: 0.9375rem;

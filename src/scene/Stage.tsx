@@ -87,12 +87,11 @@ export function Stage() {
         <span className="loader__track"><span /></span>
       </div>
 
-      {sceneState === "error" && (
-        <div className="scene-error" id="scene-error" data-testid="scene-error">
-          <p className="scene-error__title">The 3D branch could not open.</p>
-          <p className="scene-error__copy">A still Golden Wattle is shown instead.</p>
-          <button id="retry-button" type="button" onClick={() => window.location.reload()}>Reload</button>
-        </div>
+      {sceneState === "error" && section === "arrival" && (
+        <p className="scene-error" id="scene-error" data-testid="scene-error">
+          The 3D branch didn’t open, so this one is a still.{" "}
+          <button id="retry-button" type="button" onClick={() => window.location.reload()}>Try again</button>
+        </p>
       )}
     </section>
   );

@@ -9,6 +9,7 @@ import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { DUR, SCRUB } from "../motion/tokens";
+import { frameHeight, onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 import { useSectionPose } from "./useSectionPose";
 
@@ -48,20 +49,24 @@ export function Clients() {
 
     /* Upright, the sheet stops short of wherever the names begin. */
     let names = 0;
-    const frameOf = () => (window.innerWidth > window.innerHeight ? [0.17, 0.03, 0.17, 0.5] : [0.13, 0.05, Math.max(0.47, (names + 32) / window.innerHeight), 0.05]);
+    /* Behind everything the wall is as tall as the screen gets, so the last
+       sheet can cover it all; the frame is set in what always shows. */
+    let spare = 0;
+    const frameOf = () => (window.innerWidth > window.innerHeight ? [0.17, 0.03, 0.17, 0.5] : [0.13, 0.05, Math.max(0.47, (names + 32) / frameHeight()), 0.05]);
     const fits = words.map((sheet) => sheet.firstElementChild && fitLines([sheet.firstElementChild as HTMLElement], () => {
       const frame = frameOf();
-      return { width: window.innerWidth * (1 - frame[1] - frame[3]) * 0.9, height: window.innerHeight * (1 - frame[0] - frame[2]) * 0.6 };
+      return { width: window.innerWidth * (1 - frame[1] - frame[3]) * 0.9, height: frameHeight() * (1 - frame[0] - frame[2]) * 0.6 };
     }));
 
     const draw = () => {
-      const { innerWidth: w, innerHeight: h } = window;
+      const w = window.innerWidth;
+      const h = frameHeight();
       const frame = frameOf();
       sheets.forEach((sheet, i) => {
         const give = i === sheets.length - 1 ? 1 - last.open : 1;
         const top = frame[0] * h * give;
-        const bottom = frame[2] * h * give;
-        const height = h - top - bottom;
+        const bottom = (frame[2] * h + spare) * give;
+        const height = h + spare - top - bottom;
         const rise = height * (1 - up[i].value);
         /* The next sheet cannot cover a word that stands in front of the
            branch, so the word is cut off where that sheet's edge has got to. */
@@ -81,8 +86,9 @@ export function Clients() {
     const measure = () => {
       const list = rows[0].offsetParent as HTMLElement;
       names = list.offsetHeight - rows[0].offsetTop;
+      spare = wall.clientHeight - frameHeight();
       root.style.setProperty("--names", `${names}px`);
-      front.style.setProperty("--foot", `${(frameOf()[2] * 100).toFixed(2)}%`);
+      front.style.setProperty("--foot", `${(frameOf()[2] * 100).toFixed(2)}svh`);
       fits.forEach((fit) => fit?.measure());
       draw();
     };
@@ -104,7 +110,7 @@ export function Clients() {
     show();
     measure();
     displayReady().then(measure);
-    window.addEventListener("resize", measure);
+    const off = onResize(measure);
 
     ScrollTrigger.create({
       trigger: root,
@@ -133,7 +139,7 @@ export function Clients() {
         .to(last, { open: 1, duration: 0.96 - OPENS, ease: ease("inOut"), onUpdate: draw }, OPENS)
         .to({}, { duration: 0.04 });
     }
-    return () => window.removeEventListener("resize", measure);
+    return off;
   }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });
 
   return (

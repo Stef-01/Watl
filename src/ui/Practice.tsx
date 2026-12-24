@@ -9,6 +9,7 @@ import { gsap, useGSAP } from "../motion/gsap";
 import { createSpring } from "../motion/spring";
 import { PRACTICE_TURN, SCRUB, SPRING } from "../motion/tokens";
 import { pose } from "../scene/scrub";
+import { onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 import { Vine } from "../type/vine";
 import { useSectionPose } from "./useSectionPose";
@@ -59,7 +60,7 @@ export function Practice() {
     const tilt = createSpring(SPRING.drift, vine.tilt, (value) => { vine.tilt = value; if (active) draw(); });
     const measure = () => { vine.measure(); if (active) draw(); };
     measure();
-    window.addEventListener("resize", measure);
+    const off = onResize(measure);
     const onPointer = (event: PointerEvent) => {
       if (active) tilt.set(0.16 + (event.clientY / window.innerHeight - 0.5) * 0.24);
     };
@@ -86,7 +87,7 @@ export function Practice() {
     });
     return () => {
       tilt.stop();
-      window.removeEventListener("resize", measure);
+      off();
       window.removeEventListener("pointermove", onPointer);
     };
   }, { scope: ref, dependencies: [reduced, finePointer], revertOnUpdate: true });

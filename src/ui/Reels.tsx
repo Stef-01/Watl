@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, ease } from "../motion/gsap";
 import { displayReady } from "../motion/fit";
 import { DUR } from "../motion/tokens";
+import { onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 
 const REELS = [
@@ -62,7 +63,7 @@ export function Reels() {
     });
     fit();
     displayReady().then(fit);
-    window.addEventListener("resize", fit);
+    const off = onResize(fit);
 
     const start = (index: number, onward: boolean) => {
       running?.progress(1, true).kill();
@@ -100,7 +101,7 @@ export function Reels() {
     cards.forEach((card) => watch.observe(card));
     return () => {
       watch.disconnect();
-      window.removeEventListener("resize", fit);
+      off();
       cards.forEach((card) => { card.dataset.playing = "false"; });
     };
   }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });

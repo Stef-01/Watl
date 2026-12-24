@@ -14,6 +14,7 @@ import Lenis from "lenis";
 import { gsap, ScrollTrigger, ease } from "../motion/gsap";
 import { createSpring } from "../motion/spring";
 import { DUR, LENIS, SCRUB, SPRING } from "../motion/tokens";
+import { onResize } from "../motion/viewport";
 import { clipToStar } from "./aperture";
 import { MATCH, Scene } from "./scene";
 import { RECORD } from "./record";
@@ -187,7 +188,7 @@ if (reduced) {
   html.classList.add("still");
   const still = () => { scene.measure(); scene.still(); move(printed(home), true); };
   still();
-  window.addEventListener("resize", still);
+  onResize(still);
 } else {
   live();
 }
@@ -323,7 +324,7 @@ function live() {
   scene.measure();
   gsap.ticker.add(tick);
 
-  window.addEventListener("resize", () => {
+  onResize(() => {
     intro?.kill();
     scene.measure();
     rollWipe();

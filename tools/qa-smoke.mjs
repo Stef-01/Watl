@@ -114,6 +114,10 @@ await check("public assets, robots and sitemap ship; reference files do not", ()
   assert.ok(bundleBytes < 2_400_000, `JavaScript payload ${bundleBytes} bytes exceeds the 2.4 MB budget`);
 });
 
+await check("the words are not kept waiting for the branch", () => {
+  assert.doesNotMatch(indexHtml, /assets\/(three|post|fiber|tuning|Branch)[-.\w]*\.js/, "3D is loaded after the interface");
+});
+
 await check("self-hosted fonts are bundled and nothing is fetched from a third party", () => {
   assert.ok(relative.some((file) => /anybody-latin-wdth.*\.woff2$/.test(file)), "Anybody woff2");
   assert.ok(relative.some((file) => /geist-latin-wght.*\.woff2$/.test(file)), "Geist woff2");

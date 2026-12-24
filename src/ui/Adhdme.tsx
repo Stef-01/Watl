@@ -14,6 +14,7 @@ import { gsap, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { createSpring } from "../motion/spring";
 import { DUR, SCRUB, SPRING, STAGGER } from "../motion/tokens";
+import { frameHeight, onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 import { drawCalls } from "../type/calls";
 import { fitCanvas } from "../type/outline";
@@ -62,7 +63,7 @@ export function Adhdme() {
       return fitLines(gsap.utils.toArray<HTMLElement>(".display", element), () => ({
         width: element.clientWidth,
         /* A phone on its side, or a very small one, keeps room for the rest. */
-        height: window.innerHeight * height * (window.innerHeight < 620 ? 0.74 : 1),
+        height: frameHeight() * height * (frameHeight() < 620 ? 0.74 : 1),
       }));
     };
     const lost = block(".adhdme__lost", 0.7);
@@ -125,8 +126,7 @@ export function Adhdme() {
     };
     measure();
     displayReady().then(measure);
-    window.addEventListener("resize", measure);
-    const off = () => window.removeEventListener("resize", measure);
+    const off = onResize(measure);
     if (reduced) return off;
 
     gsap.to(state, {

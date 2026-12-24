@@ -122,10 +122,28 @@ body {
   text-underline-offset: 0.3em;
 }
 
-.marks a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px !important;
-  text-underline-offset: 0.3em;
+@media (hover: hover) {
+  .marks a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* Anything that can be pressed gives a little under the finger. */
+.marks a,
+.end__keep,
+.ask label span {
+  transition:
+    scale var(--duration-press, 120ms) var(--ease-out, ease-out),
+    color var(--duration-ui, 220ms) ease,
+    background-color var(--duration-ui, 220ms) ease;
+}
+
+.marks a:active,
+.end__keep:active,
+.ask label:active span {
+  scale: 0.97;
 }
 
 /* ---------- 1 and 6. The name ---------- */
@@ -344,7 +362,7 @@ body {
   font-weight: 900;
   line-height: 0.92;
   white-space: nowrap;
-  transition: color 220ms ease;
+  transform-origin: left;
 }
 
 @media (hover: hover) {
@@ -476,8 +494,10 @@ html:not(.live) :is(.match__line, .match__lines li) {
   cursor: pointer;
 }
 
-.end__keep:hover {
-  background: var(--wh-color-cream);
+@media (hover: hover) {
+  .end__keep:hover {
+    background: var(--wh-color-cream);
+  }
 }
 
 .end__small {

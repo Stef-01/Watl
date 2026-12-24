@@ -55,7 +55,8 @@ export function Venture() {
 
   const words = <><span>Wattle </span><span>Health</span></>;
   return (
-    <a ref={ref} className="venture" id="wattle-health" href="/wattle-health" aria-label="Wattle Health, a WATL venture. Coming soon.">
+    <a ref={ref} className="venture" id="wattle-health" href="/wattle-health">
+      <span className="sr-only">Wattle Health, a WATL venture. Coming soon.</span>
       <span className="venture__name" aria-hidden="true">{words}</span>
       <span className="venture__lens" aria-hidden="true"><span className="venture__name">{words}</span></span>
       <span className="venture__note" aria-hidden="true"><i>*</i> Coming soon.</span>
