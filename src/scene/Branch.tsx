@@ -2,11 +2,11 @@
  * Everything that needs Three.js, in one chunk of its own: the engine and the
  * canvas it is drawn on. The page is readable before any of it arrives.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { NoToneMapping, SRGBColorSpace } from "three";
 
-import { DPR } from "../motion/tokens";
+import { QUALITY } from "../motion/tokens";
 import { pageQuery, useWatl } from "../state/store";
 import { createWattleEngine } from "./engine/wattle-engine.js";
 import { chooseProfile, sceneConfig } from "./profile";
@@ -15,6 +15,7 @@ import { WattleScene } from "./WattleScene";
 import type { BranchProps } from "./branchChunk";
 
 const profile = chooseProfile(window.innerWidth, pageQuery);
+const { ladder, start } = QUALITY[profile.id];
 const poster = pageQuery.get("poster") === "1";
 
 /** Grow the geometry. It holds the main thread, so the caller picks when. The
@@ -28,7 +29,7 @@ export default function Branch({ stageRef }: BranchProps) {
   const covered = useWatl((s) => s.covered);
   const setProfile = useWatl((s) => s.setProfile);
   const setSceneState = useWatl((s) => s.setSceneState);
-  const dpr = profile.id === "high" ? DPR.high : DPR.low;
+  const [rung, setRung] = useState<number>(start);
 
   useStageKeyboard(stageRef);
   useEffect(() => setProfile(profile.id), [setProfile]);
@@ -49,7 +50,7 @@ export default function Branch({ stageRef }: BranchProps) {
     <Canvas
       id="wattle-canvas"
       className="stage__canvas"
-      dpr={[1, dpr[1]]}
+      dpr={Math.min(window.devicePixelRatio || 1, ladder[rung].ratio)}
       frameloop={covered ? "never" : "demand"}
       flat
       gl={{
@@ -72,7 +73,7 @@ export default function Branch({ stageRef }: BranchProps) {
       }}
       style={{ touchAction: "pan-y" }}
     >
-      <WattleScene profile={profile} stageRef={stageRef} />
+      <WattleScene profile={profile} stageRef={stageRef} fps={ladder[rung].fps} onRung={setRung} />
     </Canvas>
   );
 }

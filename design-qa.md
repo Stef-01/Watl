@@ -71,7 +71,7 @@ The first reference was judged at flower-head scale; the second was judged at br
 - Local bloom updates no longer upload whole scene attributes; the QA surface now reports actual scheduled ranges and bytes.
 - Pointer-facing site delays are evaluated once per activation instead of once per item per frame, and the filament hot path performs no temporary array allocation.
 - Production no longer maintains or shifts the 240-entry QA frame-time window.
-- The constrained profile uses time-correct 30 fps pacing and respects `Save-Data`; the high profile remains uncapped.
+- The constrained profile starts at 60 fps, falls back to time-correct 30 fps pacing when a device misses frames, and respects `Save-Data`; the high profile remains uncapped.
 - The failure poster changed from a mislabeled 48,626-byte JPEG-in-PNG container to a correct 28,124-byte WebP and is no longer eagerly requested.
 - The 139,701-byte Motion runtime is omitted for touch and reduced-motion visitors.
 - Static assets use ETag revalidation; HTML remains `no-store`.

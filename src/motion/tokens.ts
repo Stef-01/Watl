@@ -192,9 +192,9 @@ export const FINALE = {
   to: 0.62,
 } as const;
 
-export const DPR = {
-  high: [0.8, 1.4],
-  low: [0.8, 1.12],
+/** Pixel ratio and frame rate of the branch, best first; see quality.js. The
+ *  constrained profile gives up frame rate before it gives up sharpness. */
+export const QUALITY = {
+  high: { start: 0, ladder: [{ ratio: 1.4, fps: 60 }, { ratio: 1.1, fps: 60 }, { ratio: 0.8, fps: 60 }] },
+  low: { start: 1, ladder: [{ ratio: 1.5, fps: 60 }, { ratio: 1.12, fps: 60 }, { ratio: 1.12, fps: 30 }, { ratio: 0.8, fps: 30 }] },
 } as const;
-
-export const LOW_PROFILE_FPS = 30;

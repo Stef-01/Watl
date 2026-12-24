@@ -12,10 +12,12 @@ import "./styles/sections.css";
 import "./styles/adhdme.css";
 
 import { applyMotionTokens } from "./motion/cssVars";
+import { keepPlace } from "./motion/place";
 import { App } from "./App";
 import { firstPaint } from "./scene/branchChunk";
 
 applyMotionTokens();
+keepPlace("main > :is(.pin-spacer, section:not(.adhdme), .venture), .adhdme > *");
 
 if (import.meta.env.DEV) {
   const { exposeDebug } = await import("./dev/expose");

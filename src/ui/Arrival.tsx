@@ -137,7 +137,6 @@ export function Arrival() {
         onUpdate: (self) => setHeroProgress(self.progress),
         onToggle: (self) => { live = self.isActive || self.progress === 0; },
         onEnter: () => setSection("arrival"),
-        onEnterBack: () => setSection("arrival"),
         onLeave: () => {
           gsap.to(pose, { weight: 1, duration: DUR.camera, ease: ease("settle"), overwrite: "auto" });
         },

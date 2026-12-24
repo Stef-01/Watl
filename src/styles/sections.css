@@ -427,7 +427,18 @@
    above it goes, and the foot keeps clear of the home indicator. */
 @media (max-height: 520px) and (orientation: landscape) {
   .contact__frame {
+    gap: 0.75rem;
     padding-top: 4.5rem;
+  }
+
+  .contact__title {
+    width: 90%;
+  }
+
+  /* Two rows: what to say and who we are, then how to say it. */
+  .contact__links {
+    flex-basis: 100%;
+    order: 1;
   }
 }
 
@@ -468,6 +479,7 @@
 
 .contact__links :is(a, button) {
   padding: 0.6rem 0;
+  white-space: nowrap;
   font-weight: 550;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -489,7 +501,6 @@
   border: 0;
   background: none;
   text-align: left;
-  white-space: nowrap;
   cursor: pointer;
 }
 

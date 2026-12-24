@@ -224,7 +224,7 @@ export class Scene {
     const nearing = between(match, MATCH.near);
     const fitting = between(match, MATCH.fit);
     const engaged = clamp((fitting - 0.3) / 0.1);
-    this.spin += engaged * 0.0035;
+    this.spin += engaged * delta * 0.21;
     /* A jam is a turn that keeps starting and stopping. */
     const caught = nearing > 0.38 && nearing < 0.72 ? Math.sin(nearing * 150) * 0.035 : 0;
     const steps = clamp(sifted / 6) * 6;

@@ -139,10 +139,9 @@ material with sheen 0.55 and roughness 0.6; bark 0.84; cups and petals 0.62.
 No HDRI is fetched; nothing leaves the origin.
 
 Renderer: `NoToneMapping` on the renderer (the composer tone-maps), exposure
-1.1, `SRGBColorSpace`, `dpr` governed between 0.8 and 1.4 high / 1.12 low,
+1.1, `SRGBColorSpace`, `dpr` governed between 0.8 and 1.4 high / 1.5 low,
 `frameloop="demand"`, or `"never"` while the branch is covered, with a ticker that invalidates only while something is
-moving (scroll, tween, pointer, autonomous sway) and at 30 fps on the low
-profile.
+moving (scroll, tween, pointer, autonomous sway).
 
 ## 6b. Type that moves, and the rack focus
 
@@ -194,6 +193,8 @@ Measured with `tools/bench-engine.mjs` on a quiet machine, high profile:
 - A phone's address bar never causes a measurement. `src/motion/viewport.ts`
   drops the resize it fires, type is set against `frameHeight()` (100svh), and
   what stands behind the page (canvas, wall, held frames) is 100lvh.
+- Turning a phone keeps the reader's place. `src/motion/place.ts` remembers the
+  block at the top of the screen and how far through it they were.
 
 Second pass, with the denser flowers (`bench-engine.mjs`, before → after):
 wave frame average 27 → 7 ms high, 5 → 3 ms low.
@@ -231,9 +232,12 @@ Third pass (software renderer, 1440×900, before → after):
 `?tune=1` (or dev) mounts Leva with every value from sections 4–6, and
 r3f-perf inside the canvas for draw calls, triangles and GPU time. Values
 are copied back into `tokens.ts` by hand; nothing reads Leva in production.
-drei's `PerformanceMonitor` runs in production: below 38 fps the pixel
-ratio drops to the profile floor, above 58 it returns to the cap, and after
-three flip-flops it stays on the floor.
+`src/scene/quality.js` governs the branch in production: a ladder of pixel
+ratio and frame rate (`QUALITY` in `tokens.ts`), judged every 2.5 s of
+drawing. It steps down when under 70% of the frames arrive, up when over 93%
+do, and gives up on a rung after two failures. It replaced drei's
+`PerformanceMonitor`, which counts every good reading as a flip-flop: a
+machine holding 60 fps was dropped to 0.8 for good after ten seconds.
 
 ## 9. Capture loop
 
@@ -268,3 +272,11 @@ changed at least once after looking at those frames.
   presence says nothing about whether WebGL started.
 - Anything measured with `getBoundingClientRect` includes its own transform.
   Clear it first, as `fit.ts` does.
+- A 33 ms timer followed by `requestAnimationFrame` is 20 fps, not 30. End the
+  timer before the refresh it is meant for.
+- A slow software renderer hides every fault that needs a fast machine. Stub
+  the draw calls to imitate one.
+- Test every scroll position twice, once from above and once from below. The
+  arrival had never handed its camera back on the way up.
+- A pin with `anticipatePin` fires its callbacks early when the page moves
+  fast. Only use them for the pin itself.

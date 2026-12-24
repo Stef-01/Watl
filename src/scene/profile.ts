@@ -8,7 +8,7 @@ interface NavigatorHints extends Navigator {
 }
 
 /** The constrained profile keeps the same botanical sequence at a stable
- *  30 fps and a 1.12 DPR ceiling. `?quality=high|low` overrides it. */
+ *  frame rate. `?quality=high|low` overrides it. */
 export function chooseProfile(width: number, query: URLSearchParams): Profile {
   const requested = query.get("quality");
   if (requested === "high") return HIGH_PROFILE;

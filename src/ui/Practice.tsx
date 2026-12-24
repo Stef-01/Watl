@@ -51,7 +51,10 @@ export function Practice() {
     const draw = () => {
       vine.at = turn.at;
       vine.draw();
-      pose.azimuthNudge = pose.weight * (turn.at - 1) * -PRACTICE_TURN;
+      /* The branch turns with the words, and is square on again at either end,
+         where the next section takes it. */
+      const inside = gsap.utils.clamp(0, 1, Math.min(turn.at + LEAD, ROWS.length - 1 + LEAD - turn.at) / LEAD);
+      pose.azimuthNudge = inside * (turn.at - 1) * -PRACTICE_TURN;
       const facing = Math.abs(turn.at - Math.round(turn.at)) < 0.36 ? Math.round(turn.at) : -1;
       if (facing === shown) return;
       shown = facing;
@@ -78,10 +81,7 @@ export function Practice() {
         onToggle: (self) => {
           active = self.isActive;
           if (active) draw();
-          else {
-            vine.clear();
-            pose.azimuthNudge = 0;
-          }
+          else vine.clear();
         },
       },
     });

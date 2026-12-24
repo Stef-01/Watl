@@ -112,9 +112,10 @@ artist, credited beside their work, and the mechanism is ready for it.
 ## Performance model
 
 The canvas renders on demand. A frame is requested only while something is
-moving — the scroll, a tween, the pointer, the branch's own sway — and at
-30 fps on the constrained profile, which also caps the pixel ratio at 1.12
-and halves the pom-pom density. Bloom uploads touch only the typed-array
+moving — the scroll, a tween, the pointer, the branch's own sway — and
+`src/scene/quality.js` lowers the pixel ratio, or on a phone the frame rate
+first, only when frames are being missed. The constrained profile also halves
+the pom-pom density. Bloom uploads touch only the typed-array
 ranges of the heads that changed, and at most fourteen heads a frame (eight
 on the constrained profile): the scroll wave can move sixty at once, and the
 ones that moved furthest go first while the rest follow next frame. The

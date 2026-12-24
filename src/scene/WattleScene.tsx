@@ -5,7 +5,6 @@
  */
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
 import { HalfFloatType, WebGLRenderTarget, type PerspectiveCamera } from "three";
 
 import { createWattleEngine, type WattleEngine } from "./engine/wattle-engine.js";
@@ -18,25 +17,27 @@ import { Lighting } from "./Lighting";
 import { Interaction } from "./Interaction";
 import { QaBridge } from "./QaBridge";
 import { ScenePerf } from "../dev/ScenePerf";
-import { DPR } from "../motion/tokens";
+import { createGovernor } from "./quality.js";
 import { scrub } from "./scrub";
 import { pageQuery, useWatl, type Cultivation } from "../state/store";
 import { gsap, ease } from "../motion/gsap";
-import { DUR, HERO } from "../motion/tokens";
+import { DUR, HERO, QUALITY } from "../motion/tokens";
 import { AUTHORED_DRIFT_VALUE } from "./engine/wattle-engine.js";
 
 interface Props {
   profile: Profile;
   stageRef: RefObject<HTMLDivElement | null>;
+  /** How often to draw, and who to tell when the quality should change. */
+  fps: number;
+  onRung: (rung: number) => void;
 }
 
-export function WattleScene({ profile, stageRef }: Props) {
+export function WattleScene({ profile, stageRef, fps, onRung }: Props) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const viewport = useThree((s) => s.viewport);
-  const setDpr = useThree((s) => s.setDpr);
 
   const setCultivation = useWatl((s) => s.setCultivation);
   const setStatus = useWatl((s) => s.setStatus);
@@ -172,11 +173,12 @@ export function WattleScene({ profile, stageRef }: Props) {
   }, [engine]);
 
   /* The frame loop. The canvas runs on demand; this schedules the next frame
-     only while something is moving, and at the profile's cadence. */
+     only while something is moving, and at the quality's cadence. */
   const lastFrame = useRef(0);
   const lastGrowth = useRef(-1);
   const lastBloom = useRef(-1);
   const pending = useRef(0);
+  const governor = useMemo(() => createGovernor(QUALITY[profile.id].ladder, QUALITY[profile.id].start), [profile]);
 
   useFrame((_, delta) => {
     const now = performance.now();
@@ -229,17 +231,17 @@ export function WattleScene({ profile, stageRef }: Props) {
     const result = engine.update(now, Math.min(delta, 0.05), { autonomous });
     lastFrame.current = now;
 
+    if (readyRef.current) onRung(governor.frame(now / 1000));
+
     if (result.animating || result.autonomous) {
-      const interval = engine.profile.frameIntervalMs;
-      if (interval > 0) {
-        if (!pending.current) {
-          pending.current = window.setTimeout(() => {
-            pending.current = 0;
-            invalidate();
-          }, interval);
-        }
-      } else {
-        invalidate();
+      if (fps === 60) invalidate();
+      else if (!pending.current) {
+        /* The timer has to end a little before the refresh it is meant for,
+           or the frame waits for the one after and 30 fps becomes 20. */
+        pending.current = window.setTimeout(() => {
+          pending.current = 0;
+          invalidate();
+        }, 1000 / fps - 8);
       }
     }
   }, 0);
@@ -248,23 +250,8 @@ export function WattleScene({ profile, stageRef }: Props) {
     if (pending.current) window.clearTimeout(pending.current);
   }, []);
 
-  /* drei's PerformanceMonitor watches the frame rate the composer actually
-     achieves and trades pixel ratio for it, a step at a time, between the
-     profile's floor and cap. After three flip-flops it stays at the floor. The
-     constrained profile runs at 30 fps by design, so it is judged by that. */
-  const high = engine.profile.id === "high";
-  const [floor, cap] = high ? DPR.high : DPR.low;
-
   return (
     <EngineContext.Provider value={engine}>
-      <PerformanceMonitor
-        bounds={() => (high ? [42, 57] : [21, 28])}
-        flipflops={3}
-        factor={1}
-        step={0.34}
-        onChange={({ factor }) => setDpr(floor + (Math.max(floor, Math.min(window.devicePixelRatio || 1, cap)) - floor) * factor)}
-        onFallback={() => setDpr(floor)}
-      />
       <primitive object={engine.scene} />
       <Lighting />
       <CameraRig />
