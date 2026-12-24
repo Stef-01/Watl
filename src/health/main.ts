@@ -14,6 +14,8 @@ import Lenis from "lenis";
 import { gsap, ScrollTrigger, ease } from "../motion/gsap";
 import { createSpring } from "../motion/spring";
 import { DUR, LENIS, SCRUB, SPRING } from "../motion/tokens";
+import { keepPlace } from "../motion/place";
+import { onResize } from "../motion/viewport";
 import { clipToStar } from "./aperture";
 import { MATCH, Scene } from "./scene";
 import { RECORD } from "./record";
@@ -183,11 +185,12 @@ document.querySelector(".open__go")!.addEventListener("click", (event) => {
 });
 
 /* ------------------------------------------------------------------ motion */
+keepPlace("main > *");
 if (reduced) {
   html.classList.add("still");
   const still = () => { scene.measure(); scene.still(); move(printed(home), true); };
   still();
-  window.addEventListener("resize", still);
+  onResize(still);
 } else {
   live();
 }
@@ -255,6 +258,16 @@ function live() {
     },
   });
 
+  /* Upright, a question leaves through the star, and cream on yellow cannot be
+     read. It has gone by the time it gets there. */
+  all(".ask").forEach((ask) => {
+    gsap.to(ask.children, {
+      opacity: () => (window.innerWidth / window.innerHeight > 2 / 3 ? 1 : 0),
+      ease: "none",
+      scrollTrigger: { trigger: ask, start: "top -5%", end: "top -18%", scrub: true, invalidateOnRefresh: true },
+    });
+  });
+
   /* The match. One line is up at a time; a new one rolls the old one away. */
   const words = [
     { element: document.querySelector<HTMLElement>('[data-line="crowd"]')!, from: 0.012, to: MATCH.sift[0] },
@@ -282,7 +295,7 @@ function live() {
 
   const lines = all(".drum li");
   const copy = document.querySelector<HTMLElement>(".visit__copy")!;
-  act("visit", (at) => {
+  const visit = (at: number) => {
     scene.visit = at;
     const facing = -0.45 + Math.min(1, at / 0.84) * (lines.length - 1 + 0.45) + Math.max(0, at - 0.86) * 9;
     const radius = window.innerHeight * 0.62;
@@ -294,8 +307,10 @@ function live() {
       line.style.transform = `translate3d(0,-50%,${-radius}px) rotateX(${angle.toFixed(2)}deg) translateZ(${radius}px)`;
     });
     copy.style.opacity = String(gsap.utils.clamp(0, 1, (at - 0.56) / 0.06) * gsap.utils.clamp(0, 1, (0.9 - at) / 0.03));
-  });
-  copy.style.opacity = "0";
+  };
+  /* Once before it is reached, or the lines arrive in a pile. */
+  visit(0);
+  act("visit", visit);
 
   act("end", (at) => { scene.end = Math.max(at, 0.0001); }, { start: "top 90%" });
   gsap.from(".end__keep, .end__small", {
@@ -323,7 +338,7 @@ function live() {
   scene.measure();
   gsap.ticker.add(tick);
 
-  window.addEventListener("resize", () => {
+  onResize(() => {
     intro?.kill();
     scene.measure();
     rollWipe();

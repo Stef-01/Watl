@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, ease } from "../motion/gsap";
 import { displayReady } from "../motion/fit";
 import { DUR } from "../motion/tokens";
+import { onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 
 const REELS = [
@@ -62,7 +63,7 @@ export function Reels() {
     });
     fit();
     displayReady().then(fit);
-    window.addEventListener("resize", fit);
+    const off = onResize(fit);
 
     const start = (index: number, onward: boolean) => {
       running?.progress(1, true).kill();
@@ -100,7 +101,7 @@ export function Reels() {
     cards.forEach((card) => watch.observe(card));
     return () => {
       watch.disconnect();
-      window.removeEventListener("resize", fit);
+      off();
       cards.forEach((card) => { card.dataset.playing = "false"; });
     };
   }, { scope: ref, dependencies: [reduced], revertOnUpdate: true });
@@ -124,20 +125,20 @@ export function Reels() {
       <div ref={said} className="reels__said" aria-live="polite">
         {picked ? (
           <>
-            <h3 className="reels__title">{quick ? `You knew in ${picked.seconds} second${picked.seconds === 1 ? "" : "s"}.` : "You knew."}</h3>
-            <p>One person wants it straight. Another needs time. Neither is wrong, and a postcode search can’t tell you which one you are.</p>
+            <h3 key="answer" className="reels__title">{quick ? `You knew in ${picked.seconds} second${picked.seconds === 1 ? "" : "s"}.` : "You knew."}</h3>
+            <p key="why">One person wants it straight. Another needs time. Neither is wrong, and a postcode search can’t tell you which one you are.</p>
           </>
         ) : (
           <>
-            <h3 className="reels__title">Who would you tell?</h3>
-            <p>The first minute of an appointment, three ways.</p>
+            <h3 key="question" className="reels__title">Who would you tell?</h3>
+            <p key="what">The first minute of an appointment, three ways.</p>
           </>
         )}
       </div>
       <ul className="reels__row">
         {REELS.map(({ id, words, beats, choose }, index) => (
           <li key={id} className={`reel reel--${id}`} data-chosen={picked?.index === index}>
-            <div className="reel__screen" data-playing="false" onPointerEnter={() => finePointer && play.current(index)}>
+            <div className="reel__screen" data-playing="false" onPointerEnter={() => finePointer && play.current(index)} onClick={() => play.current(index)}>
               <p className="reel__words">{words}</p>
               <span className="reel__beats" aria-hidden="true">
                 {beats.map((beat, i) => <span key={i} className="reel__beat">{beat}</span>)}

@@ -25,7 +25,6 @@ export function useSectionPose(ref: RefObject<HTMLElement | null>, key: PoseKey 
         elevation: target.elevation,
         offset: target.offset,
         bloomIntensity: target.bloomIntensity,
-        azimuthNudge: 0,
       };
       if (reduced) {
         gsap.set(pose, { ...values, weight: 1 });
@@ -39,6 +38,13 @@ export function useSectionPose(ref: RefObject<HTMLElement | null>, key: PoseKey 
       end: "bottom 45%",
       onEnter: go,
       onEnterBack: go,
+      /* Above the first of these is the arrival, which steers the camera from
+         its own scrub. It cannot say so itself: a pin looks ahead when the
+         page moves fast, and would claim the page from sections away. */
+      onLeaveBack: key !== "practice" ? undefined : () => {
+        setSection("arrival");
+        gsap.to(pose, { weight: 0, duration: reduced ? 0 : DUR.camera, ease: ease("settle"), overwrite: "auto" });
+      },
     });
     return () => trigger.kill();
   }, [ref, key, setSection, reduced]);

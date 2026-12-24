@@ -139,10 +139,9 @@ material with sheen 0.55 and roughness 0.6; bark 0.84; cups and petals 0.62.
 No HDRI is fetched; nothing leaves the origin.
 
 Renderer: `NoToneMapping` on the renderer (the composer tone-maps), exposure
-1.1, `SRGBColorSpace`, `dpr` governed between 0.8 and 1.4 high / 1.12 low,
+1.1, `SRGBColorSpace`, `dpr` governed between 0.8 and 1.4 high / 1.5 low,
 `frameloop="demand"`, or `"never"` while the branch is covered, with a ticker that invalidates only while something is
-moving (scroll, tween, pointer, autonomous sway) and at 30 fps on the low
-profile.
+moving (scroll, tween, pointer, autonomous sway).
 
 ## 6b. Type that moves, and the rack focus
 
@@ -184,13 +183,18 @@ Measured with `tools/bench-engine.mjs` on a quiet machine, high profile:
   what the GPU holds.
 - The QA packing metrics were computed at build time; they are now measured
   on first read.
-- The engine is built in `main.tsx` before React mounts, so its geometry work
-  lands on a still-black page instead of freezing the wordmark mid-rise.
+- Three.js and the engine are one chunk, `src/scene/Branch.tsx`, that the
+  interface never waits for. `branchChunk.ts` builds the geometry on the black
+  page if the chunk is there within 300 ms; otherwise the words go first and
+  the build waits until the headline has come up.
 - The canvas fades in only after one frame for the environment map, a
   parallel `compileAsync` of every program, and two composer warm-up frames,
   so no shader compile ever stalls a visible frame.
-- `ScrollTrigger.config({ ignoreMobileResize: true })` stops address-bar
-  resizes from re-pinning the arrival mid-scroll.
+- A phone's address bar never causes a measurement. `src/motion/viewport.ts`
+  drops the resize it fires, type is set against `frameHeight()` (100svh), and
+  what stands behind the page (canvas, wall, held frames) is 100lvh.
+- Turning a phone keeps the reader's place. `src/motion/place.ts` remembers the
+  block at the top of the screen and how far through it they were.
 
 Second pass, with the denser flowers (`bench-engine.mjs`, before → after):
 wave frame average 27 → 7 ms high, 5 → 3 ms low.
@@ -199,6 +203,15 @@ wave frame average 27 → 7 ms high, 5 → 3 ms low.
   every frame and never drawn. They now run only for the QA metrics.
 - Behind ADHDme, Healthy Futures and Wattle Health, and once the last blur has landed,
   the canvas stops altogether.
+
+Third pass (software renderer, 1440×900, before → after):
+
+- JavaScript needed before the words appear, gzipped: 540 → 148 KB.
+- Scrolling through the covered sections: 23 to 26 → 61 fps in the slowest.
+  `data-covered` on the root hides the sky as well as stopping the canvas.
+- Night sky no longer composites the grain and drift it had at zero opacity.
+- Shaders compiled during the first scroll: 7 → 0. The warm-up now compiles
+  against a linear buffer like the composer's, which is part of three's key.
 
 ## 7. Type and layout
 
@@ -219,9 +232,12 @@ wave frame average 27 → 7 ms high, 5 → 3 ms low.
 `?tune=1` (or dev) mounts Leva with every value from sections 4–6, and
 r3f-perf inside the canvas for draw calls, triangles and GPU time. Values
 are copied back into `tokens.ts` by hand; nothing reads Leva in production.
-drei's `PerformanceMonitor` runs in production: below 38 fps the pixel
-ratio drops to the profile floor, above 58 it returns to the cap, and after
-three flip-flops it stays on the floor.
+`src/scene/quality.js` governs the branch in production: a ladder of pixel
+ratio and frame rate (`QUALITY` in `tokens.ts`), judged every 2.5 s of
+drawing. It steps down when under 70% of the frames arrive, up when over 93%
+do, and gives up on a rung after two failures. It replaced drei's
+`PerformanceMonitor`, which counts every good reading as a flip-flop: a
+machine holding 60 fps was dropped to 0.8 for good after ten seconds.
 
 ## 9. Capture loop
 
@@ -250,3 +266,17 @@ changed at least once after looking at those frames.
   below zero, and a painted `body` covers both.
 - A selector string inside a scoped `useGSAP` only searches that component. A
   trigger that points at another section needs the element itself.
+- A pseudo-element inside `:is()` is invalid, and the browser drops it without
+  a word. Write those selectors out as a list.
+- three.js sets `data-engine` on its canvas before it has a context, so its
+  presence says nothing about whether WebGL started.
+- Anything measured with `getBoundingClientRect` includes its own transform.
+  Clear it first, as `fit.ts` does.
+- A 33 ms timer followed by `requestAnimationFrame` is 20 fps, not 30. End the
+  timer before the refresh it is meant for.
+- A slow software renderer hides every fault that needs a fast machine. Stub
+  the draw calls to imitate one.
+- Test every scroll position twice, once from above and once from below. The
+  arrival had never handed its camera back on the way up.
+- A pin with `anticipatePin` fires its callbacks early when the page moves
+  fast. Only use them for the pin itself.

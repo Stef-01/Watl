@@ -19,7 +19,8 @@ interface Line {
 }
 
 function measure(element: HTMLElement): Line {
-  const { fontSize, fontVariationSettings, width } = element.style;
+  const { fontSize, fontVariationSettings, width, transform } = element.style;
+  element.style.transform = "none";
   element.style.fontSize = "100px";
   element.style.width = "max-content";
   const em = STOPS.map((stop) => {
@@ -29,6 +30,7 @@ function measure(element: HTMLElement): Line {
   element.style.fontSize = fontSize;
   element.style.fontVariationSettings = fontVariationSettings;
   element.style.width = width;
+  element.style.transform = transform;
   return { element, em };
 }
 

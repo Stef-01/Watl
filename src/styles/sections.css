@@ -24,7 +24,8 @@
 .arrival-type {
   position: fixed;
   z-index: -1;
-  inset: 0 max(var(--page-pad), env(safe-area-inset-right)) 0 max(var(--page-pad), env(safe-area-inset-left));
+  inset: 0 max(var(--page-pad), env(safe-area-inset-right)) auto max(var(--page-pad), env(safe-area-inset-left));
+  height: 100svh;
   color: var(--ink);
 }
 
@@ -54,9 +55,10 @@
 /* ---------- Practice ---------- */
 .vine {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100lvh;
   pointer-events: none;
 }
 
@@ -116,7 +118,8 @@
 .wall {
   position: fixed;
   z-index: -1;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100lvh;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -135,37 +138,42 @@
   inset: 0;
 }
 
+/* Above the canvas, below the names and the chrome. */
+.wall--front {
+  z-index: 1;
+}
+
 .wall__sheet:nth-child(2) {
-  background: var(--daylight);
   color: var(--daylight-ink);
 }
 
 .wall__sheet:nth-child(3) {
-  background: #f1bc31;
   color: #1a1c1c;
 }
 
-.wall__word {
-  --w: 50;
-  position: absolute;
-  top: 48%;
-  left: 52.5%;
-  margin: 0;
-  font-size: 23vw;
-  translate: 0 -50%;
+.wall:not(.wall--front) .wall__sheet:nth-child(2) {
+  background: var(--daylight);
 }
 
-.wall__sheet:nth-child(3) .wall__word {
-  --w: 74;
-  font-size: 31vw;
+.wall:not(.wall--front) .wall__sheet:nth-child(3) {
+  background: #f1bc31;
+}
+
+.wall__word {
+  position: absolute;
+  top: 48svh;
+  left: 52.35%;
+  margin: 0;
+  transform-origin: left;
+  translate: 0 -50%;
 }
 
 .wall__sheet img {
   position: absolute;
-  top: 17%;
+  top: 17svh;
   right: 3%;
   width: 47%;
-  height: 66%;
+  height: 66svh;
   object-fit: cover;
   object-position: left center;
 }
@@ -189,14 +197,27 @@
 .client__link {
   display: block;
   text-decoration: none;
+  transform-origin: left;
+  transition: scale var(--duration-press) var(--ease-out);
+}
+
+:is(.client__link, .contact__links > *):active {
+  scale: 0.97;
 }
 
 .client__name {
-  --w: 78;
+  --w: 62;
   display: block;
-  font-size: clamp(2.75rem, 6.6vw, 8rem);
+  font-size: clamp(2.5rem, min(6.6vw, 14vh), 8rem);
   opacity: 0.42;
-  transition: opacity var(--duration-ui) ease;
+  transition:
+    opacity var(--duration-ui) ease,
+    font-variation-settings var(--duration-ui) var(--ease-out);
+}
+
+/* The name being read opens, the way every title here does. */
+.client[data-current="true"] .client__name {
+  --w: 78;
 }
 
 .client__note {
@@ -352,10 +373,12 @@
   font-style: normal;
 }
 
-.venture:hover .venture__note {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.22em;
+@media (hover: hover) {
+  .venture:hover .venture__note {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.22em;
+  }
 }
 
 .venture:focus-visible {
@@ -395,11 +418,36 @@
   display: block;
 }
 
+/* Room for the tail of a y above the l of bloom. */
+.contact__title .display:last-child {
+  margin-top: 0.1em;
+}
+
+/* A phone on its side: the headline cannot be set any shorter, so the space
+   above it goes, and the foot keeps clear of the home indicator. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .contact__frame {
+    gap: 0.75rem;
+    padding-top: 4.5rem;
+  }
+
+  .contact__title {
+    width: 90%;
+  }
+
+  /* Two rows: what to say and who we are, then how to say it. */
+  .contact__links {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
 .contact__stop {
   display: inline-block;
   width: 1em;
   height: 1em;
-  margin: 0 -0.32em 0 -0.36em;
+  /* The top is pulled in so the flower never makes its line any taller. */
+  margin: -0.5em -0.32em 0 -0.36em;
   vertical-align: baseline;
   translate: 0 0.4em;
 }
@@ -413,7 +461,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem 3rem;
+  gap: 0.75rem 2rem;
   font-size: var(--body);
   line-height: 1.4;
 }
@@ -425,20 +473,44 @@
 .contact__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2rem;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
 }
 
-.contact__links a {
+.contact__links :is(a, button) {
   padding: 0.6rem 0;
+  white-space: nowrap;
   font-weight: 550;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.3em;
-  transition: text-underline-offset var(--duration-ui) var(--ease-lift);
+  transition:
+    text-underline-offset var(--duration-ui) var(--ease-lift),
+    scale var(--duration-press) var(--ease-out);
 }
 
-.contact__links a:hover {
-  text-underline-offset: 0.12em;
+@media (hover: hover) {
+  .contact__links :is(a, button):hover {
+    text-underline-offset: 0.12em;
+  }
+}
+
+/* Both labels take the same cell, so nothing beside it moves. */
+.contact__copy {
+  display: grid;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contact__copy span {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.contact__copy span[aria-hidden="true"] {
+  opacity: 0;
 }
 
 /* ---------- Portrait ---------- */
@@ -450,9 +522,7 @@
   .contact__title--tall {
     display: block !important;
   }
-}
 
-@media (max-width: 860px) {
   .clients__rows {
     justify-content: flex-end;
     gap: 1.25rem;
@@ -463,27 +533,48 @@
   }
 
   .wall__sheet img {
-    top: 13%;
+    top: 13svh;
     right: 5%;
     width: 90%;
-    height: 40%;
+    height: 40svh;
     object-position: left top;
   }
 
   .wall__word {
-    top: 31%;
-    left: 8%;
-    font-size: 45vw;
+    top: calc((113svh - var(--foot)) / 2 - 1svh);
+    left: 9.5%;
   }
 
-  .wall__sheet:nth-child(3) .wall__word {
-    font-size: 62vw;
+  /* The branch goes dark just above the first name, wherever that is. */
+  .clients__rows::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: calc(var(--names) + 3.5rem);
+    background: linear-gradient(to bottom, transparent, rgba(9, 9, 9, 0.86) 4rem);
   }
 
+  .contact__foot {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .contact__links {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 1.5rem;
+  }
+
+  .contact__links > * {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 860px) {
   /* The branch stands behind the words on a phone, so it steps back at the
      foot of the frame while they are being read. */
-  .practice__rows::before,
-  .clients__rows::before {
+  .practice__rows::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -508,16 +599,6 @@
 
   .venture__name span {
     display: block;
-  }
-
-  .contact__foot {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .contact__links {
-    display: grid;
-    gap: 0;
   }
 }
 

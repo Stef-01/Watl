@@ -11,8 +11,8 @@
  * Everything is expressed relative to the engine's authored portrait, so a
  * resize that changes the fit changes every pose with it.
  */
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import { invalidate, useFrame, useThree } from "@react-three/fiber";
 import { MathUtils, PerspectiveCamera, Vector3 } from "three";
 
 import { createSpring } from "../motion/spring";
@@ -20,11 +20,12 @@ import { PORTRAIT_OFFSET, SPRING } from "../motion/tokens";
 import { useEngine } from "./engineContext";
 import { pose, scrub } from "./scrub";
 
-/** Shared with Interaction and the keyboard handler. */
+/** Shared with Interaction and the keyboard handler. The canvas needs a frame
+ *  whenever one of them moves. */
 export const orbit = {
-  azimuth: createSpring(SPRING.orbit, 0),
-  elevation: createSpring(SPRING.orbit, 0),
-  zoom: createSpring(SPRING.orbit, 1),
+  azimuth: createSpring(SPRING.orbit, 0, () => invalidate()),
+  elevation: createSpring(SPRING.orbit, 0, () => invalidate()),
+  zoom: createSpring(SPRING.orbit, 1, () => invalidate()),
   /** True while the visitor holds a drag; the springs then follow directly. */
   dragging: false,
   release() {
@@ -42,7 +43,6 @@ const MAX_ELEVATION = MathUtils.degToRad(56);
 export function CameraRig() {
   const engine = useEngine();
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
-  const invalidate = useThree((s) => s.invalidate);
   const scratch = useMemo(() => ({
     target: new Vector3(),
     composed: new Vector3(),
@@ -53,25 +53,6 @@ export function CameraRig() {
     focus: new Vector3(),
   }), []);
   const primed = useRef(false);
-
-  useEffect(() => {
-    const wake = () => invalidate();
-    const springs = [orbit.azimuth, orbit.elevation, orbit.zoom];
-    /* Springs write on the ticker; the canvas needs a frame when they move. */
-    const previous = springs.map((spring) => spring.value);
-    const check = () => {
-      let moved = false;
-      springs.forEach((spring, index) => {
-        if (Math.abs(spring.value - previous[index]) > 0.00001) {
-          previous[index] = spring.value;
-          moved = true;
-        }
-      });
-      if (moved) wake();
-    };
-    const id = window.setInterval(check, 16);
-    return () => window.clearInterval(id);
-  }, [invalidate]);
 
   useFrame((_, delta) => {
     const view = engine.defaultView;

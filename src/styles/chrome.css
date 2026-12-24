@@ -1,7 +1,8 @@
 /* ---------- The stage ---------- */
 .stage {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100lvh;
   z-index: 0;
   overflow: hidden;
   outline: 0;
@@ -30,7 +31,7 @@
 .stage canvas {
   display: block;
   opacity: 0;
-  transition: opacity 900ms var(--ease-out);
+  transition: opacity var(--duration-reveal) var(--ease-out);
 }
 
 .stage[data-state="ready"] canvas {
@@ -51,7 +52,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 66% 50%;
 }
 
 .stage__fallback[hidden] {
@@ -102,12 +104,21 @@
   padding: 0.75rem 0;
   font-size: 1.25rem;
   text-decoration: none;
-  transition: font-variation-settings var(--duration-reveal) var(--ease-settle);
+  transition: font-variation-settings var(--duration-ui) var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
-.wordmark:hover,
 .wordmark:focus-visible {
   --w: 50;
+}
+
+@media (hover: hover) {
+  .wordmark:hover {
+    --w: 50;
+  }
+}
+
+:is(.wordmark, .chrome__link):active {
+  scale: 0.97;
 }
 
 .chrome__nav {
@@ -123,12 +134,17 @@
   text-decoration: underline transparent;
   text-underline-offset: 0.35em;
   text-decoration-thickness: 1.5px;
-  transition: text-decoration-color var(--duration-fast) ease;
+  transition: text-decoration-color var(--duration-fast) ease, scale var(--duration-press) var(--ease-out);
 }
 
-.chrome__link:hover,
 .chrome__link[aria-current="true"] {
   text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .chrome__link:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 @media (max-width: 720px) {
@@ -188,9 +204,9 @@
   background: rgba(var(--dust), 0.55);
   opacity: 0.55;
   transition:
-    opacity 180ms ease,
-    background-color 240ms ease,
-    box-shadow 180ms ease,
+    opacity var(--duration-ui) ease,
+    background-color var(--duration-ui) ease,
+    box-shadow var(--duration-ui) ease,
     transform var(--duration-press) var(--ease-out);
 }
 
@@ -200,7 +216,8 @@
 }
 
 .ground-switch__toggle:active .ground-switch__dot {
-  transform: scale(0.97);
+  /* Nine pixels wide: anything gentler cannot be seen. */
+  transform: scale(0.75);
 }
 
 .ground-switch:focus-within .ground-switch__name,
@@ -224,7 +241,7 @@
   opacity: 0;
   transform: scale(0.92);
   transition:
-    opacity 180ms ease,
+    opacity var(--duration-ui) ease,
     transform var(--duration-ui) var(--ease-out);
 }
 
@@ -250,8 +267,8 @@
   transform-origin: top right;
   transition:
     opacity var(--duration-fast) ease,
-    transform 180ms var(--ease-out),
-    visibility 0s linear 180ms;
+    transform var(--duration-ui) var(--ease-out),
+    visibility 0s linear var(--duration-ui);
   pointer-events: none;
 }
 
@@ -275,7 +292,7 @@
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    opacity 180ms ease,
+    opacity var(--duration-ui) ease,
     transform var(--duration-press) var(--ease-out);
 }
 
@@ -409,8 +426,7 @@
 }
 
 /* ---------- Loader and failure ---------- */
-.loader,
-.scene-error {
+.loader {
   position: fixed;
   z-index: 20;
   top: 50%;
@@ -418,12 +434,18 @@
   width: min(18rem, calc(100vw - 3rem));
   transform: translate(-50%, -50%);
   text-align: center;
+  transition:
+    opacity var(--duration-ui) var(--ease-out),
+    visibility var(--duration-ui) step-end;
 }
 
-.loader {
-  transition:
-    opacity 500ms var(--ease-out),
-    visibility 500ms step-end;
+/* Only a slow connection ever sees it. */
+.loader[data-visible="true"] {
+  transition-delay: 3s;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .loader[data-visible="false"] {
@@ -432,14 +454,8 @@
   pointer-events: none;
 }
 
-.loader p,
-.scene-error__title,
-.scene-error__copy {
+.loader p {
   margin: 0;
-}
-
-.loader p,
-.scene-error__copy {
   font-size: var(--small);
   line-height: 1.6;
   color: var(--muted);
@@ -468,48 +484,31 @@
   100% { transform: translateX(310%); }
 }
 
+/* The still is a photograph on black, so it is screened: the black drops out
+   and the headline shows through behind it. */
+.stage[data-state="error"] {
+  mix-blend-mode: screen;
+}
+
 .scene-error {
-  width: min(22rem, calc(100vw - 3rem));
-  padding: 1.5rem 1.5rem 1.375rem;
-  border: 1px solid var(--edge);
-  background: rgba(10, 8, 6, 0.94);
-  backdrop-filter: blur(6px);
-}
-
-.scene-error__title {
-  font-size: 1.2rem;
-}
-
-.scene-error__copy {
-  margin-top: 0.5rem;
+  position: absolute;
+  top: calc(max(var(--page-pad), env(safe-area-inset-top)) + 3.75rem);
+  left: max(var(--page-pad), env(safe-area-inset-left));
+  max-width: 17rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--small);
 }
 
 .scene-error button {
-  min-width: 5.2rem;
-  min-height: 2.75rem;
-  margin-top: 1.25rem;
-  padding: 0 1rem;
-  border: 1px solid var(--edge);
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--small);
-  cursor: pointer;
-  transition: color 160ms ease, background-color 160ms ease;
-}
-
-.scene-error button:hover,
-.scene-error button:focus-visible {
+  margin: -0.6rem 0;
+  padding: 0.6rem 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-@media (max-aspect-ratio: 3 / 4) {
-  .scene-error {
-    top: auto;
-    bottom: 19%;
-    transform: translateX(-50%);
-  }
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
 }
 
 /* ---------- Poster mode ---------- */

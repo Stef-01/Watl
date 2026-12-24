@@ -112,9 +112,10 @@ artist, credited beside their work, and the mechanism is ready for it.
 ## Performance model
 
 The canvas renders on demand. A frame is requested only while something is
-moving — the scroll, a tween, the pointer, the branch's own sway — and at
-30 fps on the constrained profile, which also caps the pixel ratio at 1.12
-and halves the pom-pom density. Bloom uploads touch only the typed-array
+moving — the scroll, a tween, the pointer, the branch's own sway — and
+`src/scene/quality.js` lowers the pixel ratio, or on a phone the frame rate
+first, only when frames are being missed. The constrained profile also halves
+the pom-pom density. Bloom uploads touch only the typed-array
 ranges of the heads that changed, and at most fourteen heads a frame (eight
 on the constrained profile): the scroll wave can move sixty at once, and the
 ones that moved furthest go first while the rest follow next frame. The
@@ -151,10 +152,10 @@ logos, tokens, artwork and a 17-page guide. Start at `brand/README.md`.
 ```
 index.html                 the shell: meta, JSON-LD, first-paint ground
 wattle-health.html         the venture's coming-soon page
-src/main.tsx               fonts, styles, motion tokens → CSS, the app
+src/main.tsx               fonts, styles, motion tokens → CSS, when the page first paints
 src/App.tsx                Lenis, the fixed layers, the scrolling document
-src/motion/                tokens, GSAP registration, the spring integrator, Lenis bridge
-src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
+src/motion/                tokens, GSAP registration, type fitting, viewport, the spring integrator, Lenis bridge
+src/scene/                 Stage, Branch (all of Three.js, loaded after the words), WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
 src/health/                the venture page: starburst aperture and its styles
 src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact

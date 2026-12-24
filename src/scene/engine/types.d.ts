@@ -6,8 +6,6 @@ import type * as THREE from "three";
 
 export interface EngineProfile {
   id: "high" | "low";
-  dprCap: number;
-  frameIntervalMs: number;
   pompomFuzzPerBloom: number;
   bloomHeadsPerFrame: number;
 }

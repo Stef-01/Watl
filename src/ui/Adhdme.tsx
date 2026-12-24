@@ -14,6 +14,7 @@ import { gsap, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { createSpring } from "../motion/spring";
 import { DUR, SCRUB, SPRING, STAGGER } from "../motion/tokens";
+import { frameHeight, onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 import { drawCalls } from "../type/calls";
 import { fitCanvas } from "../type/outline";
@@ -57,19 +58,23 @@ export function Adhdme() {
     const settle = gsap.parseEase(ease("settle"));
     const inOut = gsap.parseEase(ease("inOut"));
 
-    const block = (selector: string, height: number) => {
+    const block = (selector: string, height: number, above?: HTMLElement) => {
       const element = get(selector);
       return fitLines(gsap.utils.toArray<HTMLElement>(".display", element), () => ({
         width: element.clientWidth,
         /* A phone on its side, or a very small one, keeps room for the rest. */
-        height: window.innerHeight * height * (window.innerHeight < 620 ? 0.74 : 1),
+        height: Math.min(
+          frameHeight() * height * (frameHeight() < 620 ? 0.74 : 1),
+          /* Set from the foot of the frame, it stops short of the line above. */
+          above ? element.offsetTop + element.offsetHeight - (above.offsetTop + above.offsetHeight * 1.4) : Infinity,
+        ),
       }));
     };
     const lost = block(".adhdme__lost", 0.7);
     const judged = block(".adhdme__judged", 0.78);
     const room = block(".adhdme__room-title", 0.5);
     const opened = block(".adhdme__open-title", 0.56);
-    const tries = block(".adhdme__tries", 0.56);
+    const tries = block(".adhdme__tries", 0.56, get(".adhdme__lead"));
     const fits = [lost, judged, room, opened, tries];
 
     let surface: ReturnType<typeof fitCanvas>;
@@ -125,8 +130,7 @@ export function Adhdme() {
     };
     measure();
     displayReady().then(measure);
-    window.addEventListener("resize", measure);
-    const off = () => window.removeEventListener("resize", measure);
+    const off = onResize(measure);
     if (reduced) return off;
 
     gsap.to(state, {

@@ -15,6 +15,7 @@ import { gsap, ScrollTrigger, SplitText, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { DUR, HERO, POSES, SCRUB } from "../motion/tokens";
 import { pose, scrub } from "../scene/scrub";
+import { frameHeight, onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 import { Sprout } from "../type/sprout";
 
@@ -48,7 +49,7 @@ export function Arrival() {
       gsap.utils.toArray<HTMLElement>(".display", statement),
       () => ({
         width: type.clientWidth * (window.innerWidth < window.innerHeight ? 1 : BESIDE_BRANCH),
-        height: window.innerHeight * 0.9,
+        height: frameHeight() * 0.9,
       }),
     ));
     const measure = () => {
@@ -63,8 +64,7 @@ export function Arrival() {
       headline.seeded = 1;
       headline.light = 0.62;
       still();
-      window.addEventListener("resize", still);
-      return () => window.removeEventListener("resize", still);
+      return onResize(still);
     }
 
     /* The letters keep their own time: they are stepped every frame the
@@ -82,7 +82,7 @@ export function Arrival() {
     };
     gsap.ticker.add(tick);
     if (finePointer) window.addEventListener("pointermove", onPointer, { passive: true });
-    gsap.to(headline, { seeded: 1, duration: DUR.title * 1.6, ease: "none", delay: 0.1 });
+    gsap.to(headline, { seeded: 1, duration: DUR.seed, ease: "none", delay: 0.1 });
 
     const splits = [form, power].map((statement) => new SplitText(statement.querySelectorAll(".display"), { type: "chars", charsClass: "char" }));
     const [formChars, powerChars] = splits.map((split) => split.chars as HTMLElement[]);
@@ -97,7 +97,7 @@ export function Arrival() {
       gsap.set(formChars, { x: 0, y: 0, scale: 1 });
       const box = type.getBoundingClientRect();
       const width = (box.width * (columns === 4 ? 1 : BESIDE_BRANCH)) / columns;
-      const height = (window.innerHeight - pad * 4) / rows;
+      const height = (frameHeight() - pad * 4) / rows;
       cells = formChars.map((char, i) => {
         const at = char.getBoundingClientRect();
         return {
@@ -108,13 +108,13 @@ export function Arrival() {
     };
     grid();
 
-    const onResize = () => {
+    const remeasure = () => {
       measure();
       grid();
       ScrollTrigger.refresh();
     };
-    window.addEventListener("resize", onResize);
-    displayReady().then(contextSafe!(onResize));
+    const off = onResize(remeasure);
+    displayReady().then(contextSafe!(remeasure));
 
     const portrait = window.innerWidth < 720;
     const pinVh = portrait ? HERO.pinVhMobile : HERO.pinVh;
@@ -128,7 +128,7 @@ export function Arrival() {
       scrollTrigger: {
         trigger: root,
         start: "top top",
-        end: () => `+=${(window.innerHeight * pinVh) / 100}`,
+        end: () => `+=${(frameHeight() * pinVh) / 100}`,
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
@@ -137,7 +137,6 @@ export function Arrival() {
         onUpdate: (self) => setHeroProgress(self.progress),
         onToggle: (self) => { live = self.isActive || self.progress === 0; },
         onEnter: () => setSection("arrival"),
-        onEnterBack: () => setSection("arrival"),
         onLeave: () => {
           gsap.to(pose, { weight: 1, duration: DUR.camera, ease: ease("settle"), overwrite: "auto" });
         },
@@ -205,7 +204,7 @@ export function Arrival() {
         immediateRender: false,
       }, formIn + (formSet - formIn) * (0.25 + 0.25 * (scattered[i] / formChars.length)));
     });
-    timeline.to(formChars, { y: () => -window.innerHeight * 1.1, duration: 0.05, stagger: 0.0008, ease: ease("inOut") }, HERO.formExit);
+    timeline.to(formChars, { y: () => -frameHeight() * 1.1, duration: 0.05, stagger: 0.0008, ease: ease("inOut") }, HERO.formExit);
 
     /* The current: each letter flares gold as it is reached, then holds. */
     const [powerIn, powerOut] = HERO.powerLine;
@@ -217,7 +216,7 @@ export function Arrival() {
     return () => {
       gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("resize", onResize);
+      off();
       splits.forEach((split) => split.revert());
     };
   }, { dependencies: [reduced, finePointer], revertOnUpdate: true });

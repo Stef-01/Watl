@@ -8,13 +8,14 @@
  *
  * Semi-implicit Euler at no more than 120 steps a second, which is stable for
  * every stiffness used on this site. A spring sleeps once it is within a
- * hundredth of rest and removes itself from the ticker.
+ * thousandth of rest, small enough for the ones that hold an angle, and
+ * removes itself from the ticker.
  */
 import { gsap } from "./gsap";
 import type { SpringConfig } from "./tokens";
 
 const MAX_STEP = 1 / 120;
-const REST = 0.01;
+const REST = 0.001;
 
 export interface Spring {
   readonly value: number;

@@ -148,8 +148,6 @@ export const HIGH_PROFILE = Object.freeze({
   interiorSpecks: 18,
   exportCenterSpecks: 4,
   pompomFuzzPerBloom: 900,
-  dprCap: 1.4,
-  frameIntervalMs: 0,
   bloomHeadsPerFrame: 14,
 });
 
@@ -166,8 +164,6 @@ export const LOW_PROFILE = Object.freeze({
   interiorSpecks: 10,
   exportCenterSpecks: 3,
   pompomFuzzPerBloom: 360,
-  dprCap: 1.12,
-  frameIntervalMs: 1000 / 30,
   bloomHeadsPerFrame: 8,
 });
 
@@ -5825,7 +5821,6 @@ export function createWattleEngine(config, engineHooks) {
           },
           lod: {
             profile: state.profile.id,
-            dprCap: state.profile.dprCap,
             floretCount: state.data.all.florets.length,
             displayPoints: state.data.all.tips.length,
             gpuMorphedFuzzPoints: state.bloom.renderables.fuzz.reduce(

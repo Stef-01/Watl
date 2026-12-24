@@ -10,6 +10,7 @@ import { useRef } from "react";
 import { gsap, SplitText, useGSAP, ease } from "../motion/gsap";
 import { displayReady, fitLines } from "../motion/fit";
 import { DUR, SCRUB, STAGGER } from "../motion/tokens";
+import { frameHeight, onResize } from "../motion/viewport";
 import { useWatl } from "../state/store";
 
 const FOCUS = [
@@ -30,12 +31,11 @@ export function HealthyFutures() {
     if (!root) return;
     const title = root.querySelector<HTMLElement>(".futures__title")!;
     const lines = gsap.utils.toArray<HTMLElement>(".display", title);
-    const fit = fitLines(lines, () => ({ width: title.clientWidth, height: window.innerHeight * 0.74 }));
+    const fit = fitLines(lines, () => ({ width: title.clientWidth, height: frameHeight() * 0.74 }));
     const draw = () => { fit.measure(); fit.set(0.75); };
     draw();
     displayReady().then(draw);
-    window.addEventListener("resize", draw);
-    const off = () => window.removeEventListener("resize", draw);
+    const off = onResize(draw);
 
     if (reduced) return off;
 
