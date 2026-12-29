@@ -6,7 +6,7 @@
  *   CHROME_PATH=/path/to/chrome node tools/brand/render.mjs
  */
 import { createReadStream } from "node:fs";
-import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { basename, dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,7 +46,6 @@ async function artwork() {
     await mkdir(dirname(out), { recursive: true });
     await frame.screenshot({ path: out });
   }
-  await copyFile(join(brand, "wattle-health/social/og-1200x630.png"), join(root, "public/assets/wattle-health-og.png"));
   await page.evaluate(() => document.querySelectorAll("[data-out]").forEach((node) => node.remove()));
   await mkdir(join(brand, "wattle-health/print"), { recursive: true });
   await page.pdf({ path: join(brand, "wattle-health/print/teaser-card-90x55-bleed3.pdf"), width: "96mm", height: "61mm", printBackground: true });

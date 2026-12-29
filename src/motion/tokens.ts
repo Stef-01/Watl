@@ -37,6 +37,12 @@ export const EASE = {
     path: "M0,0 C0.34,1.42 0.64,1 1,1",
     css: "cubic-bezier(0.34, 1.42, 0.64, 1)",
   },
+  /** Paper opening: half way at 0.35 s of 1.4 s, then a long soft stop. */
+  paper: {
+    id: "watl-paper",
+    path: "M0,0 C0.24,0.36 0.28,1 1,1",
+    css: "cubic-bezier(0.24, 0.36, 0.28, 1)",
+  },
   /** Reveals that should feel instant, then land. GSAP built-in. */
   expo: {
     id: "expo.out",
@@ -59,6 +65,8 @@ export const DUR = {
   dissolve: 0.5,
   canvasIn: 0.9,
   preGrow: 1.4,
+  /** The one big move on Wattle Health. */
+  open: 1.4,
 } as const;
 
 export const SCRUB = {
@@ -71,6 +79,8 @@ export const STAGGER = {
   lines: 0.08,
   rows: 0.08,
   heads: 0.135,
+  /** Pieces of cut paper arriving one after another. */
+  paper: 0.06,
 } as const;
 
 export interface SpringConfig {
@@ -86,6 +96,8 @@ export const SPRING = {
   sprout: { stiffness: 58, damping: 9.5, mass: 1 },
   /** A stem in wind: slower to straighten than it was to bend. */
   stem: { stiffness: 26, damping: 4.2, mass: 1 },
+  /** Cut paper that hangs: it goes a little too far and swings back. */
+  hang: { stiffness: 110, damping: 9, mass: 1 },
 } as const satisfies Record<string, SpringConfig>;
 
 /** Pointer parallax ranges as a fraction of the viewport. */

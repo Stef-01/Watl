@@ -147,6 +147,16 @@
   justify-content: flex-end;
   /* The 9px dot, not its 44px target, sits on the page margin. */
   margin-right: calc((9px - 2.75rem) / 2);
+  transition: opacity var(--duration-ui) ease;
+}
+
+/* Over a client's own ground there is no background of ours to change. */
+:root[data-covered="true"] .ground-switch:not(:focus-within) {
+  opacity: 0;
+}
+
+:root[data-covered="true"] .ground-switch:not(:focus-within) button {
+  pointer-events: none;
 }
 
 .ground-switch__toggle {

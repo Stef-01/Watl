@@ -169,7 +169,10 @@ try {
   await check("Wattle Health is its own page and carries none of the scene", async () => {
     const page = await readFile(join(dist, "wattle-health.html"), "utf8");
     assert.match(page, /<title>Wattle Health/);
-    assert.doesNotMatch(page, /assets\/(three|post|fiber)[-.\w]*\.js/, "no 3D on the teaser");
+    assert.doesNotMatch(page, /assets\/(three|post|fiber|react|motion)[-.\w]*\.js/, "no 3D, React or GSAP on the teaser");
+    assert.match(page, /<h1 class="headline" aria-label="Open wide\."/);
+    assert.ok(relative.includes("assets/wattle-health-open-wide.png"), "the share image ships");
+    assert.ok(relative.some((file) => /newsreader-latin-opsz.*\.woff2$/.test(file)), "Newsreader woff2");
     assert.ok(relative.some((file) => /wattle-black.*\.woff2$/i.test(file)), "Wattle Black woff2");
   });
 

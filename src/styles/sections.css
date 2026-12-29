@@ -240,9 +240,10 @@
   display: block;
 }
 
+/* Clipped for the rise, with room below for the tail of the y. */
 .futures__line {
   display: block;
-  overflow: clip;
+  clip-path: inset(0 -1vw -3.4vw);
 }
 
 .futures p {
@@ -309,8 +310,8 @@
   overflow: hidden;
   height: 88vh;
   height: 88svh;
-  background: #144eac;
-  color: #fff8e8;
+  background: #f0a81c;
+  color: #2c1b3d;
   font-family: "Wattle Black", "Arial Black", sans-serif;
   font-weight: 900;
   text-decoration: none;
@@ -326,17 +327,17 @@
   line-height: 1;
   text-align: center;
   white-space: nowrap;
-  color: #11439a;
+  color: #dc950f;
 }
 
 .venture__lens {
   position: absolute;
   inset: 0;
-  background: #ffcc3e;
+  background: #28717b;
 }
 
 .venture__lens .venture__name {
-  color: #144eac;
+  color: #fff3d6;
 }
 
 .venture__note {
@@ -348,7 +349,7 @@
 }
 
 .venture__note i {
-  color: #ffcc3e;
+  color: #28717b;
   font-style: normal;
 }
 
@@ -359,7 +360,7 @@
 }
 
 .venture:focus-visible {
-  outline: 3px solid #fff8e8;
+  outline: 3px solid #2c1b3d;
   outline-offset: -0.75rem;
 }
 
