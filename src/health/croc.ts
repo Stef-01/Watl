@@ -53,7 +53,7 @@ const pleat = (reach: number): Point[] => [
 const down = (x: number, y: number, reach: number, inks: string[], seed: number): Tick[] =>
   ticks([[x, y], [x + 2, y + reach]], inks, seed, { gap: 22, long: 17, wide: 5, stray: 4 });
 
-const CUTS = {
+export const CUTS = {
   body: {
     shape: BODY, ink: TEAL, under: MINT, slip: [-6, -13], rough: 13,
     ticks: [

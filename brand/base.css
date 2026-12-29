@@ -1,7 +1,10 @@
-/* Shared by guidelines.html and artwork.html. Fonts come from node_modules,
-   so run `npm install` before opening either file directly. */
+/* Shared by guidelines.html and artwork.html. Both import the page's own
+   drawing, so open them through Vite: `npm run dev`, then
+   http://127.0.0.1:5173/brand/guidelines.html */
 @import "typeface/wattle-black.css";
 @import "wattle-health/tokens.css";
+@import "../node_modules/@fontsource-variable/newsreader/opsz.css";
+@import "../node_modules/@fontsource-variable/inter/wght.css";
 @import "../node_modules/@fontsource-variable/geist/wght.css";
 @import "../node_modules/@fontsource-variable/anybody/wdth.css";
 
@@ -20,8 +23,10 @@
 
 body {
   margin: 0;
-  color: var(--wh-color-ink);
+  color: var(--wh-color-plum);
   font-family: var(--wh-font-text);
+  font-weight: 500;
+  letter-spacing: var(--wh-tracking-text);
   -webkit-font-smoothing: antialiased;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
@@ -35,13 +40,20 @@ body {
   font-kerning: normal;
 }
 
-.blue { background: var(--wh-color-blue); color: var(--wh-color-cream); }
-.gold { background: var(--wh-color-gold); color: var(--wh-color-blue); }
-.cream { background: var(--wh-color-cream); color: var(--wh-color-blue); }
-.star { color: var(--wh-color-gold); }
+.headline {
+  font-family: var(--wh-font-headline);
+  font-weight: 400;
+  font-variation-settings: "opsz" 30;
+  line-height: var(--wh-leading-headline);
+  letter-spacing: var(--wh-tracking-headline);
+}
 
-/* The aperture, drawn still: two copies of one setting, the upper clipped to
-   the starburst. aperture.js writes the polygon from data-x, data-y, data-r. */
-.lens { position: absolute; inset: 0; background: var(--wh-color-gold); }
-.lens .black { color: var(--wh-color-blue); }
-.unlit { color: var(--wh-color-blue-deep); }
+.headline span { display: block; white-space: nowrap; }
+/* Stepped in, so the foot of the p clears the dot of the i. */
+.headline span + span { margin-left: 0.24em; }
+
+.gold { background: var(--wh-color-gold); color: var(--wh-color-plum); }
+.cream { background: var(--wh-color-cream); color: var(--wh-color-plum); }
+.plum { background: var(--wh-color-plum); color: var(--wh-color-cream); }
+
+.croc { position: absolute; inset: 0; width: 100%; height: 100%; }

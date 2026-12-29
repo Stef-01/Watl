@@ -1,14 +1,21 @@
 /* Written by tools/brand/build.py from brand/tokens.json. Edit that file. */
 :root {
-  --wh-color-blue: #144eac;
-  --wh-color-blue-deep: #11439a;
-  --wh-color-gold: #ffcc3e;
-  --wh-color-cream: #fff8e8;
-  --wh-color-ink: #172644;
+  --wh-color-gold: #f0a81c;
+  --wh-color-teal: #28717b;
+  --wh-color-red: #d53927;
+  --wh-color-mint: #4bbda5;
+  --wh-color-straw: #ebcd70;
+  --wh-color-cream: #fff3d6;
+  --wh-color-plum: #2c1b3d;
+  --wh-color-gold-deep: #dc950f;
   --wh-font-display: "Wattle Black", "Arial Black", sans-serif;
-  --wh-font-text: "Geist Variable", "Helvetica Neue", Arial, sans-serif;
+  --wh-font-headline: "Newsreader Variable", Georgia, serif;
+  --wh-font-text: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
   --wh-size-display-min: 32px;
   --wh-size-label: 14px;
   --wh-leading-display: 0.86;
   --wh-leading-running: 1.15;
+  --wh-leading-headline: 0.84;
+  --wh-tracking-headline: -0.06em;
+  --wh-tracking-text: -0.03em;
 }

@@ -6,7 +6,7 @@
 
 Every lockup is shaped by HarfBuzz from the real font, so kerning is the
 font's own, and written as outlines, so no file depends on an installed face.
-Rasters and the PDF come from tools/brand/render.mjs.
+Rasters, the icon and the PDF come from tools/brand/render.mjs.
 """
 import json
 import math
@@ -53,9 +53,9 @@ class Face:
         return out, x
 
 
-def svg(path, width, height, body, title, pad=0.0):
+def svg(path, width, height, body, title):
     path.parent.mkdir(parents=True, exist_ok=True)
-    box = " ".join(NUM(v) for v in (-pad, -pad, width + 2 * pad, height + 2 * pad))
+    box = " ".join(NUM(v) for v in (0, 0, width, height))
     path.write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" role="img" aria-label="{title}">'
         f"<title>{title}</title>{body}</svg>\n")
@@ -85,25 +85,16 @@ def wattle_health():
     star, _ = face.line("*", x=-40, y=cap)
 
     ways = {
-        "on-blue": (WH["cream"], WH["gold"]),
-        "on-cream": (WH["blue"], WH["blue"]),
-        "on-gold": (WH["blue"], WH["blue"]),
+        "on-gold": (WH["plum"], WH["plum"]),
+        "on-plum": (WH["cream"], WH["gold"]),
         "black": ("#000000", "#000000"),
         "white": ("#ffffff", "#ffffff"),
     }
     for way, (letters, bloom) in ways.items():
-        if way == "on-gold":
-            continue  # Same artwork as on-cream; listed in the guide, not duplicated.
         svg(out / f"wattle-health-row-{way}.svg", end - star_right, cap, paint(row, letters, bloom), "Wattle Health")
         svg(out / f"wattle-health-stacked-{way}.svg", max(top_end, low_end - star_right), cap + leading,
             paint(top + low, letters, bloom), "Wattle Health")
-        svg(out / f"starburst-{'gold' if way == 'on-blue' else 'blue' if way == 'on-cream' else way}.svg",
-            1200, 1200, paint(star, letters, bloom), "Wattle Health starburst")
-
-    # App icon: the bloom on its ground, 60 % of the square.
-    icon = f'<rect x="-400" y="-400" width="2000" height="2000" fill="{WH["blue"]}"/>' + paint(star, "", WH["gold"])
-    svg(out / "icon.svg", 1200, 1200, icon, "Wattle Health", pad=400)
-    (ROOT / "public/assets/wattle-health-icon.svg").write_text((out / "icon.svg").read_text())
+        svg(out / f"starburst-{way}.svg", 1200, 1200, paint(star, letters, bloom), "Wattle Health starburst")
 
     # The bloom as unit points about its centre: the page clips with these.
     pts = [p for op, args in _record(face, "asterisk") for p in args]

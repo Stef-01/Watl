@@ -148,13 +148,14 @@ else is clean.
 - `src/health/main.ts` fits the picture to its grid cell and starts the motion.
 
 The canvas is clipped to its own cell, so the drawing cannot touch the words at
-any window size. With reduced motion the finished picture simply shows. The
-share image, `public/assets/wattle-health-open-wide.png`, is a 1200 x 630
-screenshot of the page without its button.
+any window size. With reduced motion the finished picture simply shows.
 
-`brand/` holds the typeface, logos, tokens, artwork and a 17-page guide, and
-still describes the earlier blue ground. `src/health/fit.js` draws a figure in
-that guide. Start at `brand/README.md`.
+`brand/` holds the typeface, logos, tokens, artwork and a 20-page guide. Its
+artwork is painted by the same drawing code as the page, and it writes the
+page's share image and icon into `public/assets/`. Start at `brand/README.md`.
+
+`src/health/fit.js` and its test are from the earlier six-question page.
+Nothing uses them now.
 
 ## Layout of the repository
 
