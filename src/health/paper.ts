@@ -21,6 +21,8 @@ export interface Cut {
   slip: readonly [number, number];
   /** How far the edge strays: 13 for big shapes, 8 for small ones. */
   rough: number;
+  /** Flat patches laid on the shape before the crayon. */
+  inlays?: ReadonlyArray<{ shape: readonly Point[]; ink: string }>;
   ticks?: Tick[];
   dots?: Dot[];
 }
@@ -121,7 +123,7 @@ export async function draw(cut: Cut, scale: number, seed: number, right = Infini
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none">`
     + filter("u", cut.rough, seed * 3 + 1) + filter("m", cut.rough, seed * 3 + 2) + filter("t", TICK_ROUGH, seed * 3 + 3)
     + `<g filter="url(#u)"><path d="${d}" fill="${cut.under}" transform="translate(${cut.slip.join(" ")})"/></g>`
-    + `<g filter="url(#m)"><path d="${d}" fill="${cut.ink}"/></g>`
+    + `<g filter="url(#m)"><path d="${d}" fill="${cut.ink}"/>${(cut.inlays ?? []).map(({ shape, ink }) => `<path d="${path(trace(shape))}" fill="${ink}"/>`).join("")}</g>`
     + `<g filter="url(#t)" fill="none">${(cut.ticks ?? []).map(stroke).join("")}</g>`
     + dots.map((dot) => `<circle cx="${dot.x}" cy="${dot.y}" r="${dot.r}" fill="${dot.ink}"/>`).join("")
     + "</svg>";

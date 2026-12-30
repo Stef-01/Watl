@@ -140,15 +140,27 @@ shown with an explanation and a reload.
 `/wattle-health` is a second page in the same build: a coming-soon page for
 the studio's own venture, on one screen, with none of the 3D. It says "Open
 wide." and a crayon cut-out crocodile does. The picture is rough and everything
-else is clean.
+else is clean. After a few seconds the words leave and a 35-second film plays in
+the same cut paper: into the mouth, golden wattle grows out of the dark, its
+blossoms turn into people one after another, an elder opens her arms and is a
+butterfly, then many, then the birds over wattle country, then one red-tailed
+black cockatoo, who opens her wings into a storm of wattle. When it clears
+everyone is aboard the crocodile, and the words come back.
 
 - `src/health/paper.ts` cuts one piece: the shape in a second colour, the shape,
   then loose ticks, each roughened by an SVG filter and drawn once to a canvas.
 - `src/health/croc.ts` holds every shape and says how the pieces move.
-- `src/health/main.ts` fits the picture to its grid cell and starts the motion.
+- `src/health/cast.ts` holds everyone and everything else: wattle, nine people,
+  butterflies, birds, the cockatoo, emus, kangaroos and the hills.
+- `src/health/puppet.ts` places pieces, and turns any figure into any other.
+- `src/health/film.ts` is the film. It is a function of time, so any frame can be
+  drawn on its own. `AT` holds when each thing happens.
+- `src/health/main.ts` fits the picture, and runs the page, the film and the page.
 
-The canvas is clipped to its own cell, so the drawing cannot touch the words at
-any window size. With reduced motion the finished picture simply shows.
+While there are words on the page the canvas is clipped to the picture's own
+cell, so the drawing cannot touch them at any window size. The film waits while
+the button is hovered or focused, and has a Skip button. Pressing the picture
+plays it again. With reduced motion there is no film: the last picture shows.
 
 `brand/` holds the typeface, logos, tokens, artwork and a 20-page guide. Its
 artwork is painted by the same drawing code as the page, and it writes the
@@ -167,7 +179,7 @@ src/App.tsx                Lenis, the fixed layers, the scrolling document
 src/motion/                tokens, GSAP registration, the spring integrator, Lenis bridge
 src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
-src/health/                the venture page: the cut-paper picture and its styles, and the starburst aperture
+src/health/                the venture page: the cut-paper picture, its film and styles, and the starburst aperture
 src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact
 src/styles/                tokens, base, grounds, chrome, sections
 brand/                     typeface, logos, tokens, artwork, guidelines

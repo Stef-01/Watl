@@ -11,7 +11,7 @@ Read `Wattle-Brand-Guidelines.pdf` first. It is 20 pages and covers both.
 | Text type | Geist | Inter, weight 500 and 600 |
 | The name | Anybody | Wattle Black |
 | Ground | Night `#090909`, ink `#f2f0e8` | Gold `#f0a81c`, plum `#2c1b3d` |
-| Colours | Gold `#b59a4d`, bright gold `#e9c85a` | Teal `#28717b`, red `#d53927`, mint `#4bbda5`, straw `#ebcd70`, cream `#fff3d6` |
+| Colours | Gold `#b59a4d`, bright gold `#e9c85a` | Teal `#28717b`, red `#d53927`, mint `#4bbda5`, straw `#ebcd70`, cream `#fff3d6`. The film adds orange `#f06004`, periwinkle `#8284c4`, violet `#7a58be` and two browns |
 | Image | The wattle branch | Cut paper and crayon: rough picture, clean everything else |
 
 Neither brand uses the other's faces for its own words.
