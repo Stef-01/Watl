@@ -122,7 +122,7 @@ export function pose(act: "chart" | "asks" | "match" | "visit" | "end", ways: An
   still.t = 31.3;
   /* The first picture comes before the questions. */
   still.answers = act === "chart" ? ways.map(() => ({ way: null, size: 0 })) : ways;
-  const reach = { chart: 0.9, asks: 0.5, match: 0.97, visit: 0.79, end: 1 } as const;
+  const reach = { chart: 0.9, asks: 0.5, match: 0.97, visit: 0.82, end: 1 } as const;
   const acts = ["chart", "asks", "match", "visit", "end"] as const;
   for (const name of acts.slice(0, acts.indexOf(act) + 1)) still[name] = name === act ? reach[name] : 1;
   still.open = act === "asks" ? 2 : acts.indexOf(act) > 1 ? 6 : 0;
@@ -451,10 +451,10 @@ export function world(context: CanvasRenderingContext2D, art: Art, room: Room, t
       if (gone < from - 60 || x > right + 260) return [];
       const settled = x === beyond ? 1 : 0;
       const spot = under(near, place(x, 8 - Math.abs(Math.cos((gone / 137) * Math.PI)) * 4 * settled, 0, who === 4 ? 0.44 : 0.56));
-      return [{ who, spot, settled, wings: smooth(span(gone, from + 300, from + 620)) }];
+      return [{ who, spot, settled, wings: who === 0 ? smooth(span(gone, from + 540, from + 800)) : smooth(span(gone, from + 300, from + 620)) }];
     });
     /* What they are when they are themselves opens behind all of them. */
-    for (const { who, spot, wings } of joined) {
+    for (const { who, spot, wings } of [...joined].reverse()) {
       if (wings < 0.02) continue;
       const open = 1 - Math.max(0, Math.sin(t * 2.1 + who)) * 0.16;
       if (who === 0) put(spot, hang(place(0, -750, 0, 0.5), cockatoo({ open: wings, beat: Math.sin(t * 2.1) * 0.7, crest: wings, fan: wings * 0.7 })));
@@ -467,7 +467,7 @@ export function world(context: CanvasRenderingContext2D, art: Art, room: Room, t
     /* They say hello as they come up to you, and then they are themselves. */
     joined.forEach(({ who, spot }, i) => {
       const from = [2320, 2560, 2800][i];
-      put(under(spot, place(0, who === 3 ? -640 : -790)), hello(who, smooth(span(gone, from + 40, from + 150)) * (1 - smooth(span(gone, from + 330, from + 420))), 0, 0.84));
+      put(under(spot, place(0, who === 3 ? -640 : -790)), hello(who, smooth(span(gone, from + 40, from + 150)) * (1 - smooth(span(gone, from + 460, from + 580))), 0, 0.84));
     });
   }
   /* The one who sits down. */

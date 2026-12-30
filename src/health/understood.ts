@@ -40,7 +40,7 @@ const speechOf = (key: Said, paper: number, seed: number): Cut => {
 };
 const HEARTED: Point[] = [[0, 62, 1], [-38, 30], [-64, -8], [-58, -46], [-28, -58], [0, -34, 1], [28, -58], [58, -46], [64, -8], [38, 30]];
 /** Who says what. The paper it is on, too. */
-const HELLO: ReadonlyArray<readonly [key: Said, paper: number]> = [["yarn", 0], ["gday", 1], ["marhaba", 3], ["hello", 2], ["hi", 2], ["geia", 0], ["satsriakal", 1], ["selam", 3], ["nihao", 2]];
+const HELLO: ReadonlyArray<readonly [key: Said, paper: number]> = [["yarn", 0], ["gday", 1], ["marhaba", 3], ["hello", 1], ["hi", 3], ["geia", 0], ["satsriakal", 1], ["selam", 3], ["nihao", 2]];
 HELLO.forEach(([key, paper], who) => { cuts[`hello${who}`] = speechOf(key, paper, 801 + who); });
 const wideOf = (who: number) => SAID[HELLO[who][0]][0] * SIZE + 74;
 PAPERS.forEach(([ink, slip], i) => { cuts[`tail${i}`] = { shape: [[-22, -16, 1], [22, -16, 1], [4, 46, 1]], ink, under: slip, slip: [6, 4], rough: 6 }; });
