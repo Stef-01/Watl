@@ -142,8 +142,13 @@ asks.element.addEventListener("click", (event) => {
   if (reduced || input.type !== "radio" || (event.detail === 0 && !(event as PointerEvent).pointerType)) return;
   const i = groups.indexOf(input.closest<HTMLElement>(".ask")!);
   window.clearTimeout(onward);
-  /* Long enough to watch it land. */
-  onward = window.setTimeout(() => window.scrollTo({ top: i < 5 ? placeOf(asks, i + 2) : placeOf(ACTS[2], 0), behavior: "smooth" }), 2300);
+  /* Long enough to watch it land. Not if you have gone somewhere else by then,
+     with the keyboard or the scroll bar. */
+  const from = window.scrollY;
+  onward = window.setTimeout(() => {
+    if (Math.abs(window.scrollY - from) > window.innerHeight * 0.3) return;
+    window.scrollTo({ top: i < 5 ? placeOf(asks, i + 2) : placeOf(ACTS[2], 0), behavior: "smooth" });
+  }, 2300);
 });
 /* The keyboard can reach a question that is not up yet. It comes up. */
 asks.element.addEventListener("focusin", (event) => {
