@@ -1,235 +1,319 @@
 /**
- * Wattle Health. A line you can do, a picture doing it, and then the film.
+ * Wattle Health, scrolled.
  *
- * The page's grid gives the picture its own cell, and while there are words
- * on the page the canvas is clipped to it, so nothing drawn can touch them at
- * any window size. The film takes the whole window: the words leave first and
- * come back after it, and the logo keeps a bar of flat colour to itself.
+ * One window-sized canvas sits behind the page. At the top of it a crocodile
+ * does what the headline says; below that, `world` draws the story and this
+ * file only says how far along each act is, which words are up, and what you
+ * have answered. Your answers stay in this page.
  *
- * The page is complete before the film starts, and after it. Skip, reduced
- * motion, or no script at all lose nothing but the film.
+ * With reduced motion nothing is pinned: each act is laid out plainly beside
+ * one finished picture of it.
  */
-import { DUR, EASE, STAGGER } from "../motion/tokens";
-import { CAST, seen } from "./cast";
-import { cutOut, EXTRA, paint, REACH, swing, type Art as CrocArt, type Pose } from "./croc";
-import { AT, company, dive, film, SKIP_TO, type Stage } from "./film";
-import { draw } from "./paper";
+import { DUR, EASE } from "../motion/tokens";
+import { cutOut, EXTRA, paint, REACH, type Art as CrocArt, type Pose } from "./croc";
 import type { Art } from "./puppet";
+import { gather, get, reduced, restOf, speak, split } from "./words";
+import { ground, LINES, live, portrait, pose, tale, world, type Room } from "./world";
+import type { Answer } from "./you";
 
-const get = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 const root = document.documentElement;
-const cell = get<HTMLElement>(".picture");
 const canvas = get<HTMLCanvasElement>(".screen");
-const button = get<HTMLElement>(".tooth");
-const skip = get<HTMLButtonElement>(".skip");
 const context = canvas.getContext("2d")!;
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hero = get<HTMLElement>("#top");
+const heroWords = get<HTMLElement>(".words", hero);
+const heroCell = get<HTMLElement>(".picture", hero);
+const heroPress = get<HTMLElement>(".press", hero);
+const end = get<HTMLElement>("#end");
+const endWords = get<HTMLElement>(".words", end);
+const theme = get<HTMLMetaElement>("#theme-color");
+const logo = get<HTMLElement>(".logo");
+const story = tale();
+const art: Art = {};
+let gathered = false;
+let finest = 2;
+let density = 1;
 
+type Name = keyof typeof LINES;
+const ACTS = (["chart", "asks", "match", "visit"] as const).map((name) => {
+  const element = get<HTMLElement>(`#${name}`);
+  return { name, element, says: [...get(".say", element).children] as HTMLElement[] };
+});
+const asks = ACTS[1];
+const groups = [...document.querySelectorAll<HTMLElement>(".ask")];
+const nots = ACTS[2].says.slice(1, 7);
+
+/* -------------------------------------------------------- the crocodile */
 /** Radians. A tall space gets a wider mouth. */
 const WIDE = [0.66, 0.94] as const;
-const pose: Pose = { t: reduced ? 60 : 0, wide: WIDE[0], lookX: reduced ? 0 : -0.01, lookY: 0, keen: 0, life: reduced ? 0 : 1, right: 0 };
+const croc: Pose = { t: reduced ? 60 : 0, wide: WIDE[0], lookX: reduced ? 0 : -0.01, lookY: 0, keen: 0, life: reduced ? 0 : 1, right: 0 };
 const target = { lookX: 0, lookY: 0, keen: 0 };
-/** How long the page is read before the film begins, in seconds. */
-const HOLD = 4.4;
-/** The words are gone before the first frame that could reach them. */
-const LEAVE = 0.6;
+let jaw: CrocArt | null = null;
+let unit = 1;
+let hinge = { x: 0, y: 0 };
+let cell = { x: 0, y: 0, w: 1, h: 1 };
+
+function fitCroc() {
+  const box = heroCell.getBoundingClientRect();
+  const height = (wide: number) => REACH.tip * Math.sin(wide + REACH.lift + EXTRA) + REACH.below;
+  unit = Math.min(box.width / (REACH.left + REACH.right), box.height / height(WIDE[0]));
+  croc.wide = WIDE[0];
+  while (croc.wide < WIDE[1] && height(croc.wide + 0.01) * unit < box.height) croc.wide += 0.01;
+  hinge = { x: REACH.left * unit, y: box.height - REACH.below * unit };
+  croc.right = (box.width - hinge.x) / unit;
+  cell = { x: box.left, y: box.top + window.scrollY, w: box.width, h: box.height };
+}
+/** It keeps to its own cell, and goes up with the page. */
+function showCroc(to: CanvasRenderingContext2D, x: number, y: number) {
+  if (!jaw) return;
+  to.save();
+  to.setTransform(density, 0, 0, density, 0, 0);
+  to.beginPath();
+  to.rect(x, y, cell.w, cell.h);
+  to.clip();
+  to.setTransform(unit * density, 0, 0, unit * density, (x + hinge.x) * density, (y + hinge.y) * density);
+  paint(to, jaw, croc);
+  to.restore();
+}
 
 /* ------------------------------------------------------------------- fit */
-let croc: CrocArt | null = null;
-const cast: Art = {};
-let ready = false;
-let stage: Stage = { w: 1, h: 1, unit: 1, hingeX: 0, hingeY: 0, top: 1, bar: 0 };
-let clip = { x: 0, y: 0, w: 1, h: 1 };
-let finest = 2;
-
+let room: Room;
+let cutAt = 0;
+const sharp = () => Math.min(room.space.w / 1000, room.space.h / 760);
 function fit() {
-  const [page, space, logo] = [document.body, cell, get(".logo svg")].map((node) => node.getBoundingClientRect());
-  const density = Math.min(window.devicePixelRatio || 1, finest);
-  canvas.width = Math.round(page.width * density);
-  canvas.height = Math.round(page.height * density);
-  const height = (wide: number) => REACH.tip * Math.sin(wide + REACH.lift + EXTRA) + REACH.below;
-  const unit = Math.min(space.width / (REACH.left + REACH.right), space.height / height(WIDE[0]));
-  pose.wide = WIDE[0];
-  while (pose.wide < WIDE[1] && height(pose.wide + 0.01) * unit < space.height) pose.wide += 0.01;
-  const [x, y] = [space.left - page.left, space.top - page.top];
-  pose.right = space.width / unit - REACH.left;
-  clip = { x: x * density, y: y * density, w: space.width * density, h: space.height * density };
-  stage = {
-    w: canvas.width, h: canvas.height, unit: unit * density,
-    hingeX: (x + REACH.left * unit) * density, hingeY: (y + space.height - REACH.below * unit) * density,
-    /* Under the words the space has a ceiling. Otherwise it is the window's. */
-    top: y > 1 ? space.height / unit - REACH.below : Infinity,
-    /* Deep enough for the logo to sit in the middle of it. */
-    bar: Math.max(logo.top + logo.bottom - page.top * 2, page.height * 0.1) * density,
+  const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+  density = Math.min(window.devicePixelRatio || 1, finest);
+  [canvas.width, canvas.height] = [Math.round(w * density), Math.round(h * density)];
+  fitCroc();
+  /* Every act keeps the same space free, so the picture never moves house. */
+  const frame = get(".frame", ACTS[0].element).getBoundingClientRect();
+  const free = get(".picture", ACTS[0].element).getBoundingClientRect();
+  const box = (x: number, y: number, width: number, height: number) => ({ x: x * density, y: y * density, w: width * density, h: height * density });
+  const rest = restOf(endWords, get(".picture", end), w, h);
+  room = {
+    w: canvas.width, h: canvas.height,
+    space: box(free.left, free.top - frame.top, free.width, free.height),
+    rest: { x: rest.x * density, y: rest.y * density, r: rest.r * density },
   };
 }
 
-const cut = () => cutOut(stage.unit, pose.right + 40);
-
-/** Cuts the film's cast while the page is being read, a few to a frame. */
-async function gather() {
-  const scale = Math.min(stage.w / 1000, (stage.h - stage.bar * 2) / 760);
-  for (const [i, [name, shape]] of Object.entries(CAST).entries()) {
-    cast[name] = await draw(shape, Math.max(0.25, scale * seen(name)), i + 1);
-    if (i % 3 === 0) await new Promise(requestAnimationFrame);
-  }
-  ready = true;
+/* ------------------------------------------------------------- the words */
+/** Splits a line into words that can slide. */
+function words(line: HTMLElement) {
+  const text = line.textContent!.trim();
+  line.setAttribute("aria-label", text);
+  line.innerHTML = text.split(" ").map((word, i) => `<span class="word" aria-hidden="true"><span style="--i: ${i}">${word}</span></span>`).join(" ");
 }
-
-/* ------------------------------------------------------------------ show */
-/** Seconds into the film; null while the page is just the page. */
-let reel: number | null = null;
-/** Seconds since everyone came aboard. They stay. */
-let aboard = 0;
-
-function show() {
-  if (!croc) return;
-  if (reel !== null) {
-    film(context, reel, stage, { art: cast, croc, pose, look: { x: pose.lookX, y: pose.lookY } });
-    return;
-  }
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.save();
-  context.beginPath();
-  context.rect(clip.x, clip.y, clip.w, clip.h);
-  context.clip();
-  context.setTransform(...dive(stage, 0));
-  paint(context, croc, pose, aboard ? company(context, cast, aboard, pose.life, stage.top) : {});
-  context.restore();
-}
-
-/* The old pieces stretch to fit while a new set is cut to size. */
-let recut = 0;
-new ResizeObserver(() => {
-  fit();
-  show();
-  if (!croc) return;
-  window.clearTimeout(recut);
-  recut = window.setTimeout(async () => {
-    croc = await cut();
-    show();
-    if (ready) await gather();
-  }, 180);
-}).observe(document.body);
-
-/* ----------------------------------------------------------------- words */
-const headline = get<HTMLElement>(".headline");
-for (const line of headline.querySelectorAll<HTMLElement>(".line")) {
-  line.innerHTML = [...line.textContent!].map((letter) => `<span class="letter">${letter}</span>`).join("");
-}
-const letters = [...headline.querySelectorAll<HTMLElement>(".letter")];
-const shut = "translateY(165%) rotate(38deg)";
-let leaving: Animation[] = [];
-
-/** Each letter opens on its own corner, the way the jaw does. */
-function speak() {
-  leaving.forEach((animation) => animation.cancel());
-  leaving = [];
-  root.classList.remove("waiting");
-  const open = { duration: DUR.open * 1000, easing: EASE.paper.css, fill: "backwards" } as const;
-  letters.forEach((letter, i) => letter.animate([{ transform: shut }, { transform: "none" }], { ...open, delay: 180 + i * STAGGER.paper * 1000 }));
-  get(".what > span").animate([{ transform: "translateY(110%)" }, { transform: "none" }], { ...open, delay: 760 });
-  /* The tooth drops out of the line above, too far, and swings back. */
-  const frames = Array.from({ length: 41 }, (_, i) => {
-    const s = swing((i / 40) * DUR.open);
-    return { transform: `scale(${(0.5 + s * 0.5).toFixed(3)}, ${s.toFixed(3)}) rotate(${((1 - s) * -16).toFixed(2)}deg)` };
+/** Which line of each act is up. Those already said have gone up; those to
+ *  come are still below. */
+function say(name: Name, says: HTMLElement[], at: number) {
+  says.forEach((line, i) => {
+    const [from, to] = LINES[name][i];
+    line.dataset.at = at < from ? "below" : at < to ? "up" : "gone";
   });
-  button.animate(frames, { duration: DUR.open * 1000, delay: 980, fill: "backwards" });
 }
 
-/** And closes the same way, for the film. */
-function hush() {
-  const close = { duration: LEAVE * 640, easing: EASE.inOut.css, fill: "forwards" } as const;
-  leaving = [
-    ...letters.map((letter, i) => letter.animate([{ transform: "none" }, { transform: shut }], { ...close, delay: i * 16 })),
-    get(".what > span").animate([{ transform: "none" }, { transform: "translateY(110%)" }], close),
-    button.animate([{ transform: "none" }, { transform: "scale(0.5, 0)" }], close),
-  ];
-}
-
-/* ------------------------------------------------------------------ film */
-const tint = get<HTMLMetaElement>("#theme-color");
-const say = (state: "on" | "over", label: string, colour: string) => {
-  root.dataset.film = state;
-  skip.textContent = label;
-  tint.content = colour;
+/* --------------------------------------------------------- the questions */
+const topOf = (element: HTMLElement) => element.getBoundingClientRect().top + window.scrollY;
+/** Where the page is when line `i` of an act is well up. */
+const placeOf = (act: { name: Name; element: HTMLElement }, i: number) => {
+  const [from, to] = LINES[act.name][i];
+  return topOf(act.element) + (act.element.offsetHeight - window.innerHeight) * (from + (to - from) * 0.45);
 };
 
-function roll() {
-  if (reel !== null || !ready) return;
-  reel = -LEAVE;
-  aboard = 0;
-  say("on", "Skip", "#2c1b3d");
-  hush();
+/** Takes an answer. If it is new it sets off from its own button. */
+function take(input: HTMLInputElement, fly = true) {
+  const i = groups.indexOf(input.closest<HTMLElement>(".ask")!);
+  const way = input.value === "1" ? 1 : 0;
+  if (story.answers[i].way === way) return;
+  const box = input.getBoundingClientRect();
+  story.from[i] = [(box.left + box.width / 2) * density, (box.top + box.height / 2) * density];
+  story.answers[i] = { way, size: fly ? 0 : 1 };
+  if (fly) story.beat = 0;
+  const line = nots[i];
+  line.textContent = (way ? line.dataset.one : line.dataset.zero)!;
+  if (!reduced) words(line);
 }
-
-function wrap() {
-  aboard = AT.page - AT.aboard;
-  reel = null;
-  say("over", "Play the film again", "#f0a81c");
-}
-
-skip.addEventListener("click", () => {
-  if (reel === null) roll();
-  else reel = Math.max(reel, SKIP_TO);
+let onward = 0;
+asks.element.addEventListener("change", (event) => { take(event.target as HTMLInputElement, !reduced); if (reduced) void stills(); });
+/* `click` and not `change`: arrow keys move between the two answers, and must
+   not carry you off while you are still choosing. */
+asks.element.addEventListener("click", (event) => {
+  const input = event.target as HTMLInputElement;
+  if (reduced || input.type !== "radio" || (event.detail === 0 && !(event as PointerEvent).pointerType)) return;
+  const i = groups.indexOf(input.closest<HTMLElement>(".ask")!);
+  window.clearTimeout(onward);
+  /* Long enough to watch it land. */
+  onward = window.setTimeout(() => window.scrollTo({ top: i < 5 ? placeOf(asks, i + 2) : placeOf(ACTS[2], 0), behavior: "smooth" }), 2300);
 });
-cell.addEventListener("click", () => { if (root.dataset.film === "over") roll(); });
+/* The keyboard can reach a question that is not up yet. It comes up. */
+asks.element.addEventListener("focusin", (event) => {
+  const line = (event.target as HTMLElement).closest<HTMLElement>(".ask");
+  if (!reduced && line && line.dataset.at !== "up") window.scrollTo({ top: placeOf(asks, asks.says.indexOf(line)), behavior: "smooth" });
+});
+asks.element.addEventListener("submit", (event) => event.preventDefault());
+window.addEventListener("wheel", () => window.clearTimeout(onward), { passive: true });
+window.addEventListener("touchmove", () => window.clearTimeout(onward), { passive: true });
 
-/* ------------------------------------------------------------------ start */
-let last = 0;
-let spoken = true;
-let heavy = 0;
+/* ---------------------------------------------------------- one to keep */
+const keep = get<HTMLButtonElement>(".keep");
+keep.hidden = false;
+keep.addEventListener("click", async () => {
+  const page = document.createElement("canvas");
+  [page.width, page.height] = [1080, 1350];
+  const to = page.getContext("2d")!;
+  /* Cut again for this, at the size it is printed. */
+  const own: Art = {};
+  await gather(own, 1.05);
+  portrait(to, own, story.answers);
+  to.setTransform(1, 0, 0, 1, 0, 0);
+  to.fillStyle = "#2c1b3d";
+  const mark = get<SVGPathElement>(".logo svg");
+  to.translate(72, 72);
+  to.scale(0.034, 0.034);
+  mark.querySelectorAll("path").forEach((path) => to.fill(new Path2D(path.getAttribute("d")!)));
+  const blob = await new Promise<Blob | null>((done) => page.toBlob(done, "image/png"));
+  if (!blob) return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "my-wattle-butterfly.png";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+});
+
+/* ------------------------------------------------------------ each frame */
+let shown = window.scrollY;
+let spoken = false;
+const through = (element: HTMLElement, at: number) => (at - element.offsetTop) / Math.max(1, element.offsetHeight - window.innerHeight);
+
+function show() {
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  if (gathered && story.below < room.h) world(context, art, room, story);
+  if (window.scrollY < cell.y + cell.h) showCroc(context, cell.x, cell.y - window.scrollY);
+}
+
+let [last, heavy, tint] = [0, 0, ""];
 function frame(now: number) {
   const gap = (now - last) / 1000;
   const step = Math.min(gap, 0.05);
   last = now;
-  pose.t += step;
-  if (reel !== null) {
-    reel += step;
-    if (reel > 0 && reel < AT.page - 1 && spoken) { spoken = false; root.classList.add("waiting"); }
-    if (reel >= AT.page) wrap();
-    /* A screen that cannot keep up gets fewer pixels, not fewer frames. */
-    heavy = Math.max(0, heavy + (gap > 0.034 && gap < 0.4 ? 1 : -0.5));
-    if (heavy > 14 && finest > 1) { finest = Math.max(1, finest - 0.5); heavy = 0; fit(); }
-  } else if (aboard) {
-    aboard += step;
-  } else if (pose.t > HOLD && ready && !target.keen) {
-    roll();
+  shown += (window.scrollY - shown) * (1 - Math.exp(-step * 7));
+  if (Math.abs(window.scrollY - shown) < 0.3) shown = window.scrollY;
+
+  for (const { name, element, says } of ACTS) {
+    const at = through(element, shown);
+    story[name] = name === "chart" ? Math.min(1, at) : Math.max(0, Math.min(1, at));
+    say(name, says, at);
   }
-  if (!spoken && reel === null) { spoken = true; speak(); }
+  story.below = Math.max(0, ACTS[0].element.offsetTop - window.scrollY) * density;
+  story.end = Math.max(0, Math.min(1, through(end, shown)));
+  if (story.end > 0.88 !== spoken) {
+    spoken = !spoken;
+    if (spoken) speak(endWords); else endWords.classList.add("waiting");
+  }
+  /* The name steps out of the way of anything that would go under it. */
+  const jaws = cell.y - window.scrollY < 90 && cell.y + cell.h > window.scrollY && cell.x < window.innerWidth * 0.2;
+  logo.classList.toggle("away", jaws || (story.chart > 0.6 && story.chart < 0.74));
+  live(story, step);
+  croc.t += step;
   const ease = 1 - Math.exp(-step * 5);
-  pose.lookX += (target.lookX - pose.lookX) * ease;
-  pose.lookY += (target.lookY - pose.lookY) * ease;
-  pose.keen += (target.keen - pose.keen) * ease;
+  croc.lookX += (target.lookX - croc.lookX) * ease;
+  croc.lookY += (target.lookY - croc.lookY) * ease;
+  croc.keen += (target.keen - croc.keen) * ease;
+  story.look = { x: croc.lookX, y: croc.lookY };
+
+  const { sky, text } = ground(story);
+  if (sky + text !== tint) {
+    tint = sky + text;
+    theme.content = sky;
+    root.style.setProperty("--ground", sky);
+    root.style.setProperty("--ink", text);
+  }
+  /* A screen that cannot keep up gets fewer pixels, not fewer frames. */
+  heavy = Math.max(0, heavy + (gap > 0.034 && gap < 0.4 ? 1 : -0.5));
+  if (heavy > 16 && finest > 1) { finest = Math.max(1, finest - 0.5); heavy = 0; fit(); }
   show();
   requestAnimationFrame(frame);
 }
 
+/* ------------------------------------------------------------- held still */
+/** One finished picture for each act, beside its words. */
+async function stills() {
+  const answers = story.answers.map(({ way }): Answer => ({ way, size: way === null ? 0 : 1 }));
+  for (const name of ["chart", "asks", "match", "visit", "end"] as const) {
+    const home = get<HTMLElement>(".picture", get(`#${name}`));
+    let own = home.querySelector("canvas");
+    if (!own) { own = document.createElement("canvas"); own.setAttribute("aria-hidden", "true"); home.append(own); }
+    const { width, height } = home.getBoundingClientRect();
+    [own.width, own.height] = [Math.round(width * density), Math.round(height * density)];
+    const all = { x: 0, y: 0, w: own.width, h: own.height };
+    const ring = { x: own.width * 0.52, y: own.height * 0.54, r: Math.min(own.width, own.height) * 0.42 };
+    world(own.getContext("2d")!, art, { w: own.width, h: own.height, space: all, rest: ring }, pose(name, answers));
+  }
+}
+
+/* ------------------------------------------------------------------ start */
+let recut = 0;
+new ResizeObserver(() => {
+  if (!jaw) return;
+  fit();
+  if (reduced) showStill(); else show();
+  window.clearTimeout(recut);
+  recut = window.setTimeout(async () => {
+    jaw = await cutOut(unit * density, croc.right + 40);
+    if (reduced) showStill();
+    /* The old pieces stretch to fit unless they would show it. */
+    if (Math.abs(sharp() / cutAt - 1) > 0.08) { cutAt = sharp(); await gather(art, cutAt); }
+    if (reduced && gathered) await stills();
+  }, 240);
+}).observe(document.body);
+
+/** The crocodile alone, on a canvas that stays with the top of the page. */
+function showStill() {
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  showCroc(context, cell.x, cell.y);
+}
+
 async function start() {
+  document.querySelectorAll<HTMLElement>(".headline").forEach(split);
+  if (!reduced) {
+    heroWords.classList.add("waiting");
+    endWords.classList.add("waiting");
+    root.style.setProperty("--slide", EASE.settle.css);
+    document.querySelectorAll<HTMLElement>(".say .huge").forEach(words);
+  }
+  /* A reload can bring answers back with it. */
+  document.querySelectorAll<HTMLInputElement>(".ask input:checked").forEach((input) => take(input, false));
   fit();
-  const fonts = Promise.all([document.fonts.load('400 100px "Newsreader Variable"'), document.fonts.load('500 20px "Inter Variable"')]);
+  const fonts = Promise.all([document.fonts.load('400 100px "Newsreader Variable"'), document.fonts.load('500 20px "Inter Variable"'), document.fonts.load('600 20px "Inter Variable"')]);
   /* The words do not depend on the picture: if it cannot be drawn they still arrive. */
-  const [picture] = await Promise.all([cut().catch(() => null), fonts.catch(() => null)]);
+  const [picture] = await Promise.all([cutOut(unit * density, croc.right + 40).catch(() => null), fonts.catch(() => null)]);
   fit();
-  /* Held still, the page shows where the film ends: everyone aboard. */
-  if (reduced) { await gather().catch(() => null); aboard = ready ? 60 : 0; }
-  croc = picture;
+  jaw = picture;
+  cutAt = sharp();
+  if (reduced) {
+    showStill();
+    await gather(art, cutAt);
+    gathered = true;
+    await stills();
+    return;
+  }
   show();
-  if (reduced) return;
-  speak();
+  speak(heroWords);
   requestAnimationFrame((now) => { last = now; frame(now); });
-  /* Once the first big move is over, and never before it. */
-  window.setTimeout(() => { void gather().catch(() => null); }, DUR.open * 1000);
+  endWords.addEventListener("focusin", () => { if (!spoken) window.scrollTo({ top: end.offsetTop + end.offsetHeight - window.innerHeight }); });
   window.addEventListener("pointermove", ({ clientX, clientY }) => {
-    const scale = canvas.width / document.body.clientWidth;
-    const filming = reel !== null;
-    const [x, y] = filming ? [window.innerWidth / 2, window.innerHeight / 2] : [(stage.hingeX - 128 * stage.unit) / scale, (stage.hingeY - 176 * stage.unit) / scale - window.scrollY];
+    const top = window.scrollY < window.innerHeight * 0.6;
+    const [x, y] = top ? [cell.x + hinge.x - 128 * unit, cell.y + hinge.y - 176 * unit - window.scrollY] : [(room.space.x + room.space.w / 2) / density, (room.space.y + room.space.h / 2) / density];
     target.lookX = Math.max(-1, Math.min(1, (clientX - x) / (window.innerWidth * 0.4)));
     target.lookY = Math.max(-1, Math.min(1, (clientY - y) / (window.innerHeight * 0.5)));
   }, { passive: true });
   for (const [type, keen] of [["pointerenter", 1], ["focus", 1], ["pointerleave", 0], ["blur", 0]] as const) {
-    button.addEventListener(type, () => { target.keen = keen; });
+    heroPress.addEventListener(type, () => { target.keen = keen; });
   }
+  /* Straight away if we have come back part way down; otherwise once the
+     first big move is over. */
+  window.setTimeout(async () => { await gather(art, cutAt); gathered = true; }, window.scrollY > 40 ? 0 : DUR.open * 700);
 }
 void start();

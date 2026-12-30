@@ -176,6 +176,14 @@ try {
     assert.ok(relative.some((file) => /wattle-black.*\.woff2$/i.test(file)), "Wattle Black woff2");
   });
 
+  await check("The film has a page of its own, and says what happens in it", async () => {
+    const page = await readFile(join(dist, "wattle-health-film.html"), "utf8");
+    assert.doesNotMatch(page, /assets\/(three|post|fiber|react|motion)[-.\w]*\.js/, "no 3D, React or GSAP on the film");
+    assert.match(page, /<h1 class="headline" aria-label="Open up\."/);
+    assert.match(page, /<section class="told"/, "the film is written out");
+    assert.ok(relative.includes("assets/wattle-health-open-up.png"), "the share image ships");
+  });
+
   await check("runtime and poster assets are served with correct MIME types", async () => {
     const scripts = relative.filter((file) => file.endsWith(".js"));
     assert.ok(scripts.length > 0);

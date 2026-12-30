@@ -104,9 +104,10 @@ function stroke({ x, y, turn, long, wide, ink }: Tick) {
  *  paper where the page does, so nothing is drawn that can never be seen. */
 export async function draw(cut: Cut, scale: number, seed: number, right = Infinity): Promise<Piece> {
   const line = trace(cut.shape);
+  const all = [...line, ...(cut.inlays ?? []).flatMap(({ shape }) => trace(shape))];
   const dots = cut.dots ?? [];
-  const xs = [...line.map(([x]) => x), ...dots.flatMap((dot) => [dot.x - dot.r, dot.x + dot.r])];
-  const ys = [...line.map(([, y]) => y), ...dots.flatMap((dot) => [dot.y - dot.r, dot.y + dot.r])];
+  const xs = [...all.map(([x]) => x), ...dots.flatMap((dot) => [dot.x - dot.r, dot.x + dot.r])];
+  const ys = [...all.map(([, y]) => y), ...dots.flatMap((dot) => [dot.y - dot.r, dot.y + dot.r])];
   const x = Math.min(...xs) - PAD;
   const y = Math.min(...ys) - PAD;
   const w = Math.max(1, Math.min(Math.max(...xs) + PAD, right) - x);

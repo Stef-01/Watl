@@ -137,30 +137,40 @@ shown with an explanation and a reload.
 
 ## Wattle Health and the brand package
 
-`/wattle-health` is a second page in the same build: a coming-soon page for
-the studio's own venture, on one screen, with none of the 3D. It says "Open
-wide." and a crayon cut-out crocodile does. The picture is rough and everything
-else is clean. After a few seconds the words leave and a 35-second film plays in
-the same cut paper: into the mouth, golden wattle grows out of the dark, its
-blossoms turn into people one after another, an elder opens her arms and is a
-butterfly, then many, then the birds over wattle country, then one red-tailed
-black cockatoo, who opens her wings into a storm of wattle. When it clears
-everyone is aboard the crocodile, and the words come back.
+The studio's own venture has two pages in the same build, both cut paper and
+crayon, with none of the 3D. The picture is rough and everything else is clean.
+
+`/wattle-health` is told by scrolling. It says "Open wide." and a crocodile
+does. Then a caterpillar, which is you, winds itself into a cocoon. Six
+questions, one at a time, each take a sheet off it and put a mark on your wings;
+the doctors who would not suit you leave; one sits down and listens; you open;
+and everyone takes hands around you. The butterfly your answers made can be
+saved as a picture. Nothing you answer leaves the page.
+
+`/wattle-health-film` is a silent film, 3 minutes 41, with captions. The same
+caterpillar is walked past, then goes through a room that is all eyes, a night
+its head will not put down, a bushfire, a bundle handed down a line of people,
+and a baby everyone asks after. It keeps it in. Somebody sits down and hears all
+of it. The bundle turns out to be wattle seed, which opens after fire.
 
 - `src/health/paper.ts` cuts one piece: the shape in a second colour, the shape,
   then loose ticks, each roughened by an SVG filter and drawn once to a canvas.
-- `src/health/croc.ts` holds every shape and says how the pieces move.
-- `src/health/cast.ts` holds everyone and everything else: wattle, nine people,
-  butterflies, birds, the cockatoo, emus, kangaroos and the hills.
-- `src/health/puppet.ts` places pieces, and turns any figure into any other.
-- `src/health/film.ts` is the film. It is a function of time, so any frame can be
-  drawn on its own. `AT` holds when each thing happens.
-- `src/health/main.ts` fits the picture, and runs the page, the film and the page.
+- `src/health/croc.ts` holds the crocodile and says how its pieces move.
+- `src/health/cast.ts` holds everyone else: wattle, ten people, butterflies,
+  birds, the cockatoo, kangaroos and the trees. `you.ts` is the caterpillar,
+  the cocoon and the butterfly. `scenery.ts` is ground, weather, the doctor
+  sitting down, and the circle.
+- `src/health/puppet.ts` places pieces.
+- `src/health/world.ts` draws the scrolling page from where you are in each act
+  and what you answered. `main.ts` runs it.
+- `src/health/film.ts` is the film, and `carried.ts` its middle chapters. It is a
+  function of time, so any frame can be drawn on its own. `AT` holds when each
+  shot begins and `LINES` the captions. `reel.ts` plays it.
 
-While there are words on the page the canvas is clipped to the picture's own
-cell, so the drawing cannot touch them at any window size. The film waits while
-the button is hovered or focused, and has a Skip button. Pressing the picture
-plays it again. With reduced motion there is no film: the last picture shows.
+Nothing drawn touches the words at any window size. With reduced motion each act
+of the page is its words beside one still picture, and the film opens on its
+last picture and plays only if asked. What happens in the film is also written
+out on its page for screen readers.
 
 `brand/` holds the typeface, logos, tokens, artwork and a 20-page guide. Its
 artwork is painted by the same drawing code as the page, and it writes the
@@ -174,12 +184,13 @@ Nothing uses them now.
 ```
 index.html                 the shell: meta, JSON-LD, first-paint ground
 wattle-health.html         the venture's coming-soon page
+wattle-health-film.html    its film
 src/main.tsx               fonts, styles, motion tokens → CSS, the app
 src/App.tsx                Lenis, the fixed layers, the scrolling document
 src/motion/                tokens, GSAP registration, the spring integrator, Lenis bridge
 src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
-src/health/                the venture page: the cut-paper picture, its film and styles, and the starburst aperture
+src/health/                the venture's page and film in cut paper, their styles, and the starburst aperture
 src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact
 src/styles/                tokens, base, grounds, chrome, sections
 brand/                     typeface, logos, tokens, artwork, guidelines

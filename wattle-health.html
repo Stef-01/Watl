@@ -22,30 +22,155 @@
 
     <title>Wattle Health, coming soon</title>
     <link rel="icon" href="/assets/wattle-health-icon-192.png" type="image/png" sizes="192x192" />
-    <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("waiting");</script>
+    <script>document.documentElement.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "live");</script>
     <link rel="stylesheet" href="/src/health/health.css" />
   </head>
-  <body>
-    <main class="words">
-      <a class="logo" href="/" aria-label="Wattle Health, a WATL venture">
-        <svg viewBox="0 0 13111 1200" aria-hidden="true"><path d="M960 600 1010 0H1430L1250 1200H810L715 740L620 1200H180L0 0H420L470 600L550 0H880ZM1548 1183 1521 1162 1500 1135 1487 1104 1483 1070V716H2035V576H1483V405L1487 371L1500 340L1521 313L1548 292L1579 279L1613 275H2293L2327 279L2358 292L2385 313L2406 340L2419 371L2423 405V780V1070V1200H2293H2083H1613L1579 1196ZM1873 838V981H2035V838ZM2637 1142 2625 1114 2621 1084V585H2503V275H2621V206V90H2737H3022V275H3210V585H3022V905H3210V1084V1200H3094H3022H2737L2707 1196L2679 1184L2655 1166ZM3424 1142 3412 1114 3408 1084V585H3290V275H3408V206V90H3524H3809V275H3997V585H3809V905H3997V1084V1200H3881H3809H3524L3494 1196L3466 1184L3442 1166ZM4481 834H4515H4619V938V1096V1200H4515H4463H4181L4154 1196L4129 1186L4107 1170L4091 1148L4081 1123L4077 1096V1063V938V0H4481ZM4764 1183 4737 1162 4716 1135 4703 1104 4699 1070V405L4703 371L4716 340L4737 313L4764 292L4795 279L4829 275H5524L5558 279L5589 292L5616 313L5637 340L5650 371L5654 405V814H5084V953H5654V1070L5650 1104L5637 1135L5616 1162L5589 1183L5558 1196L5524 1200H4829L4795 1196ZM5084 645H5264V513H5084ZM6712 400H6882V0H7337V1200H6882V800H6712V1200H6257V0H6712ZM7482 1183 7455 1162 7434 1135 7421 1104 7417 1070V405L7421 371L7434 340L7455 313L7482 292L7513 279L7547 275H8242L8276 279L8307 292L8334 313L8355 340L8368 371L8372 405V814H7802V953H8372V1070L8368 1104L8355 1135L8334 1162L8307 1183L8276 1196L8242 1200H7547L7513 1196ZM7802 645H7982V513H7802ZM8517 1183 8490 1162 8469 1135 8456 1104 8452 1070V716H9004V576H8452V405L8456 371L8469 340L8490 313L8517 292L8548 279L8582 275H9262L9296 279L9327 292L9354 313L9375 340L9388 371L9392 405V780V1070V1200H9262H9052H8582L8548 1196ZM8842 838V981H9004V838ZM9876 834H9910H10014V938V1096V1200H9910H9858H9576L9549 1196L9524 1186L9502 1170L9486 1148L9476 1123L9472 1096V1063V938V0H9876ZM10228 1142 10216 1114 10212 1084V585H10094V275H10212V206V90H10328H10613V275H10801V585H10613V905H10801V1084V1200H10685H10613H10328L10298 1196L10270 1184L10246 1166ZM10881 275V0H11281V363L11409 275H11701L11735 279L11766 292L11793 313L11814 340L11827 371L11831 405V700V1070V1200H11701H11461H11431V580H11281V1200H11011H10881V1070V405Z" /><path d="M12100 546 12110 493 11957 370 11991 300 12182 347 12218 307 12146 124 12211 80 12352 217 12404 199 12433 5 12511 0 12565 189 12618 199 12741 46 12811 80 12764 271 12804 307 12987 235 13031 300 12894 441 12912 493 13106 522 13111 600 12922 654 12912 707 13065 830 13031 900 12840 853 12804 893 12876 1076 12811 1120 12670 983 12618 1001 12589 1195 12511 1200 12457 1011 12404 1001 12281 1154 12211 1120 12258 929 12218 893 12035 965 11991 900 12128 759 12110 707 11916 678 11911 600Z" /></svg>
-      </a>
-      <h1 class="headline" aria-label="Open wide.">
-        <span class="line" aria-hidden="true">Open</span>
-        <span class="line" aria-hidden="true">wide.</span>
-      </h1>
-      <p class="what"><span>Healthcare matched to who you are. Coming soon.</span></p>
-      <a class="tooth" href="mailto:info@wattle.tech.au?subject=Keep%20me%20posted%20about%20Wattle%20Health">
-        <svg viewBox="0 0 216 136" preserveAspectRatio="none" aria-hidden="true">
-          <path class="tooth__slip" d="M5 13C52 1 158 3 211 8C216 46 190 74 152 101C134 114 124 133 111 134C97 135 86 118 66 102C26 72 2 48 5 13Z" />
-          <path class="tooth__face" d="M5 13C52 1 158 3 211 8C216 46 190 74 152 101C134 114 124 133 111 134C97 135 86 118 66 102C26 72 2 48 5 13Z" />
-        </svg>
-        Keep me posted
-      </a>
+    <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="leaf" viewBox="0 0 230 104" preserveAspectRatio="none" overflow="visible"><path d="M4 72C22 24 96 -4 226 6C222 62 158 104 74 101C38 100 14 90 4 72Z" /></symbol>
+    </svg>
+    <a class="logo" href="/" aria-label="Wattle Health, a WATL venture">
+      <svg viewBox="0 0 13111 1200" aria-hidden="true"><path d="M960 600 1010 0H1430L1250 1200H810L715 740L620 1200H180L0 0H420L470 600L550 0H880ZM1548 1183 1521 1162 1500 1135 1487 1104 1483 1070V716H2035V576H1483V405L1487 371L1500 340L1521 313L1548 292L1579 279L1613 275H2293L2327 279L2358 292L2385 313L2406 340L2419 371L2423 405V780V1070V1200H2293H2083H1613L1579 1196ZM1873 838V981H2035V838ZM2637 1142 2625 1114 2621 1084V585H2503V275H2621V206V90H2737H3022V275H3210V585H3022V905H3210V1084V1200H3094H3022H2737L2707 1196L2679 1184L2655 1166ZM3424 1142 3412 1114 3408 1084V585H3290V275H3408V206V90H3524H3809V275H3997V585H3809V905H3997V1084V1200H3881H3809H3524L3494 1196L3466 1184L3442 1166ZM4481 834H4515H4619V938V1096V1200H4515H4463H4181L4154 1196L4129 1186L4107 1170L4091 1148L4081 1123L4077 1096V1063V938V0H4481ZM4764 1183 4737 1162 4716 1135 4703 1104 4699 1070V405L4703 371L4716 340L4737 313L4764 292L4795 279L4829 275H5524L5558 279L5589 292L5616 313L5637 340L5650 371L5654 405V814H5084V953H5654V1070L5650 1104L5637 1135L5616 1162L5589 1183L5558 1196L5524 1200H4829L4795 1196ZM5084 645H5264V513H5084ZM6712 400H6882V0H7337V1200H6882V800H6712V1200H6257V0H6712ZM7482 1183 7455 1162 7434 1135 7421 1104 7417 1070V405L7421 371L7434 340L7455 313L7482 292L7513 279L7547 275H8242L8276 279L8307 292L8334 313L8355 340L8368 371L8372 405V814H7802V953H8372V1070L8368 1104L8355 1135L8334 1162L8307 1183L8276 1196L8242 1200H7547L7513 1196ZM7802 645H7982V513H7802ZM8517 1183 8490 1162 8469 1135 8456 1104 8452 1070V716H9004V576H8452V405L8456 371L8469 340L8490 313L8517 292L8548 279L8582 275H9262L9296 279L9327 292L9354 313L9375 340L9388 371L9392 405V780V1070V1200H9262H9052H8582L8548 1196ZM8842 838V981H9004V838ZM9876 834H9910H10014V938V1096V1200H9910H9858H9576L9549 1196L9524 1186L9502 1170L9486 1148L9476 1123L9472 1096V1063V938V0H9876ZM10228 1142 10216 1114 10212 1084V585H10094V275H10212V206V90H10328H10613V275H10801V585H10613V905H10801V1084V1200H10685H10613H10328L10298 1196L10270 1184L10246 1166ZM10881 275V0H11281V363L11409 275H11701L11735 279L11766 292L11793 313L11814 340L11827 371L11831 405V700V1070V1200H11701H11461H11431V580H11281V1200H11011H10881V1070V405Z" /><path d="M12100 546 12110 493 11957 370 11991 300 12182 347 12218 307 12146 124 12211 80 12352 217 12404 199 12433 5 12511 0 12565 189 12618 199 12741 46 12811 80 12764 271 12804 307 12987 235 13031 300 12894 441 12912 493 13106 522 13111 600 12922 654 12912 707 13065 830 13031 900 12840 853 12804 893 12876 1076 12811 1120 12670 983 12618 1001 12589 1195 12511 1200 12457 1011 12404 1001 12281 1154 12211 1120 12258 929 12218 893 12035 965 11991 900 12128 759 12110 707 11916 678 11911 600Z" /></svg>
+    </a>
+    <main>
+      <section class="open" id="top">
+        <div class="words">
+          <h1 class="headline" aria-label="Open wide.">
+            <span class="line" aria-hidden="true">Open</span>
+            <span class="line" aria-hidden="true">wide.</span>
+          </h1>
+          <p class="what"><span>Healthcare matched to who you are. Coming soon.</span></p>
+          <a class="press tooth" href="mailto:info@wattle.tech.au?subject=Keep%20me%20posted%20about%20Wattle%20Health">
+            <svg viewBox="0 0 216 136" preserveAspectRatio="none" aria-hidden="true">
+              <path class="press__slip" d="M5 13C52 1 158 3 211 8C216 46 190 74 152 101C134 114 124 133 111 134C97 135 86 118 66 102C26 72 2 48 5 13Z" />
+              <path class="press__face" d="M5 13C52 1 158 3 211 8C216 46 190 74 152 101C134 114 124 133 111 134C97 135 86 118 66 102C26 72 2 48 5 13Z" />
+            </svg>
+            Keep me posted
+          </a>
+          <p class="also"><a href="#chart">See what we mean</a><a href="/wattle-health-film">Watch the film</a></p>
+        </div>
+        <div class="picture"></div>
+      </section>
+
+      <!-- Each act is one window that stays put while it is scrolled through.
+           Without script, or without motion, it is a plain page instead. -->
+      <section class="act" id="chart">
+        <div class="frame">
+          <div class="say">
+            <p class="huge">This is you.</p>
+            <h2 class="huge">Your chart knows your blood type.</h2>
+            <p class="huge">It has never asked what you’re afraid of.</p>
+          </div>
+          <div class="picture"></div>
+        </div>
+      </section>
+
+      <form class="act" id="asks" autocomplete="off">
+        <div class="frame">
+          <div class="say">
+            <h2 class="huge">So we’ll ask.</h2>
+            <div class="ask" role="radiogroup" aria-labelledby="q-news">
+              <h3 class="huge" id="q-news">When it’s bad news, tell me</h3>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="news" value="1" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>straight</label>
+                <label class="choice"><input type="radio" name="news" value="0" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>gently</label>
+              </div>
+            </div>
+            <div class="ask" role="radiogroup" aria-labelledby="q-decide">
+              <h3 class="huge" id="q-decide">When there’s a choice, I’d rather</h3>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="decide" value="1" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>decide</label>
+                <label class="choice"><input type="radio" name="decide" value="0" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>be guided</label>
+              </div>
+            </div>
+            <div class="ask" role="radiogroup" aria-labelledby="q-explain">
+              <h3 class="huge" id="q-explain">Explain it to me with</h3>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="explain" value="1" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>numbers</label>
+                <label class="choice"><input type="radio" name="explain" value="0" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>a story</label>
+              </div>
+            </div>
+            <div class="ask" role="radiogroup" aria-labelledby="q-fear">
+              <h3 class="huge" id="q-fear">When I’m frightened, I</h3>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="fear" value="1" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>go quiet</label>
+                <label class="choice"><input type="radio" name="fear" value="0" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>talk</label>
+              </div>
+            </div>
+            <div class="ask" role="radiogroup" aria-labelledby="q-yes">
+              <h3 class="huge" id="q-yes">Before I say yes, I need</h3>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="yes" value="1" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>time</label>
+                <label class="choice"><input type="radio" name="yes" value="0" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>a plan</label>
+              </div>
+            </div>
+            <div class="ask" role="radiogroup" aria-labelledby="q-room">
+              <h3 class="huge" id="q-room">In the room, I want</h3>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="room" value="1" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>my people</label>
+                <label class="choice"><input type="radio" name="room" value="0" /><svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>just us</label>
+              </div>
+            </div>
+          </div>
+          <div class="picture"></div>
+        </div>
+      </form>
+
+      <section class="act" id="match" aria-label="Matched to you">
+        <div class="frame">
+          <div class="say">
+            <h2 class="huge">Everyone who could look after you.</h2>
+            <p class="huge" data-one="Not the ones who’d soften it." data-zero="Not the ones who’d blurt it out.">Not the ones who’d soften it.</p>
+            <p class="huge" data-one="Not the ones who’d decide for you." data-zero="Not the ones who’d leave you to it.">Not the ones who’d decide for you.</p>
+            <p class="huge" data-one="Not the ones who’d hide the numbers." data-zero="Not the ones who only speak in numbers.">Not the ones who’d hide the numbers.</p>
+            <p class="huge" data-one="Not the ones who’d miss the silence." data-zero="Not the ones who’d cut you off.">Not the ones who’d miss the silence.</p>
+            <p class="huge" data-one="Not the ones who’d rush your yes." data-zero="Not the ones with no next step.">Not the ones who’d rush your yes.</p>
+            <p class="huge" data-one="Not the ones who’d send your people out." data-zero="Not the ones who’d fill the room.">Not the ones who’d send your people out.</p>
+            <p class="huge">Close isn’t a match.</p>
+            <p class="huge">Then someone sits down and listens.</p>
+            <p class="huge">And you open up.</p>
+          </div>
+          <div class="picture"></div>
+        </div>
+      </section>
+
+      <section class="act" id="visit" aria-label="The visit">
+        <div class="frame">
+          <div class="say">
+            <p class="huge">You tell it once.</p>
+            <p class="huge">They already know how you like to hear things.</p>
+            <p class="huge">Nobody fills the silence.</p>
+            <p class="huge">The appointment starts in the middle.</p>
+            <p class="huge">You are a person the whole way through.</p>
+            <p class="copy">
+              That is the visit we’re building. Care matched to who you are: how you decide, what frightens you, what helps
+              you hear hard things. The person first, then the problem.
+            </p>
+          </div>
+          <div class="picture"></div>
+        </div>
+      </section>
+
+      <section class="act act--end" id="end">
+        <div class="open">
+          <div class="words">
+            <h2 class="headline" aria-label="Open up.">
+              <span class="line" aria-hidden="true">Open</span>
+              <span class="line" aria-hidden="true">up.</span>
+            </h2>
+            <p class="what"><span>Healthcare matched to who you are. Coming soon.</span></p>
+            <a class="press leaf" href="mailto:info@wattle.tech.au?subject=Keep%20me%20posted%20about%20Wattle%20Health">
+              <svg aria-hidden="true"><use class="press__slip" href="#leaf" /><use class="press__face" href="#leaf" /></svg>
+              Keep me posted
+            </a>
+            <p class="also"><button class="keep" type="button" hidden>Keep your butterfly</button><a href="/wattle-health-film">Watch the film</a></p>
+            <p class="small">Your answers never left this page. The people here are paper, and nothing here is medical advice. Wattle Health isn’t open yet.</p>
+          </div>
+          <div class="picture"></div>
+        </div>
+      </section>
     </main>
-    <div class="picture"></div>
-    <canvas class="screen" role="img" aria-label="A film in cut paper. A crocodile opens its mouth wide. Inside, golden wattle grows out of the dark and its blossoms turn into people, one after another. An elder opens her arms and becomes a butterfly, then many, then birds flying over wattle country, then one red-tailed black cockatoo. She opens her wings into a storm of wattle, and everyone is aboard the crocodile."></canvas>
-    <button class="skip" type="button">Skip</button>
+    <canvas class="screen" aria-hidden="true"></canvas>
     <script type="module" src="/src/health/main.ts"></script>
   </body>
 </html>
