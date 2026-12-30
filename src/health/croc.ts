@@ -6,15 +6,8 @@
  * snout out to the left. One unit is one pixel on a 1600 x 900 page.
  */
 import { DUR, SPRING, STAGGER } from "../motion/tokens";
+import { CREAM, GOLD, MINT, PLUM, RED, STRAW, TEAL } from "./ink";
 import { dice, draw, ticks, type Cut, type Piece, type Point, type Tick } from "./paper";
-
-const GOLD = "#f0a81c";
-const STRAW = "#ebcd70";
-const RED = "#d53927";
-const TEAL = "#28717b";
-const MINT = "#4bbda5";
-const PLUM = "#2c1b3d";
-const CREAM = "#fff3d6";
 
 /* ------------------------------------------------------------- the shapes */
 const UPPER: Point[] = [
@@ -220,7 +213,19 @@ export const REACH = { left: 764, right: 214, below: 318, tip: 762, lift: 0.17 }
 export const EXTRA = 0.075;
 const DROP = 0.15;
 
-export function paint(context: CanvasRenderingContext2D, art: Art, { t, wide, lookX, lookY, keen, life, right }: Pose) {
+/** Whoever else is in the picture. Each is handed the jaw it stands on. */
+export interface Guests {
+  /** Where the bird stands when it has made room for them. */
+  bird?: { x: number; size: number };
+  /** Behind the whole animal. */
+  behind?: () => void;
+  /** On the tongue, behind the near teeth. The bird is among them. */
+  aboard?: (low: number) => void;
+  /** On top, with the upper jaw. */
+  atop?: (up: number) => void;
+}
+
+export function paint(context: CanvasRenderingContext2D, art: Art, { t, wide, lookX, lookY, keen, life, right }: Pose, guests: Guests = {}) {
   const put = (name: Name) => {
     const { canvas, x, y, w, h } = art[name];
     context.drawImage(canvas, x, y, w, h);
@@ -249,6 +254,8 @@ export function paint(context: CanvasRenderingContext2D, art: Art, { t, wide, lo
   const still = () => 0;
   const dangle = (i: number) => life * Math.sin(t * 1.9 + i * 1.3) * 0.028;
 
+  const invite = (guest: (() => void) | undefined) => { context.save(); guest?.(); context.restore(); };
+  invite(guests.behind);
   group(0, life * Math.sin(t * 1.15 + 0.6) * 3, 0, () => {
     plant(SCUTES, 1, (i) => life * Math.sin(t * 1.4 - i * 0.55) * 0.05);
     put("body");
@@ -270,12 +277,13 @@ export function paint(context: CanvasRenderingContext2D, art: Art, { t, wide, lo
 
   /* The bird was in there all along. */
   const rise = swing(t - 0.62);
-  const [birdX, birdY] = [PERCH * Math.cos(low), PERCH * Math.sin(low) - 36];
+  const { x: perch, size } = guests.bird ?? { x: PERCH, size: BIRD };
+  const [birdX, birdY] = [perch * Math.cos(low), perch * Math.sin(low) - 36];
   if (rise > 0.01) {
     const hop = life * Math.max(0, Math.sin(t * 0.9)) ** 24 * 16 + life * keen * 10;
     const facing = lookX < -0.02 ? Math.max(-1, 1 + (lookX + 0.02) * 40) : 1;
     group(birdX, birdY + (1 - rise) * 300 - hop, life * Math.sin(t * 1.7) * 0.03, () => {
-      context.scale(BIRD * (facing || 0.01), BIRD);
+      context.scale(size * (facing || 0.01), size);
       group(-14, 0, 0, () => put("leg"));
       group(24, 0, 0, () => put("leg"));
       put("beak");
@@ -288,6 +296,7 @@ export function paint(context: CanvasRenderingContext2D, art: Art, { t, wide, lo
     });
   }
 
+  invite(() => guests.aboard?.(low));
   group(0, 0, low, () => {
     const roll = unfold((t - 0.08) / DUR.open);
     group(40, 20, life * Math.sin(t * 1.3) * 0.008, () => {
@@ -321,4 +330,5 @@ export function paint(context: CanvasRenderingContext2D, art: Art, { t, wide, lo
       group(0, -12 + blink * 44, 0, () => put("lid"));
     });
   });
+  invite(() => guests.atop?.(up));
 }

@@ -22,9 +22,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* Words in one cell, picture in the other. The canvas is clipped to its cell,
+/* Words in one cell, picture in the other. The canvas is as big as the page,
+   for the film, but while there are words it only draws in the picture's cell,
    which is what keeps the drawing off the type at every window size. */
 body {
+  position: relative;
+  z-index: 0;
   display: grid;
   min-height: 100vh;
   min-height: 100svh;
@@ -48,6 +51,7 @@ body {
   margin: -0.75rem;
   padding: 0.75rem;
   color: inherit;
+  transition: color var(--duration, 220ms) ease 200ms;
 }
 
 .logo svg {
@@ -156,17 +160,54 @@ body {
 }
 
 .picture {
-  position: relative;
   min-height: 0;
   margin-left: clamp(0.75rem, 2vw, 2rem);
-  overflow: clip;
 }
 
-.picture canvas {
+.screen {
   position: absolute;
+  z-index: -1;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* During the film the bars are plum, and hold the logo and this. */
+.skip {
+  position: absolute;
+  top: max(min(var(--pad), 5vh), env(safe-area-inset-top));
+  right: max(var(--pad), env(safe-area-inset-right));
+  display: none;
+  margin: -0.75rem;
+  padding: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: 600 1.0625rem/1 "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+[data-film="on"] :is(.logo, .skip:focus-visible) {
+  color: var(--cream);
+  outline-color: var(--cream);
+}
+
+[data-film] .skip {
+  display: block;
+}
+
+/* Afterwards it is for the keyboard. Everyone else presses the picture. */
+[data-film="over"] .skip {
+  background: var(--plum);
+}
+
+[data-film="over"] .skip:not(:focus-visible) {
+  clip-path: inset(50%);
+}
+
+[data-film="over"] .picture {
+  cursor: pointer;
 }
 
 /* Held back until the drawing is ready, then everything starts together. */
