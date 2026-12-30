@@ -138,13 +138,24 @@ shown with an explanation and a reload.
 ## Wattle Health and the brand package
 
 `/wattle-health` is a second page in the same build: a coming-soon page for
-the studio's own venture, with none of the 3D. It asks six questions about how
-you like to be looked after, turns the answers into the rays of a star, and
-finds the one star that meshes with it. Answers never leave the page.
-`src/health/main.ts` runs the scroll, `scene.ts` draws the stars and `fit.js`
-holds the geometry, which `npm run test:star-fit` proves for all 64 sets of
-answers. Without motion or JavaScript it is an ordinary page. `brand/` holds the typeface,
-logos, tokens, artwork and a 17-page guide. Start at `brand/README.md`.
+the studio's own venture, on one screen, with none of the 3D. It says "Open
+wide." and a crayon cut-out crocodile does. The picture is rough and everything
+else is clean.
+
+- `src/health/paper.ts` cuts one piece: the shape in a second colour, the shape,
+  then loose ticks, each roughened by an SVG filter and drawn once to a canvas.
+- `src/health/croc.ts` holds every shape and says how the pieces move.
+- `src/health/main.ts` fits the picture to its grid cell and starts the motion.
+
+The canvas is clipped to its own cell, so the drawing cannot touch the words at
+any window size. With reduced motion the finished picture simply shows.
+
+`brand/` holds the typeface, logos, tokens, artwork and a 20-page guide. Its
+artwork is painted by the same drawing code as the page, and it writes the
+page's share image and icon into `public/assets/`. Start at `brand/README.md`.
+
+`src/health/fit.js` and its test are from the earlier six-question page.
+Nothing uses them now.
 
 ## Layout of the repository
 
@@ -156,7 +167,7 @@ src/App.tsx                Lenis, the fixed layers, the scrolling document
 src/motion/                tokens, GSAP registration, the spring integrator, Lenis bridge
 src/scene/                 Stage, WattleScene, CameraRig, Effects, Interaction, engine/
 src/scene/botany/          the pure modules: L-system, growth curves, bloom motion
-src/health/                the venture page: starburst aperture and its styles
+src/health/                the venture page: the cut-paper picture and its styles, and the starburst aperture
 src/ui/                    Chrome, Arrival, Practice, Clients, Adhdme, Reels, HealthyFutures, Venture, Contact
 src/styles/                tokens, base, grounds, chrome, sections
 brand/                     typeface, logos, tokens, artwork, guidelines

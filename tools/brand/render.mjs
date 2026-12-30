@@ -1,36 +1,33 @@
 /**
- * Rasterise the brand: logo PNGs, social artwork, the teaser card and the
- * guidelines PDF. Run tools/brand/build.py first; it draws the vectors.
+ * Rasterise the brand: logo PNGs, social artwork, the icon, the teaser card
+ * and the guidelines PDF. Run tools/brand/build.py first; it draws the vectors.
  *
  *   node tools/brand/render.mjs
  *   CHROME_PATH=/path/to/chrome node tools/brand/render.mjs
  */
-import { createReadStream } from "node:fs";
 import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { basename, dirname, extname, join, normalize, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { createServer } from "vite";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const brand = join(root, "brand");
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".webp": "image/webp" };
 
-const server = createServer((request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, "http://x").pathname)).replace(/^([/\\.])+/, "");
-  const file = createReadStream(join(root, path));
-  file.once("open", () => response.writeHead(200, { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream" }));
-  file.once("error", () => response.writeHead(404).end());
-  file.pipe(response);
+/* Vite serves the sources, so the artwork can import the page's own drawing. */
+const server = await createServer({
+  root, configFile: false, appType: "mpa", logLevel: "warn",
+  optimizeDeps: { noDiscovery: true },
+  server: { host: "127.0.0.1", port: 5190, hmr: false },
 });
-await new Promise((done) => server.listen(0, "127.0.0.1", done));
-const origin = `http://127.0.0.1:${server.address().port}`;
+await server.listen();
+const origin = server.resolvedUrls.local[0].replace(/\/$/, "");
 
 const executablePath = process.env.CHROME_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" });
 
 async function open(path, deviceScaleFactor = 1) {
-  const page = await browser.newPage({ deviceScaleFactor });
+  const page = await browser.newPage({ deviceScaleFactor, reducedMotion: "reduce" });
   page.on("requestfailed", (request) => { throw new Error(`failed: ${request.url()}`); });
   page.on("response", (reply) => { if (reply.status() >= 400) throw new Error(`${reply.status()}: ${reply.url()}`); });
   await page.goto(`${origin}/brand/${path}`, { waitUntil: "networkidle" });
@@ -46,7 +43,10 @@ async function artwork() {
     await mkdir(dirname(out), { recursive: true });
     await frame.screenshot({ path: out });
   }
-  await copyFile(join(brand, "wattle-health/social/og-1200x630.png"), join(root, "public/assets/wattle-health-og.png"));
+  /* The page's share image and icon. /assets is cached for a year, so give
+     them new names, here and in wattle-health.html, when the picture changes. */
+  await copyFile(join(brand, "wattle-health/social/og-1200x630.png"), join(root, "public/assets/wattle-health-open-wide.png"));
+  await copyFile(join(brand, "wattle-health/icon/icon-192.png"), join(root, "public/assets/wattle-health-icon-192.png"));
   await page.evaluate(() => document.querySelectorAll("[data-out]").forEach((node) => node.remove()));
   await mkdir(join(brand, "wattle-health/print"), { recursive: true });
   await page.pdf({ path: join(brand, "wattle-health/print/teaser-card-90x55-bleed3.pdf"), width: "96mm", height: "61mm", printBackground: true });
@@ -80,5 +80,5 @@ try {
   console.log("brand rasters and PDFs written");
 } finally {
   await browser.close();
-  server.close();
+  await server.close();
 }

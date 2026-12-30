@@ -6,49 +6,54 @@
     <link rel="stylesheet" href="base.css" />
     <style>
       .frame { position: relative; overflow: hidden; margin: 0 0 40px; }
-      .frame p { margin: 0; }
-      .name { position: absolute; white-space: nowrap; }
-      .name span { display: block; }
-      .note { position: absolute; line-height: 1.15; }
+      .frame p, .frame h1 { margin: 0; }
+      .frame > :not(canvas) { position: absolute; }
+      .line { font-weight: 500; line-height: 1.3; }
+      .line span { display: block; white-space: nowrap; }
     </style>
   </head>
   <body>
-    <!-- Link preview. Type starts at the same margin on all four sides. -->
-    <div class="frame blue" data-out="social/og-1200x630.png" style="width:1200px;height:630px">
-      <p class="name black unlit" style="left:64px;top:82px;font-size:240px"><span>Wattle</span><span>Health</span></p>
-      <div class="lens" data-x="640" data-y="290" data-r="262" data-turn="12">
-        <p class="name black" style="left:64px;top:82px;font-size:240px"><span>Wattle</span><span>Health</span></p>
-      </div>
-      <p class="note black" style="left:64px;bottom:40px;font-size:44px"><span class="star">*</span> Coming soon.</p>
+    <!-- The words sit on empty gold. Nothing drawn touches them. -->
+    <div class="frame gold" data-out="social/og-1200x630.png" style="width:1200px;height:630px">
+      <canvas class="croc" data-unit="0.76" data-x="1052" data-y="441"></canvas>
+      <img src="wattle-health/logo/wattle-health-row-on-gold.svg" alt="Wattle Health" height="24" style="left:56px;top:56px" />
+      <h1 class="headline" style="left:50px;top:166px;font-size:168px"><span>Open</span><span>wide.</span></h1>
+      <p class="line" style="left:56px;bottom:52px;font-size:27px"><span>Healthcare matched to</span><span>who you are. Coming soon.</span></p>
     </div>
 
-    <div class="frame blue" data-out="social/avatar-1080.png" style="width:1080px;height:1080px">
-      <div class="lens" data-x="540" data-y="540" data-r="330"></div>
+    <div class="frame gold" data-out="social/post-1080x1350.png" style="width:1080px;height:1350px">
+      <canvas class="croc" data-unit="1.04" data-x="830" data-y="1112"></canvas>
+      <img src="wattle-health/logo/wattle-health-row-on-gold.svg" alt="Wattle Health" height="36" style="left:72px;top:72px" />
+      <h1 class="headline" style="left:64px;top:158px;font-size:236px"><span>Open</span><span>wide.</span></h1>
+      <p class="line" style="left:660px;top:316px;font-size:38px"><span>Healthcare</span><span>matched to who</span><span>you are.</span><span>Coming soon.</span></p>
     </div>
 
-    <div class="frame blue" data-out="social/post-1080x1350.png" style="width:1080px;height:1350px">
-      <p class="name black unlit" style="left:80px;top:300px;font-size:246px"><span>Wattle</span><span>Health</span></p>
-      <div class="lens" data-x="560" data-y="520" data-r="330" data-turn="8">
-        <p class="name black" style="left:80px;top:300px;font-size:246px"><span>Wattle</span><span>Health</span></p>
-      </div>
-      <p class="note black" style="left:80px;bottom:72px;font-size:72px"><span class="star">*</span> Coming soon.</p>
+    <!-- The top 250 px and the bottom 250 px sit under the app's own controls. -->
+    <div class="frame gold" data-out="social/story-1080x1920.png" style="width:1080px;height:1920px">
+      <canvas class="croc" data-unit="1.12" data-x="880" data-y="1690"></canvas>
+      <img src="wattle-health/logo/wattle-health-row-on-gold.svg" alt="Wattle Health" height="42" style="left:72px;top:262px" />
+      <h1 class="headline" style="left:63px;top:356px;font-size:320px"><span>Open</span><span>wide.</span></h1>
+      <p class="line" style="left:72px;top:934px;font-size:44px"><span>Healthcare matched to</span><span>who you are. Coming soon.</span></p>
     </div>
 
-    <div class="frame blue" data-out="social/story-1080x1920.png" style="width:1080px;height:1920px">
-      <p class="name black unlit" style="left:210px;top:270px;font-size:380px;writing-mode:vertical-rl;height:1400px"><span>Wattle</span><span>Health</span></p>
-      <div class="lens" data-x="540" data-y="860" data-r="420" data-turn="20">
-        <p class="name black" style="left:210px;top:270px;font-size:380px;writing-mode:vertical-rl;height:1400px"><span>Wattle</span><span>Health</span></p>
-      </div>
-      <p class="note black" style="left:80px;bottom:120px;font-size:84px"><span class="star">*</span> Coming soon.</p>
-    </div>
+    <!-- Rounds itself off in most apps, so the head stays inside the circle. -->
+    <div class="frame gold" data-out="social/avatar-1080.png" style="width:1080px;height:1080px"><canvas class="icon" data-size="1080" data-fit="0.78"></canvas></div>
+    <div class="frame gold" data-out="icon/icon-1024.png" style="width:1024px;height:1024px"><canvas class="icon" data-size="1024"></canvas></div>
+    <div class="frame gold" data-out="icon/icon-192.png" style="width:192px;height:192px"><canvas class="icon" data-size="192"></canvas></div>
 
     <!-- Teaser card, 90 x 55 mm with 3 mm bleed. Rendered as a two-page PDF. -->
-    <div class="frame blue" data-card style="width:96mm;height:61mm;margin:0">
-      <p class="name black" style="left:9mm;top:14.6mm;font-size:17.4mm"><span>Wattle</span><span>Health<i class="star" style="font-style:normal">*</i></span></p>
+    <div class="frame gold" data-card style="width:96mm;height:61mm;margin:0">
+      <canvas class="croc" data-unit="0.204" data-x="327" data-y="156"></canvas>
+      <h1 class="headline" style="left:8.6mm;top:17.5mm;font-size:14.6mm"><span>Open</span><span>wide.</span></h1>
     </div>
     <div class="frame gold" data-card style="width:96mm;height:61mm;margin:0">
-      <p class="note black" style="left:9mm;bottom:8mm;font-size:9mm">* Coming soon.</p>
+      <img src="wattle-health/logo/wattle-health-row-on-gold.svg" alt="Wattle Health" style="left:9mm;top:9.5mm;width:52mm" />
+      <p class="line" style="left:9mm;bottom:9mm;font-size:3.9mm"><span>Healthcare matched to</span><span>who you are. Coming soon.</span></p>
     </div>
-    <script type="module" src="aperture.js"></script>
+    <script type="module">
+      import "./picture.js";
+      import "./icon.js";
+      document.documentElement.dataset.ready = "true";
+    </script>
   </body>
 </html>

@@ -6,4 +6,3 @@ for (const lens of document.querySelectorAll(".lens")) {
   const s = Math.sin((turn * Math.PI) / 180) * r;
   lens.style.clipPath = `polygon(${points.map(([px, py]) => `${x + px * c - py * s}px ${y + px * s + py * c}px`).join(",")})`;
 }
-document.documentElement.dataset.ready = "true";

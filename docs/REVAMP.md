@@ -39,7 +39,7 @@ flow    #clients          420vh, sticky: the work hangs behind the branch; the
 flow    #adhdme           1150vh hold: three sentences that act themselves out,
                           736 calls, the idea; then the reels and the findings
 flow    #healthy-futures  daylight ground, no branch, the client's own words
-flow    Wattle Health     blue band, rolling starburst, links to /wattle-health
+flow    Wattle Health     gold band, rolling starburst, links to /wattle-health
 flow    #contact          260vh with a sticky frame: the rack focus
 ```
 
@@ -58,16 +58,18 @@ EASE.out      CustomEase  M0,0 C0.23,1 0.32,1 1,1      the site's strong ease-ou
 EASE.inOut    CustomEase  M0,0 C0.77,0 0.175,1 1,1     the site's strong ease-in-out (kept)
 EASE.settle   CustomEase  M0,0 C0.16,1 0.30,1 1,1      heavy things: camera, section titles
 EASE.lift     CustomEase  M0,0 C0.34,1.42 0.64,1 1,1   light things: labels, arrows (overshoot)
+EASE.paper    CustomEase  M0,0 C0.24,0.36 0.28,1 1,1    cut paper opening, on /wattle-health
 EASE.expo     expo.out                                  reveals that should feel instant then land
 
 DUR.press 0.12  DUR.fast 0.16  DUR.ui 0.22  DUR.reveal 0.68  DUR.title 1.1
-DUR.camera 1.6  DUR.bloom 2.7 (BLOOM_DURATION_MS)  DUR.dissolve 0.5
+DUR.camera 1.6  DUR.bloom 2.7 (BLOOM_DURATION_MS)  DUR.dissolve 0.5  DUR.open 1.4
 
 SCRUB.hero 0.9  SCRUB.section 0.6
-STAGGER.letters 0.056  STAGGER.lines 0.08  STAGGER.rows 0.08  STAGGER.heads 0.135
+STAGGER.letters 0.056  STAGGER.lines 0.08  STAGGER.rows 0.08  STAGGER.heads 0.135  STAGGER.paper 0.06
 
 SPRING.drift  { stiffness 42,  damping 22, mass 1.4 }   pointer parallax on light / atmosphere
 SPRING.orbit  { stiffness 38,  damping 14, mass 1.6 }   user drag offset on the camera rig
+SPRING.hang   { stiffness 110, damping 9,  mass 1 }     cut paper that hangs, on /wattle-health
 ```
 
 Mass rule: anything heavier than a label uses `EASE.settle` or a spring with
