@@ -7,7 +7,12 @@
   --plum: #2c1b3d;
   --cream: #fff3d6;
   --red: #d53927;
+  --ink: var(--plum);
   --pad: clamp(1.25rem, 3vw, 3.5rem);
+  --top: max(min(var(--pad), 5vh), env(safe-area-inset-top));
+  --left: max(var(--pad), env(safe-area-inset-left));
+  --right: max(var(--pad), env(safe-area-inset-right));
+  --mark: clamp(1rem, min(1.15vw, 2.1vh), 1.6rem);
 }
 
 *,
@@ -17,47 +22,72 @@
 }
 
 html {
-  height: 100%;
-  background: var(--gold);
+  background: var(--ground, var(--gold));
   -webkit-text-size-adjust: 100%;
 }
 
-/* Words in one cell, picture in the other. The canvas is as big as the page,
-   for the film, but while there are words it only draws in the picture's cell,
-   which is what keeps the drawing off the type at every window size. */
 body {
   position: relative;
   z-index: 0;
-  display: grid;
-  min-height: 100vh;
-  min-height: 100svh;
   margin: 0;
-  grid-template: 1fr / auto minmax(0, 1fr);
-  color: var(--plum);
+  color: var(--ink);
   font-family: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
   letter-spacing: -0.03em;
   -webkit-font-smoothing: antialiased;
 }
 
-.words {
-  display: flex;
-  flex-direction: column;
-  padding: max(min(var(--pad), 5vh), env(safe-area-inset-top)) 0 max(min(var(--pad), 5vh), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+/* One canvas behind everything. It is as tall as the window ever gets, so a
+   phone's address bar can come and go without the picture moving. */
+.screen {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
 }
 
 .logo {
-  display: block;
-  width: max-content;
+  position: fixed;
+  z-index: 2;
+  top: var(--top);
+  left: var(--left);
   margin: -0.75rem;
   padding: 0.75rem;
-  color: inherit;
-  transition: color var(--duration, 220ms) ease 200ms;
+  color: var(--ink);
+  transition: color 400ms ease, transform 400ms ease;
+}
+
+/* Out of the way of a picture going by, unless the keyboard is on it. */
+.logo.away:not(:focus-visible) {
+  transform: translateY(calc(-3 * var(--top) - 100%));
 }
 
 .logo svg {
   display: block;
-  height: clamp(1rem, min(1.15vw, 2.1vh), 1.6rem);
+  height: var(--mark);
   fill: currentColor;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* ------------------------------------------------- a headline and a picture */
+/* Words in one cell, picture in the other. What is drawn keeps to its own
+   cell, which is what keeps it off the type at every window size. */
+.open {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  grid-template: 1fr / auto minmax(0, 1fr);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--top) + var(--mark)) 0 max(min(var(--pad), 5vh), env(safe-area-inset-bottom)) var(--left);
 }
 
 .headline {
@@ -105,13 +135,14 @@ body {
   display: block;
 }
 
-/* One of the crocodile's teeth, with the second colour slipping out behind. */
-.tooth {
+/* A button is something cut from the picture, with the second colour slipping
+   out behind it: one of the crocodile's teeth, or a wattle leaf. */
+.press {
   position: relative;
   display: grid;
   width: 11.8em;
   height: 7.4em;
-  margin: clamp(0.5rem, 3vh, 2.5rem) 0 auto -0.2em;
+  margin: clamp(0.5rem, 3vh, 2.5rem) 0 0 -0.2em;
   padding-bottom: 2.9em;
   place-items: center;
   color: var(--plum);
@@ -121,7 +152,18 @@ body {
   transform-origin: 40% 0;
 }
 
-.tooth svg {
+.leaf {
+  width: 12.4em;
+  height: 5.6em;
+  padding: 0.2em 0 0;
+}
+
+/* The leaf stays under its own words, and over whatever they are on. */
+:is(.press, .choice) {
+  isolation: isolate;
+}
+
+:is(.press, .choice) svg {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -130,33 +172,58 @@ body {
   overflow: visible;
 }
 
-.tooth__slip {
+.press__slip {
   fill: var(--red);
   transform: translate(9px, 7px);
-  transition: transform var(--duration, 220ms) ease;
+  transition: transform 220ms ease;
 }
 
-.tooth__face {
+.press__face {
   fill: var(--cream);
 }
 
-.tooth:hover .tooth__slip {
+:is(.press, .choice):hover .press__slip {
   transform: translate(15px, 11px);
 }
 
-:focus-visible {
-  outline: 3px solid var(--plum);
-  outline-offset: 4px;
-}
-
-/* The ring follows the tooth, not the box round it. */
-.tooth:focus-visible {
+/* The ring follows the shape, not the box round it. */
+.press:focus-visible {
   outline: none;
 }
 
-.tooth:focus-visible .tooth__face {
-  stroke: var(--plum);
-  stroke-width: 4px;
+.press:focus-visible .press__face,
+.choice :focus-visible ~ svg .press__face {
+  stroke: var(--ink);
+  stroke-width: 5px;
+}
+
+.also {
+  display: flex;
+  overflow: clip;
+  flex-wrap: wrap;
+  margin: clamp(0.25rem, 2vh, 1.5rem) 0 auto -0.6em;
+  gap: 0 0.6em;
+}
+
+:is(.also > *, .play) {
+  padding: 0.6em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 clamp(1rem, min(1.1vw, 2vh), 1.4rem) / 1.2 "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.03em;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+:is(.also > *, .play):hover {
+  text-decoration-thickness: 4px;
+}
+
+.also > :focus-visible {
+  outline-offset: -4px;
 }
 
 .picture {
@@ -164,69 +231,376 @@ body {
   margin-left: clamp(0.75rem, 2vw, 2rem);
 }
 
-.screen {
+/* Held back until the drawing is ready, then everything starts together. */
+.waiting {
+  visibility: hidden;
+}
+
+/* At the foot of the page they can still be reached with the keyboard, which
+   brings the page down to them. */
+#end .waiting {
+  visibility: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- film */
+.cinema {
+  overflow: hidden;
+  height: 100vh;
+  height: 100svh;
+}
+
+.cinema .screen {
+  height: 100%;
+  cursor: pointer;
+}
+
+.cinema .logo {
+  --mark: clamp(0.9rem, calc(var(--bar, 5rem) * 0.24), 1.6rem);
+  top: calc((var(--bar, 5rem) - var(--mark)) / 2);
+  color: var(--cream);
+}
+
+.cinema .words {
+  padding-top: max(calc(var(--top) + var(--mark)), calc((var(--bar, 5rem) + 1.6rem) / 2));
+}
+
+.cinema .headline {
+  --size: clamp(3.5rem, min(11vw, 23vh), 16rem);
+}
+
+.caption {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  overflow: clip;
+  width: min(76vw, 60rem);
+  height: var(--bar, 5rem);
+  margin: 0;
+  place-items: center;
+  color: var(--cream);
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: clamp(1.375rem, min(2.3vw, 4.4vh), 3rem);
+  font-variation-settings: "opsz" 30;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.caption > span {
+  grid-area: 1 / 1;
+}
+
+.play {
+  position: fixed;
+  right: calc(var(--right) - 0.6em);
+  bottom: calc(var(--bar, 5rem) / 2);
+  color: var(--cream);
+  transform: translateY(50%);
+}
+
+.play:focus-visible {
+  outline-color: var(--cream);
+}
+
+[data-film="over"] .play {
+  visibility: hidden;
+}
+
+[data-film="over"] .screen {
+  cursor: auto;
+}
+
+/* The bars have gone from behind them. */
+[data-bars="open"] :is(.logo, .play) {
+  color: var(--ink);
+}
+
+/* What happens in the film, for anyone who is not watching it. */
+.told {
   position: absolute;
-  z-index: -1;
-  inset: 0;
+  overflow: clip;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* ------------------------------------------------- the page, act by act */
+.act {
+  padding: 14vh var(--left);
+}
+
+html:not(.live) #chart {
+  background: var(--plum);
+  color: var(--cream);
+}
+
+html:not(.live) #asks {
+  background: #7a58be;
+  color: var(--cream);
+}
+
+html:not(.live) :is(#match, #visit) {
+  background: #4bbda5;
+}
+
+.act--end {
+  padding: 0;
+}
+
+.huge {
+  --size: clamp(2.5rem, min(5.5vw, 11.5vh), 7rem);
+  margin: 0;
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-size: var(--size);
+  font-weight: 400;
+  font-variation-settings: "opsz" 30;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.say {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 1.6rem;
+}
+
+.copy {
+  max-width: 26em;
+  margin: 0;
+  font-size: clamp(1.125rem, min(1.6vw, 3vh), 2rem);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ask {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin: clamp(1.25rem, 4vh, 3rem) 0 0 -0.2em;
+  gap: 0.5rem min(1.5rem, 4vw);
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  width: min(9.4em, 41vw);
+  height: 4.7em;
+  place-items: center;
+  color: var(--plum);
+  font-size: clamp(1.0625rem, min(1.4vw, 2.6vh), 1.75rem);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Two leaves off one stem. */
+.choice + .choice svg {
+  transform: scaleX(-1);
+}
+
+.choice input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice .press__face {
+  transition: fill 220ms ease;
+}
+
+/* Chosen, it turns over. */
+.choice:has(:checked) {
+  color: var(--cream);
+}
+
+.choice :checked ~ svg .press__face {
+  fill: var(--red);
+}
+
+.choice :checked ~ svg .press__slip {
+  fill: var(--plum);
+}
+
+.small {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(0.8125rem, min(0.95vw, 1.7vh), 1.0625rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.small a {
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* Held still: the words of an act, and beside them one picture of it. */
+.still .screen {
+  position: absolute;
+  height: 100vh;
+}
+
+.still .act {
+  overflow: clip;
+}
+
+/* Out to the edges, so that it is the page and not a picture on it. */
+.still .act .picture {
+  position: relative;
+  min-height: 70vh;
+  margin: 0 calc(-1 * var(--left)) -14vh;
+}
+
+.still .act canvas {
+  position: absolute;
   width: 100%;
   height: 100%;
 }
 
-/* During the film the bars are plum, and hold the logo and this. */
-.skip {
-  position: absolute;
-  top: max(min(var(--pad), 5vh), env(safe-area-inset-top));
-  right: max(var(--pad), env(safe-area-inset-right));
-  display: none;
-  margin: -0.75rem;
-  padding: 0.75rem;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font: 600 1.0625rem/1 "Inter Variable", "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: inherit;
-  cursor: pointer;
+@media (min-aspect-ratio: 1 / 1) {
+  .still .frame {
+    grid-template-columns: 36vw minmax(0, 1fr);
+  }
+
+  .still .act .picture {
+    margin: -14vh calc(-1 * var(--left)) -14vh 0;
+  }
 }
 
-[data-film="on"] :is(.logo, .skip:focus-visible) {
-  color: var(--cream);
-  outline-color: var(--cream);
+/* With motion, each act is a window that holds still while it is scrolled
+   through, and one line at a time is up in it. */
+.live .act {
+  height: calc(var(--windows) * 100vh);
+  padding: 0;
 }
 
-[data-film] .skip {
-  display: block;
+.live #chart { --windows: 6; }
+.live #asks { --windows: 8; }
+.live #match { --windows: 9; }
+.live #visit { --windows: 7; }
+.live #end { --windows: 4.5; }
+
+.frame {
+  display: grid;
+  gap: 3rem;
 }
 
-/* Afterwards it is for the keyboard. Everyone else presses the picture. */
-[data-film="over"] .skip {
-  background: var(--plum);
+:is(.live .frame, .live #end .open) {
+  position: sticky;
+  top: 0;
+  overflow: clip;
+  height: 100vh;
+  height: 100svh;
 }
 
-[data-film="over"] .skip:not(:focus-visible) {
-  clip-path: inset(50%);
+.live .frame {
+  gap: 0;
+  grid-template: 1fr / 41vw minmax(0, 1fr);
 }
 
-[data-film="over"] .picture {
-  cursor: pointer;
+.live .say {
+  padding: 0 0 0 var(--left);
+  gap: 0;
 }
 
-/* Held back until the drawing is ready, then everything starts together. */
-.waiting :is(.headline, .what, .tooth) {
-  visibility: hidden;
+.live .say > * {
+  align-self: center;
+  grid-area: 1 / 1;
+}
+
+/* The land goes by under these, so they keep to the sky. */
+.live #visit .say > * {
+  align-self: start;
+  margin-top: 16vh;
+}
+
+.live #visit .copy {
+  padding-right: 3vw;
+}
+
+.live .huge {
+  transition: color 500ms ease;
+}
+
+.word {
+  display: inline-block;
+  overflow: clip;
+  margin: -0.14em -0.06em -0.24em;
+  padding: 0.14em 0.06em 0.24em;
+  vertical-align: top;
+}
+
+.word > span {
+  display: inline-block;
+  transition: transform 1000ms var(--slide);
+  transition-delay: calc(var(--i) * 55ms);
+  transform-origin: 0 100%;
+}
+
+:is([data-at="below"], [data-at="below"] .huge) .word > span {
+  transform: translateY(150%) rotate(9deg);
+}
+
+:is([data-at="gone"], [data-at="gone"] .huge) .word > span {
+  transform: translateY(-150%);
+  transition-duration: 520ms;
+  transition-delay: calc(var(--i) * 18ms);
+}
+
+/* Leaves open from the stem, one after the other. */
+.live .choice {
+  transition: transform 900ms var(--slide) 320ms;
+  transform-origin: 0 80%;
+}
+
+.live .choice + .choice {
+  transition-delay: 440ms;
+}
+
+.live .ask:not([data-at="up"]) .choice {
+  transform: scale(0) rotate(-30deg);
+  transition: transform 320ms ease;
+  pointer-events: none;
+}
+
+.live .copy {
+  transition: opacity 500ms ease, transform 900ms var(--slide);
+}
+
+.live .copy:not([data-at="up"]) {
+  opacity: 0;
+  transform: translateY(2rem);
 }
 
 /* Upright: the words on top, the picture in all the space below. */
 @media (max-aspect-ratio: 1 / 1) {
-  body {
+  .open {
     grid-template: auto minmax(11.25rem, 1fr) / minmax(0, 1fr);
   }
 
   .words {
-    padding-right: max(var(--pad), env(safe-area-inset-right));
+    padding-right: var(--right);
     padding-bottom: 0;
   }
 
-  .headline {
+  .headline,
+  .cinema .headline {
     --size: clamp(3.5rem, min(19vw, 15vh), 14rem);
     margin-top: clamp(1.25rem, 4.5vh, 4rem);
   }
@@ -236,72 +610,122 @@ body {
     font-size: clamp(1.0625rem, 2.5vw, 1.75rem);
   }
 
-  .tooth {
+  .press {
     width: 10.8em;
     height: 6.6em;
-    margin-bottom: 0;
     padding-bottom: 2.5em;
     font-size: clamp(1.0625rem, 2.3vw, 1.5rem);
+  }
+
+  .leaf {
+    width: 11.4em;
+    height: 4.8em;
+    padding: 0.2em 0 0;
+  }
+
+  .also {
+    margin-bottom: 0;
   }
 
   .picture {
     margin: 0.5rem 0 0;
   }
+
+  .huge {
+    --size: clamp(2.5rem, min(9.6vw, 7.6vh), 6.5rem);
+  }
+
+  .caption {
+    bottom: calc(var(--bar, 5rem) * 0.3);
+    width: 88vw;
+    height: calc(var(--bar, 5rem) * 0.7);
+  }
+
+  .play {
+    bottom: calc(var(--bar, 5rem) * 0.17);
+  }
+
+  .caption {
+    font-size: clamp(1.25rem, 5vw, 2.5rem);
+  }
 }
 
-/* Upright and wide enough: the line and the tooth stand beside the headline,
+@media (max-aspect-ratio: 1 / 1) {
+  .live .frame {
+    grid-template: 37svh minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .live .say {
+    padding: calc(var(--top) + var(--mark)) var(--right) 0 var(--left);
+  }
+
+  .live #visit .say > * {
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .live .picture {
+    margin: 0;
+  }
+}
+
+/* Upright and wide enough: the line and the button stand beside the headline,
    and the picture takes the height they give back. */
 @media (max-aspect-ratio: 1 / 1) and (min-width: 600px) {
   .words {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: 1fr auto auto;
     column-gap: 9vw;
   }
 
-  .logo,
   .headline {
-    grid-column: 1;
-  }
-
-  .headline {
-    grid-row: 2 / 4;
+    grid-area: 1 / 1 / 4;
   }
 
   .what {
     align-self: end;
+    grid-area: 1 / 2;
+  }
+
+  .press {
     grid-area: 2 / 2;
   }
 
-  .tooth {
+  .also {
     grid-area: 3 / 2;
   }
 }
 
 /* A phone on its side. */
 @media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
-  .words {
-    padding-block: 1rem;
-  }
-
-  .headline {
+  .headline,
+  .cinema .headline {
     --size: clamp(3.25rem, 21vh, 6rem);
   }
 
   .what {
+    margin-top: 0.5rem;
     font-size: 0.9375rem;
   }
 
-  .tooth {
+  .press {
     width: 10.4em;
     height: 5.6em;
     padding-bottom: 1.9em;
     font-size: 1rem;
   }
+
+  .leaf {
+    height: 4em;
+    padding: 0.2em 0 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tooth__slip {
+  .press__slip,
+  .press__face,
+  .logo {
     transition: none;
   }
 }

@@ -1,419 +1,471 @@
 /**
- * The film. One take, about half a minute, on one thread of golden wattle.
+ * The film. "Open up.", about three and a half minutes, in cut paper.
  *
- *   Into the crocodile's mouth. In the dark a wattle grows and flowers. The
- *   flowers turn over and are a person; the person is everyone in turn, then
- *   opens her arms and is a butterfly; the butterfly is many; they are the
- *   birds of the country they fly over; the birds are one black cockatoo.
- *   She opens her wings and is a storm of wattle, and when it clears we back
- *   out of the crocodile, and everyone is aboard.
+ *   morning   A caterpillar walks out along a wattle branch and looks at us.
+ *   passed    Everyone goes by, too close and too busy. They drop paperwork.
+ *   room, noise, fire, handed, mother
+ *             What it has been through. These are in carried.ts.
+ *   alone     It is wound in the paperwork, and hangs there. It rains.
+ *   someone   One person stops, sits down on the ground, and listens to it all.
+ *   open      It comes out. It has the same face. It has wings.
+ *   yourself  So does everyone else, each their own.
+ *   circle    They take hands. The doctor is one of them, and closes the ring.
+ *
+ * It is paced like breathing: things move on the second, then rest. Every way
+ * from one shot to the next is a different thing paper can do: a coat too
+ * close to the lens, a door, the black of an eye, a tangle pulled tight into
+ * a horizon, a page burning through, a bundle untied, a night scribbled out,
+ * colour spreading on a heartbeat, a spot on a wing that opens, banners let
+ * down, a paper chain unfolded.
  *
  * `film` is a function of time and nothing else, so any frame can be drawn on
- * its own. Units are the same as the page's: about 1000 x 760 always fits.
+ * its own. Units: about 1000 x 760 always fits.
  */
-import { bird, BIRD_KINDS, butterfly, cockatoo, emu, kangaroo, monarch, person, pop, tree, wattle, type Stance } from "./cast";
-import { paint, type Art as CrocArt, type Guests, type Pose } from "./croc";
-import { GOLD, MINT, PLUM, TEAL } from "./ink";
-import { dice } from "./paper";
-import { become, clamp, hang, lay, mix, place, smooth, span, under, type Art, type Bit, type Place } from "./puppet";
+import { bird, butterfly, cockatoo, grip, monarch, person, pop, wattle, type Stance } from "./cast";
+import { burn, door, fire, handed, HEARTH, hearth, mother, noise, room, sprouts, type Frame } from "./carried";
+import { CREAM, GOLD, MINT, ORANGE, PERI, PLUM, RED, TEAL, VIOLET } from "./ink";
+import { clamp, hang, lay, mix, place, smooth, span, under, type Art, type Bit, type Place } from "./puppet";
+import { circle, land, listening, petals, rain, RING, scribble, sheet, tornDisc } from "./scenery";
+import { aloft, answered, blink, butterflyOf, caterpillar, cocoon, flutterDown, freed, LENGTH, PEEP, type Face, type Spot } from "./you";
 
 export interface Stage {
   /** Canvas size, in canvas pixels. */
   w: number;
   h: number;
-  /** The page's own framing of the crocodile, in canvas pixels. */
-  unit: number;
-  hingeX: number;
-  hingeY: number;
-  /** How far the crocodile's space reaches above the hinge, in its units. */
-  top: number;
   /** How tall the bars are when they are shut. */
   bar: number;
+  /** Where the circle comes to rest, clear of the words. Canvas pixels. */
+  rest: { x: number; y: number; r: number };
+  /** Where the words will be. Nothing is drawn there. */
+  words: { x: number; y: number; w: number; h: number };
 }
 export interface Look { x: number; y: number }
 
-/** When each thing happens, in seconds. */
+/** When each shot begins, in seconds. */
 export const AT = {
-  dive: 0.3,
-  grow: 1.1,
-  gather: 4.3,
-  faces: 5.9,
-  arms: 12,
-  butterfly: 12.9,
-  many: 15.7,
-  land: 17.8,
-  birds: 18.2,
-  cockatoo: 23.1,
-  dusk: 23.3,
-  wings: 25.4,
-  storm: 29.4,
-  aboard: 30.7,
-  back: 32.3,
-  page: 35.1,
+  morning: 0, passed: 11, room: 23.2, noise: 38.5, fire: 54, handed: 77, mother: 94, alone: 111, someone: 125.8, open: 167.8, yourself: 181.3, circle: 193.8, words: 213.3, end: 221,
 } as const;
-/** Skipping lands here: the storm, and then everyone. */
-export const SKIP_TO = AT.storm + 0.5;
+
+/** What the film says, and when. Short lines, then the headline. */
+export const LINES: ReadonlyArray<readonly [from: number, to: number, line: string]> = [
+  [0.9, 5.4, "There is a bushfire in this film, and some hard nights."],
+  [7.2, 10.6, "This is you."],
+  [13.4, 19.4, "Some days, nobody asks how you are."],
+  [26.8, 32.6, "Some rooms are all eyes."],
+  [41.4, 47.8, "Some nights, your head won’t put it down."],
+  [57.2, 62.4, "Then there was the fire."],
+  [67.8, 73.6, "You still smell the smoke."],
+  [79.4, 84.6, "Some of it was handed to you,"],
+  [86, 91.2, "from before you were born."],
+  [96.8, 102.2, "Everyone asks after the baby."],
+  [104.4, 108.6, "And who holds you?"],
+  [118, 123.4, "So you keep it in."],
+  [132.6, 137.8, "Then someone sits down and listens."],
+  [139.6, 145, "You tell it your own way."],
+  [146.8, 151.6, "They stay for all of it."],
+  [153, 158.6, "Wattle seed opens after fire."],
+  [172.4, 177.8, "And you open up,"],
+  [185.2, 191.2, "as yourself."],
+  [202.6, 209.4, "Nobody was meant to carry it alone."],
+];
 
 const TAU = Math.PI * 2;
-/** The middle of the open mouth, in the crocodile's units. */
-const MOUTH = { x: -430, y: -120 } as const;
-
-/* ------------------------------------------------------- everyone aboard */
-/** `hands` is which of theirs they wave: never one that would cross a face. */
-interface Seat { who: number; x: number; size: number; at: number; hands: readonly [number, number] }
-const SEATS: readonly Seat[] = [
-  { who: 4, x: -306, size: 0.2, at: 0.8, hands: [0, 1] },
-  { who: 3, x: -376, size: 0.265, at: 0.68, hands: [0, 0] },
-  { who: 7, x: -556, size: 0.35, at: 0.44, hands: [0, 0] },
-  { who: 1, x: -634, size: 0.4, at: 0.56, hands: [1, 0] },
-  { who: 0, x: -466, size: 0.32, at: 0.3, hands: [0, 0] },
-];
-
-const greet = (t: number, { who, hands: [left, right] }: Seat): Stance => {
-  const up = smooth(span(Math.sin(t * 0.8 + who * 1.7), 0.1, 0.6)) * (1 + Math.sin(t * 8 + who) * 0.16);
-  return { arms: 0.28 + Math.sin(t * 1.1 + who) * 0.04, bend: 0.3, nod: Math.sin(t * 1.3 + who * 2) * 0.06, wave: [up * left, up * right] };
-};
-
-/**
- * The crocodile's company. `t` is seconds since they began to arrive; `life`
- * 0 holds everything still. Nothing grows or settles higher than `top`.
- */
-export function company(context: CanvasRenderingContext2D, art: Art, t: number, life: number, top: number): Guests {
-  const clock = life ? t : 2.2;
-  const tall = Math.min(1, (top - 190) / 680);
-  const view = (): Place => { const m = context.getTransform(); return [m.a, m.b, m.c, m.d, m.e, m.f]; };
-  return {
-    bird: { x: -238, size: 0.44 },
-    behind() {
-      const at = view();
-      const wind = clock * 1.2 * life;
-      const since = t - 1.1;
-      lay(context, art, hang(place(214, -170, 0.1), wattle(since - 0.5, { joints: 5, bend: 0.03, seed: 14, size: 0.62 * tall, wind })), at);
-      lay(context, art, hang(place(40, -180, -0.1), wattle(since, { joints: 5, bend: -0.1, seed: 9, size: 0.72 * tall, wind: wind + 1 })), at);
-      lay(context, art, hang(place(128, -190, 0.05), wattle(since - 0.25, { joints: 6, bend: 0.05, seed: 5, size: 0.8 * tall, wind: wind + 2 })), at);
-    },
-    aboard(low) {
-      const at = view();
-      for (const seat of SEATS) {
-        const { who, x, size, at: late } = seat;
-        const up = pop(t - late);
-        if (up > 0.02) lay(context, art, hang(place(x * Math.cos(low), x * Math.sin(low) - 2, 0, size, size * up), person(who, greet(clock, seat))), at);
-      }
-    },
-    atop(up) {
-      const at = view();
-      /* Small birds along the snout, upright whatever the jaw does. */
-      for (const [i, [x, y, kind]] of ([[-560, -92, 6], [-470, -102, 0], [-372, -116, 1]] as const).entries()) {
-        const here = pop(t - 2.4 - i * 0.16);
-        if (here < 0.02) continue;
-        const spot = under(place(0, 0, up), place(x, y));
-        const flit = Math.max(0, Math.sin(clock * 0.7 + i * 2.1)) ** 30 * life;
-        lay(context, art, hang(place(spot[4], spot[5] - 26 - flit * 30 - (1 - here) * 160, -0.3, 0.27 * Math.min(1, here)), bird(kind, flit > 0.02 ? Math.sin(clock * 20) : -0.42, 0)), at);
-      }
-      /* She comes in with her wings spread, folds them, and now and then
-         opens them again. */
-      const land = smooth(span(t, 2.1, 3.9));
-      const stretch = Math.max(0, Math.sin(clock * 0.42 - 3.2)) ** 6 * life;
-      const open = clamp(1 - smooth(span(t, 3.4, 4.3)) + stretch * 0.8);
-      if (land > 0) {
-        const beat = Math.sin(clock * 5) * (1 - land) + Math.sin(clock * 2.6) * stretch * 0.5;
-        lay(context, art, hang(place(mix(-620, 150, land), mix(-1150, -330, land) - Math.sin(land * Math.PI) * 40, (1 - land) * 0.4 + Math.sin(clock * 0.9) * 0.015 * life, mix(0.72, 0.46, land)),
-          cockatoo({ open, beat, crest: 0.25 + stretch * 0.75, fan: 0.1 + open * 0.9, nod: Math.sin(clock * 0.8) * 0.06 * life })), at);
-      }
-      /* Butterflies over the gold. */
-      for (let i = 0; i < 5; i += 1) {
-        const here = clamp(pop(t - 1.9 - i * 0.14), 0, 1.1);
-        if (here < 0.02) continue;
-        const s = clock * (0.5 + i * 0.07) + i * 1.9;
-        const [x, y] = [[-664, -480], [-120, -470], [-660, -372], [-30, -540], [-190, -560]][i];
-        lay(context, art, hang(place(mix(-430, x, Math.min(1, here)) + Math.sin(s) * 26, mix(-340, Math.max(y, 90 - top), Math.min(1, here)) + Math.cos(s * 1.4) * 20, Math.sin(s) * 0.4 + 0.2, 0.16 + (i % 2) * 0.07), butterfly(i, 0.55 + 0.45 * Math.cos(clock * (7 + i) + i))), at);
-      }
-    },
-  };
-}
-
-/* ----------------------------------------------------------- the camera */
-/** Where the crocodile is drawn when the camera is `p` of the way in. */
-export function dive({ w, h, unit, hingeX, hingeY }: Stage, p: number): Place {
-  const close = Math.max(h / 330, w / 460);
-  const scale = unit * (close / unit) ** p;
-  const [x, y] = [mix(hingeX + MOUTH.x * unit, w / 2, smooth(p)), mix(hingeY + MOUTH.y * unit, h / 2, smooth(p))];
-  return place(x - MOUTH.x * scale, y - MOUTH.y * scale, 0, scale);
-}
-
-/** A value that eases from key to key: [when, value] in order. */
-const track = (t: number, keys: ReadonlyArray<readonly [number, number]>) => {
+/** The ground in the dark: plum with a little violet in it. */
+const NIGHT = "#3d2856";
+/** The wings in the film. Everyone's are different; the page makes yours. */
+const WAYS = [1, 1, 1, 0, 1, 1] as const;
+type Key = readonly [t: number, x: number, y: number, zoom: number];
+/** A camera that eases from key to key. */
+const track = (t: number, keys: readonly Key[]) => {
   let i = 0;
   while (i < keys.length - 1 && t > keys[i + 1][0]) i += 1;
-  if (i === keys.length - 1) return keys[i][1];
-  return mix(keys[i][1], keys[i + 1][1], smooth(span(t, keys[i][0], keys[i + 1][0])));
+  const [a, b] = [keys[i], keys[Math.min(i + 1, keys.length - 1)]];
+  const p = smooth(span(t, a[0], b[0] + 0.0001));
+  return [mix(a[1], b[1], p), mix(a[2], b[2], p), mix(a[3], b[3], p)] as const;
 };
+/** Moves on the second: go, then rest. */
+const paced = (t: number, beat = 1) => { const n = Math.floor(t / beat); return n + smooth(clamp((t / beat - n) / 0.72)); };
+/** One breath of a heart: two quick beats and a rest. */
+const pulse = (s: number) => (s < 0 ? 0 : Math.exp(-(((s - 0.1) / 0.075) ** 2)) + 0.6 * Math.exp(-(((s - 0.36) / 0.09) ** 2)));
 
-/* ------------------------------------------------------------ the shots */
-const roll = dice(77);
-/** Specks of wattle in the air, at every depth. */
-const MOTES = Array.from({ length: 46 }, () => ({ x: roll(-0.6, 0.6), y: roll(0, 1), depth: roll(0.25, 1.5), turn: roll(0, TAU), kind: Math.floor(roll(0, 5)) }));
-const motes = (t: number, W: number, H: number, rise: number, size: number, way = 1): Bit[] => MOTES.map(({ x, y, depth, turn, kind }) => {
-  const down = ((y + (t * rise * depth) / 900) % 1 + 1) % 1;
-  return { name: ["pomA", "fleckA", "pomC", "fleckA", "pomB"][kind], at: place(x * W * 1.1 + Math.sin(t * 0.7 + turn) * 30 * way, (down - 0.5) * (H + 200), turn + t * 0.5 * depth, depth * size * (kind % 2 ? 0.7 : 0.17)) };
-});
+/** The beats the doctor hears, and the colour that comes back with each. In
+ *  seconds since `alone`, leaving out the telling. */
+const HEART: ReadonlyArray<readonly [when: number, ink: string, slip: string]> = [[27.8, VIOLET, PERI], [29.6, TEAL, MINT], [31.4, MINT, CREAM]];
 
-/* Everyone, one part at a time: [when, head, top, legs]. */
-const FACES: ReadonlyArray<readonly [number, number, number, number]> = (() => {
-  const order = [4, 8, 3, 2, 1, 7, 6, 5, 0];
-  const list: Array<readonly [number, number, number, number]> = [[0, order[0], order[0], order[0]]];
-  let when = 0.35;
-  for (let i = 1; i < order.length; i += 1) {
-    const [a, b] = [order[i - 1], order[i]];
-    const quick = i === order.length - 1 ? 0.24 : mix(0.22, 0.13, i / order.length);
-    list.push([when, b, a, a], [when + quick, b, b, a], [when + quick * 2, b, b, b]);
-    when += quick * 2 + mix(0.5, 0.22, i / order.length);
-  }
-  return list;
-})();
-const FLIP = 0.22;
+export interface Reel { art: Art; look: Look }
 
-function everyone(t: number): Bit[] {
-  let step = 0;
-  while (step < FACES.length - 1 && t >= FACES[step + 1][0]) step += 1;
-  const now = FACES[step];
-  const past = FACES[Math.max(0, step - 1)];
-  const turn = span(t, now[0], now[0] + FLIP);
-  const arms = pop((t - (AT.arms - AT.faces)) * 0.9);
-  const beat = Math.sin(t * 7) * 0.12 * (1 - arms);
-  const stance: Stance = { arms: 0.42 + beat + arms * 1.35, bend: 0.22 + beat - arms * 0.2, nod: Math.sin(t * 5) * 0.05 * (1 - arms) };
-  const shown = [1, 2, 3].map((k) => (turn < 0.5 ? past[k] : now[k])) as [number, number, number];
-  const turning = [1, 2, 3].map((k) => (step > 0 && past[k] !== now[k] ? Math.max(0.04, Math.abs(Math.cos(turn * Math.PI))) : 1));
-  return person(shown, stance).map((bit) => {
-    const own = /(back|head|fore)$/.test(bit.name) ? 0 : /(top|arm|hand)$/.test(bit.name) ? 1 : 2;
-    return turning[own] === 1 ? bit : { name: bit.name, at: under(place(0, 0, 0, turning[own], 1), bit.at) };
-  });
-}
-
-const MANY = 22;
-function swarm(t: number, W: number, H: number): Bit[][] {
-  return Array.from({ length: MANY }, (_, k) => {
-    const out = pop(t * 0.7) * 0.9 + t * 0.07;
-    const reach = (0.2 + Math.sqrt((k + 0.5) / MANY) * 0.9) * out;
-    const turn = k * 2.39996 + t * 0.34;
-    const [x, y] = [Math.cos(turn) * reach * W * 0.46, Math.sin(turn) * reach * H * 0.4 + Math.sin(t * 2 + k) * 16];
-    return hang(place(x, y, Math.sin(t * 1.1 + k) * 0.5 + (x / W) * 0.8, 0.5 + ((k * 7) % 5) * 0.17), butterfly((k * k + (k >> 2)) % 5, 0.55 + 0.45 * Math.cos(t * (8 + (k % 4)) + k)));
-  });
-}
-
-/* Where each bird flies: across, down (both in halves of the frame), size. */
-const FLOCK: ReadonlyArray<readonly [kind: number, x: number, y: number, size: number]> = [
-  [2, 0.02, 0.02, 1.22], [0, -0.52, -0.44, 0.62], [5, 0.56, -0.42, 0.74], [1, -0.56, 0.3, 0.6], [3, 0.66, 0.34, 0.66], [4, -0.12, -0.66, 0.54], [6, 0.22, 0.56, 0.5], [0, -0.92, -0.06, 0.42], [1, 0.9, -0.16, 0.4], [3, -0.3, 0.5, 0.42],
-];
-function flock(t: number, W: number, H: number): Bit[][] {
-  return FLOCK.map(([kind, x, y, size], i) => {
-    const drift = Math.sin(t * 0.5 + i * 1.7);
-    const laugh = kind === 2 ? smooth(span(t, 1.7, 2.1)) * (1 - smooth(span(t, 3.6, 4))) * (0.75 + 0.25 * Math.sin(t * 22)) : 0;
-    const beat = Math.sin(t * (kind === 6 ? 15 : kind === 5 ? 5 : 8 - size * 2) + i * 1.3);
-    return hang(place(x * W * 0.46 + drift * 34 + (kind === 2 ? mix(-300, 80, smooth(span(t, 0, 5.4))) : (t - 2) * 9 * (i % 3 - 1)), y * H * 0.4 + Math.cos(t * 0.9 + i) * 18 - beat * 9 * size, -0.06 - laugh * 0.22 + drift * 0.05, size), bird(kind % BIRD_KINDS, beat, laugh));
-  });
-}
-
-/** Golden wattle all round the frame, growing in from its edges. */
-function garland(t: number, W: number, H: number, wind: number, seeds: number): Bit[] {
-  const [x, y] = [W / 2, H / 2];
-  const from = [
-    [-x * 0.98, y + 20, 0.5, 0.02, 1], [x * 0.98, y + 20, -0.5, -0.02, 1], [-x - 10, -y * 0.2, 1.1, 0.14, 0.85], [x + 10, -y * 0.2, -1.1, -0.14, 0.85],
-    [-x * 0.4, y + 40, 0.1, 0.16, 0.8], [x * 0.4, y + 40, -0.1, -0.16, 0.8],
-  ] as const;
-  /* A tall frame has room for more, hanging from the top. */
-  const hung = H > W * 1.2 ? ([[-x * 0.62, -y - 30, Math.PI - 0.16, 0.05, 1.15], [x * 0.62, -y - 30, Math.PI + 0.16, -0.05, 1.15], [0, -y - 60, Math.PI, 0.04, 0.8]] as const) : [];
-  return [...from, ...hung].flatMap(([fx, fy, turn, bend, size], i) => hang(place(fx, fy, turn), wattle(t - i * 0.16, { joints: 6, bend, seed: seeds + i, size, wind: wind + i })));
-}
-
-/** Every change throws up a puff of blossom. */
-function puff(t: number, reach: number, seed: number, count = 30): Bit[] {
-  if (t <= 0 || t >= 1.5) return [];
-  const cast = dice(seed);
-  return Array.from({ length: count }, (_, i) => {
-    const [turn, far, size, late] = [i * 2.39996 + cast(-0.3, 0.3), cast(0.35, 1), cast(0.34, 0.86), cast(0, 0.16)];
-    const out = 1 - (1 - span(t, late, 1.4)) ** 3;
-    const grown = Math.min(1, span(t, late, late + 0.22) * 1.2) * (1 - smooth(span(t, 0.65 + late, 1.35 + late * 0.5)));
-    return { name: ["pomA", "pomB", "pomC"][i % 3], at: place(Math.cos(turn) * reach * far * out, Math.sin(turn) * reach * far * out * 0.8 + t * t * 90, turn + t * 2, size * grown) };
-  });
-}
-
-/** Blossom enough to bury the frame. */
-function storm(t: number, W: number, H: number): Bit[] {
-  const step = 172;
-  const [across, down] = [Math.ceil(W / step) + 2, Math.ceil(H / step) + 2];
-  const cast = dice(5);
-  const list: Array<Bit & { late: number }> = [];
-  for (let i = 0; i < across * down; i += 1) {
-    const x = ((i % across) - (across - 1) / 2) * step + (Math.floor(i / across) % 2) * step * 0.4 + cast(-24, 24);
-    const y = (Math.floor(i / across) - (down - 1) / 2) * step + cast(-24, 24);
-    const far = Math.hypot(x / W, y / H);
-    const [spin, size, kind] = [cast(0, TAU), cast(1.45, 1.85), Math.floor(cast(0, 3))];
-    const grown = clamp(pop((t - far * 0.75) * 1.4), 0, 1.15);
-    const gone = smooth(span(t, 1.3 + (0.75 - far) * 0.35, 2.3 + (0.75 - far) * 0.35));
-    if (grown < 0.02 || gone >= 1) continue;
-    const throwOut = 1 + t * 0.09 + gone * (1.6 + 0.9 / (far + 0.18));
-    list.push({ late: far, name: ["pomA", "pomB", "pomC"][kind], at: place(x * throwOut, y * throwOut + (gone ** 2) * 120, spin + gone * 2.4 + t * 0.6 * (i % 2 ? 1 : -1), size * grown * (1 + t * 0.08 + gone * 0.7)) });
-  }
-  return list.sort((a, b) => b.late - a.late);
-}
-
-/* -------------------------------------------------------------- the film */
-export interface Reel { art: Art; croc: CrocArt; pose: Pose; look: Look }
-
-export function film(context: CanvasRenderingContext2D, t: number, stage: Stage, { art, croc, pose, look }: Reel) {
+export function film(context: CanvasRenderingContext2D, t: number, stage: Stage, { art, look }: Reel) {
   const { w, h, bar } = stage;
   const inner = h - bar * 2;
   const scale = Math.min(w / 1000, inner / 760);
   const [W, H] = [w / scale, inner / scale];
-  const middle = place(w / 2 + look.x * -10 * scale, h / 2 + look.y * -7 * scale, 0, scale);
-  /* Where a person stands: closer, in a tall frame. */
-  const near = clamp(H / W, 1, 1.24);
-  const figure = place(0, 366 * near, 0, 0.84 * near);
-  /** The lens: how close, and where it is pointed. Nearer things move more. */
-  const lens = (depth = 1): Place => {
-    const zoom = track(t, [[AT.grow, 1.5], [AT.gather - 0.4, 1], [AT.gather + 0.8, 0.96], [AT.arms, 1.05], [AT.butterfly + 0.6, 0.94], [AT.many, 1.04], [AT.birds, 0.96], [AT.cockatoo, 1.04], [AT.cockatoo + 1.1, 1.04], [AT.wings - 0.2, 1.62], [AT.wings + 1.6, 0.8], [AT.storm, 0.9], [AT.storm + 1.4, 1.02]]);
-    const tilt = Math.sin(t * 0.31) * 0.018;
-    const y = track(t, [[AT.grow, -170], [AT.gather - 0.4, 0], [AT.cockatoo + 0.5, 0], [AT.cockatoo + 1.3, 90], [AT.wings - 0.2, 196], [AT.wings + 1.6, 24], [AT.storm, 0]]);
-    return under(under(middle, place(look.x * -14 * depth, look.y * -9 * depth, tilt, 1 + (zoom - 1) * depth)), place(0, y));
-  };
+  const tall = H > W;
+  const middle = place(w / 2, h / 2, 0, scale);
+  const lens = ([x, y, zoom]: readonly [number, number, number], depth = 1, tilt = 0): Place => (
+    under(under(middle, place(look.x * -12 * depth, look.y * -8 * depth, tilt, 1 + (zoom - 1) * depth)), place(-x * depth, -y))
+  );
   const flood = (ink: string) => { context.setTransform(1, 0, 0, 1, 0, 0); context.fillStyle = ink; context.fillRect(0, 0, w, h); };
-  /** One ground torn up over another, from the bottom of the frame. */
-  const tear = (name: string, ink: string, from: number) => {
-    const p = smooth(span(t, from, from + 0.95));
-    if (p <= 0) return;
-    const edge = mix(h + 40 * scale, -160 * scale, p);
-    const wide = Math.max(1, w / scale / 1100);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.fillStyle = ink;
-    context.fillRect(0, edge + 60 * scale, w, h);
-    lay(context, art, [{ name, at: place(0, 0, -0.012, wide * 1.04, 1) }], place(w / 2, edge, 0, scale));
+  const put = (view: Place, bits: readonly Bit[]) => lay(context, art, bits, view);
+  const frame: Frame = { context, art, w, h, scale, W, H, tall, middle, lens, flood, put };
+  /** A branch across the frame, with wattle on it. `out` is seconds since it
+   *  began to grow, `flower` since it began to flower. */
+  const branch = (view: Place, y: number, out: number, flower: number, wind: number, seeds: number, bare = 0) => {
+    const reach = (W * 1.18) / 1600;
+    const grown = smooth(span(out, 0, 3));
+    const from = -W * 0.62;
+    const sprays = [[0.1, 0, 0.78, 0.2], [0.24, 1, 0.6, 0.7], [0.36, 0, 0.42, 1.3], [0.66, 1, 0.5, 1.6], [0.78, 0, 0.66, 1.9], [0.9, 1, 0.74, 2.3], [0.97, 0, 0.9, 2.7]] as const;
+    put(view, sprays.flatMap(([along, below, size, late], i) => (grown < along - 0.02 ? [] : hang(
+      place(from + along * reach * 1600, y + (below ? 10 : -10), (below ? Math.PI : 0) + (0.5 - along) * (below ? -0.7 : 0.7)),
+      wattle(flower - late, { joints: 4, bend: (i % 2 ? 0.1 : -0.1) * (below ? -1 : 1), seed: seeds + i, size: size * (tall ? 1.15 : 1), pace: 0.3, wind: wind + i, bloom: 1 - bare }),
+    ))));
+    /* It comes from out of frame, however far back the camera goes. */
+    if (grown === 1) put(view, [{ name: "bough", at: place(from + 90, y + 1, -0.02, -reach, 1) }]);
+    put(view, [{ name: "bough", at: place(from, y, 0.012, reach * Math.max(0.002, grown), 1) }]);
   };
 
-  /* The way in, and the way out. */
-  const boarding = t - AT.aboard;
-  if (t < AT.grow + 0.2 || boarding > 0) {
-    const p = boarding > 0 ? 1 - smooth(span(t, AT.back, AT.page - 0.1)) : span(t, AT.dive, AT.grow + 0.2) ** 1.7;
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, w, h);
-    context.setTransform(...dive(stage, p));
-    paint(context, croc, pose, boarding > 0 ? company(context, art, boarding, 1, stage.top) : {});
-  }
-  if (t >= AT.dive + 0.35 && t < AT.aboard - 0.1) {
-    const shut = span(t, AT.dive + 0.35, AT.grow + 0.12);
-    if (shut >= 1) flood(PLUM);
-    else {
-      const at = dive(stage, span(t, AT.dive, AT.grow + 0.2) ** 1.7);
-      const reach = (Math.hypot(w, h) * 1.05) / 290;
-      lay(context, art, [{ name: "hole", at: place(0, 0, t * 0.5, 0.02 + shut ** 2.2 * reach) }], place(at[4] + MOUTH.x * at[0], at[5] + MOUTH.y * at[3]));
+  /* ------------------------------------------------------------- morning */
+  const morning = (s: number) => {
+    flood(GOLD);
+    const eye = track(s, [[0, -120, 0, 1], [4, -60, 0, 1], [9, 0, -10, 1.3], [12, 0, -14, 1.36]]);
+    const y = tall ? 120 : 96;
+    const sun = smooth(span(s, 0.2, 5.5));
+    put(lens(eye, 0.45), [{ name: "sun", at: place(W * 0.2, mix(H * 0.75, -H * 0.12, sun), s * 0.035, tall ? 1.3 : 1.02) }]);
+    put(lens(eye, 0.7), petals(s, W, H, 0.4, () => true, 0.8));
+    branch(lens(eye), y, s + 0.5, s, s * 0.9, 20);
+    /* A step a second, and the body follows like a wave. */
+    const steps = clamp(paced(s - 1.6), 0, 6);
+    const x = mix(-W * 0.62 - 60, 110, steps / 6);
+    const stopped = smooth(span(s, 7.6, 8.5));
+    const spots = Array.from({ length: LENGTH }, (_, i): Spot => [x - i * 46, y - 62 - (i === 0 ? 14 + stopped * 26 : 0), 0]);
+    const own: Face = { t: s, look: [mix(0.9, 0, stopped), mix(-0.1, 0.05, stopped)], shut: blink(s, 0.1), mood: 0.5 + stopped * 0.5, up: 0.8 + stopped * 0.3 };
+    put(lens(eye), caterpillar(spots, own, { stride: (s - 1.6) * TAU, ripple: 1 - smooth(span(s, 7.2, 7.8)) }));
+  };
+
+  /* -------------------------------------------------------------- passed */
+  /* Who goes by: when they are level with you, which way, how near. */
+  const CROWD: ReadonlyArray<readonly [who: number, when: number, way: 1 | -1, size: number, hand: number]> = [[5, 2.4, 1, 1.5, 1], [8, 4.5, -1, 1.7, 1], [6, 6.6, 1, 2, -1], [2, 8.7, -1, 1.75, 1], [1, 10.4, 1, 1.6, -1]];
+  const passed = (s: number) => {
+    flood(GOLD);
+    const eye = track(s, [[0, 0, 40, 1.12], [6, 0, 30, 1], [12.6, 0, 60, 1.18]]);
+    const floor = H / 2 - (tall ? 330 : 116);
+    const view = lens(eye);
+    const near = Math.abs(view[0]) / scale;
+    land(context, w, h, under(view, place(0, floor - 26))[5], ORANGE, RED, scale * near);
+    let gaze: readonly [number, number] = [0, 0.1];
+    let strongest = 0;
+    for (const [who, when, way, size, hand] of CROWD) {
+      const away = (s - when) * way;
+      if (Math.abs(s - when) > 3.4) continue;
+      /* A foot stays where it is put down: a step is as long as the leg swings. */
+      const pace = 0.86;
+      const x = away * ((2 * 0.42 * 290 * size) / pace);
+      const swing = Math.sin(((s - when) / pace) * Math.PI);
+      const walk: Stance = { arms: 0.16, bend: 0.22, step: swing * 1.05, left: [0.12 + swing * 0.12, 0.3], right: [0.12 - swing * 0.12, 0.3] };
+      const at = place(x, floor + 4 - Math.abs(Math.cos(((s - when) / pace) * Math.PI)) * 9 * size, 0, size * way, size);
+      put(view, hang(at, [...person(who, walk), { name: "clip", at: under(grip(hand as 1 | -1, hand < 0 ? walk.left! : walk.right!), place(0, 40, 0.1)) }]));
+      const pull = 1 - Math.abs(s - when) / 1.9;
+      if (pull > strongest) { strongest = pull; gaze = [clamp(x / 260, -1, 1), -0.95]; }
     }
-    tear("tearTeal", TEAL, AT.butterfly - 0.1);
-    tear("tearGold", GOLD, AT.land - 0.3);
-    tear("tearMint", MINT, AT.dusk);
-  }
-
-  const wind = t * 1.1;
-  /* Golden wattle, growing out of the dark. */
-  if (t > AT.grow - 0.2 && t < AT.butterfly + 2.4) {
-    const since = t - AT.grow;
-    const lift = smooth(span(t, AT.butterfly - 0.2, AT.butterfly + 1.7));
-    const fall = place(0, lift * H * 1.7);
-    lay(context, art, motes(since, W, H, -26, smooth(span(since, 0.6, 2.4))), lens(0.6));
-    const sun = clamp(pop((t - AT.gather + 1.5) * 0.9), 0, 1.2) * (1 - smooth(span(t, AT.butterfly, AT.butterfly + 0.9)));
-    if (sun > 0.02) lay(context, art, [{ name: "sun", at: place(0, -60, t * 0.06, sun * (1 + Math.sin(t * 7) * 0.006 * Number(t > AT.faces && t < AT.arms))) }], lens(0.8));
-    lay(context, art, garland(since - 1.5, W, H, wind, 20), under(lens(1.15), fall));
-    /* The first stem of all. Its flowers are the first person. */
-    const stem = hang(place(-30, H / 2 + 30, -0.02), wattle(since * 1.05, { joints: 6, bend: 0.03, seed: 3, size: 1.08, wind, bloom: 1 }));
-    if (t < AT.gather) lay(context, art, stem, lens());
-    else if (t < AT.gather + 1.6) {
-      const sink = smooth(span(t, AT.gather + 0.1, AT.gather + 1.2));
-      const [green, gold] = [stem.filter(({ name }) => !name.startsWith("pom")), stem.filter(({ name }) => name.startsWith("pom"))];
-      lay(context, art, green, under(lens(), place(0, sink * H * 1.1)));
-      lay(context, art, become(art, gold, hang(figure, everyone(0)), span(t, AT.gather, AT.gather + 1.5), { arc: 0.45 }), lens());
+    /* It stands up to be seen. Each time a little less. */
+    const hope = [[1.6, 1], [3.9, 0.85], [6, 0.55], [8.2, 0.22]].reduce((most, [from, size]) => Math.max(most, size * smooth(span(s, from, from + 0.7)) * (1 - smooth(span(s, from + 1.2, from + 1.9)))), 0);
+    const low = smooth(span(s, 6, 10));
+    const spots = Array.from({ length: LENGTH }, (_, i): Spot => {
+      const rise = hope * Math.max(0, 3.4 - i) ** 1.35 * 25;
+      return [94 - i * 45 - rise * 0.32, floor - 32 - rise - (i === 0 ? 24 * (1 - low * 0.7) : 0), hope * Math.max(0, 3 - i) * -0.1];
+    });
+    put(view, caterpillar(spots, { t: s, look: gaze, shut: Math.max(blink(s, 2), low * 0.3), mood: mix(0.7, -0.85, smooth(span(s, 3, 9.4))), up: mix(1, 0.15, low) + hope * 0.3 }, { ripple: hope * 0.6, stride: s * 9 }));
+    /* What they were carrying comes down on you. */
+    for (const [i, [when, x, name]] of ([[3, -70, "formA"], [5.2, -190, "formB"], [7.4, 6, "formC"], [9.4, -120, "formA"]] as const).entries()) {
+      const u = (s - when) / 2.1;
+      if (u <= 0) continue;
+      const fallen = smooth(clamp(u));
+      const [ax, ay] = [x, floor - 40 - i * 8];
+      const air = 1 - fallen;
+      const drift = flutterDown(s - when, i);
+      put(view, [{ name, at: under(place(ax + drift[4] * air * 1.4, mix(-H / 2 - 220, ay, fallen), mix(Math.atan2(drift[1], drift[0]), 0.16 - i * 0.12, fallen)), place(0, 0, 0, mix(Math.hypot(drift[0], drift[1]), 1, fallen), 1)) }]);
     }
-  }
+  };
+  /** A coat, so close it is all there is. */
+  const coats = (p: number) => {
+    const size = Math.max((W / 1000) * 1.34, (H / 1000) * 1.12);
+    const x = mix(-W / 2 - 620 * size, W / 2 + 620 * size, p);
+    put(middle, [{ name: "coat", at: place(x, Math.sin(p * TAU) * 12, -0.05, size) }]);
+  };
 
-  /* The person, and everyone they are. */
-  if (t >= AT.gather + 1.6 && t < AT.butterfly) lay(context, art, hang(figure, everyone(Math.max(0, t - AT.faces))), lens());
-
-  /* Arms, then wings. */
-  const flap = (s: number) => clamp(0.6 + 0.42 * Math.cos(s * 4.2), 0.08, 1);
-  if (t >= AT.butterfly && t < AT.many + 1.2) {
-    const s = t - AT.butterfly;
-    lay(context, art, motes(s, W, H, 300, smooth(span(s, 0.3, 1.2)) * (1 - smooth(span(t, AT.land - 0.6, AT.land + 0.2)))), lens(1.2));
-    const clap = 1 - smooth(span(t, AT.many - 0.42, AT.many - 0.02));
-    const great = hang(place(Math.sin(s * 1.1) * 40, 34 - Math.sin(s * 4.2) * 16 - smooth(span(s, 0.8, 2.6)) * 20, Math.sin(s * 0.9) * 0.12, 1), monarch(Math.max(0.06, flap(s) * clap)));
-    /* She is never taken apart. She turns over whole, and is the butterfly. */
-    const turn = smooth(span(s, 0.1, 0.95));
-    if (turn < 1) lay(context, art, hang(place(0, 0, 0, Math.max(0.04, Math.abs(Math.cos(turn * Math.PI))), 1), turn < 0.5 ? hang(figure, everyone(AT.butterfly - AT.faces)) : great), lens());
-    else if (t < AT.many) lay(context, art, great, lens());
-    else lay(context, art, become(art, great, swarm(t - AT.many, W, H).flat(), span(t, AT.many, AT.many + 1.2), { arc: 0.5, each: 0.5 }), lens());
-  }
-
-  /* The country the birds fly over. It scrolls; they stay with us. */
-  if (t > AT.land - 0.4 && t < AT.dusk + 1.6) {
-    const s = t - AT.land;
-    const sink = smooth(span(t, AT.dusk - 0.1, AT.dusk + 1.3)) * H * 0.9;
-    const rise = (late: number) => (1 - pop((s - late) * 0.8)) * H * 0.55 + sink;
-    const pass = (speed: number, length: number) => ((-s * speed) % length + length) % length - length / 2;
-    const base = H / 2;
-    const wide = Math.max(1, W / 1500);
-    for (const [name, speed, late, up] of [["ridgeA", 24, 0, 250], ["ridgeB", 54, 0.14, 130]] as const) {
-      lay(context, art, [{ name, at: place(140 - s * speed, base - up + rise(late), 0, wide) }], lens(0.4));
+  /* --------------------------------------------------- alone, and someone */
+  /* One long take. The world is set around the ground at the cocoon's feet. */
+  const HOOK = -250;
+  const GROUND = 332;
+  const SIT = 300;
+  const HER = 0.62;
+  /** When it begins to tell it. The rest waits until it is told. */
+  const TOLD = 25;
+  const alone = (s: number) => {
+    const z = s < TOLD ? s : Math.max(TOLD, s - HEARTH);
+    const q = s - TOLD;
+    const stood = track(z, [
+      [0, 0, 6, 1.5], [6.6, 0, 6, 1.5], [12.6, tall ? 60 : 130, tall ? -60 : 24, 0.6], [18, tall ? 60 : 130, tall ? -60 : 24, 0.62], [25, 120, 16, tall ? 0.92 : 0.98], [27.4, 140, 16, 1.02], [31.6, 130, 0, 1.12], [34.8, 60, 0, 1.02],
+    ]);
+    /* It listens too: over to her hands, and down to what is in the ground. */
+    const lean = track(q, [[4, 120, 16, 0.98], [8, 20, -6, 1.06], [11, 110, 60, 1.12], [13.6, 112, 186, 1.52], [18.4, 112, 180, 1.56], [21.8, 120, 16, 0.98]]);
+    const eye = q > 4 && q < 21.8 && !tall ? lean : q > 4 && q < 21.8 ? ([lean[0], lean[1], lean[2] * 0.94] as const) : stood;
+    const view = lens(eye);
+    const near = Math.hypot(view[0], view[1]) / scale;
+    const px = scale * near;
+    const [ox, oy] = [view[4] + 60 * view[0], view[5]];
+    flood(PLUM);
+    /* The moon goes over while nothing else does. It is behind her head when
+       she sits, and nobody mentions it. */
+    const over = smooth(span(s, 7, 23.5));
+    const moonAt = place(mix(-980, SIT + 8, over), mix(70, 46, over) - Math.sin(over * Math.PI) * 330, 0.2, 1.06);
+    if (s > 6.4 && z < 33) {
+      put(view, [{ name: "moon", at: moonAt }]);
+      const waxed = smooth(span(s, 9, 21));
+      if (waxed < 1) {
+        const [mx, my] = under(view, moonAt).slice(4);
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.fillStyle = PLUM;
+        context.beginPath();
+        context.arc(mx + mix(-74, -400, waxed) * px, my - 26 * px, 172 * px, 0, TAU);
+        context.fill();
+      }
     }
-    for (let i = 0; i < 7; i += 1) lay(context, art, hang(place(pass(120, W + 900) + i * ((W + 900) / 7) - (i * ((W + 900) / 7) + pass(120, W + 900) > (W + 900) / 2 ? W + 900 : 0), base - 46 + (i % 3) * 26 + rise(0.3 + i * 0.05), Math.sin(wind + i) * 0.02, 0.62 + (i % 3) * 0.16), tree(i + 1, wind)), lens(0.7));
-    /* Below, everyone who does not fly. */
-    for (const [i, [when, y, size]] of ([[0.7, -40, 0.5], [1.15, -14, 0.62], [1.7, -34, 0.44]] as const).entries()) {
-      const run = -W / 2 - 240 + (s - when) * (W * 0.27 + i * 24);
-      lay(context, art, hang(place(run, base + y + rise(0.3), 0, size), emu((s + i) * 9)), lens(0.75));
+    /* Each beat sends a colour out, and it stays. */
+    let [reached, dawn] = [0, 0];
+    const far = Math.hypot(w, h) * 0.72;
+    HEART.forEach(([when, ink, slip], i) => {
+      const u = span(z, when + 0.1, when + 3);
+      if (u <= 0) return;
+      const r = (1 - (1 - u) ** 2.4) * (far + Math.hypot(ox - w / 2, oy - h / 2));
+      tornDisc(context, ox, oy, r, ink, slip, px);
+      if (i === 0) reached = r / px;
+      if (i === 1) dawn = r;
+    });
+    const ground = under(view, place(0, GROUND - 34))[5];
+    land(context, w, h, ground, NIGHT, VIOLET, px);
+    if (dawn > 0) {
+      context.save();
+      context.beginPath();
+      context.arc(ox, oy, dawn, 0, TAU);
+      context.clip();
+      land(context, w, h, ground, TEAL, PLUM, px);
+      context.restore();
     }
-    for (const [i, [when, y, size]] of ([[2, 10, 0.6], [2.45, -12, 0.46]] as const).entries()) {
-      const hop = Math.abs(Math.sin((s + i * 0.3) * 4.4));
-      lay(context, art, hang(place(-W / 2 - 260 + (s - when) * (W * 0.34), base + y - hop * 90 * size + rise(0.3), -0.08 + hop * 0.02, size), kangaroo(hop)), lens(0.75));
+
+    /* It stops raining round the fire first. */
+    const warm = 330 * smooth(span(q, 0.8, 4));
+    const outside = (x: number, y: number) => Math.hypot(x / near + eye[0] - 60, y / near + eye[1]) > Math.max(reached, warm);
+    const wet = smooth(span(s, 1.5, 4)) * mix(1, 0.45, smooth(span(s, 24, 28)));
+    put(middle, rain(s, W, H, wet, outside));
+    if (reached > 0) put(middle, petals(s, W, H, 0.9, (x, y) => Math.hypot(x / near + eye[0] - 60, y / near + eye[1]) < reached));
+
+    const flower = z - 32.2;
+    branch(view, HOOK - 54, 9, flower, s * 0.8, 60, 0);
+
+    /* Wound on, one sheet a second, and then the last one. */
+    const wound = clamp(paced(s - 1.4), 0, 6) + smooth(span(s, 8.6, 9.6));
+    const lonely = smooth(span(s, 7.4, 8.4));
+    const heard = smooth(span(z, 30, 31.2));
+    const trusts = smooth(span(q, 1.6, 3.2));
+    const swayed = Math.sin(s * 0.95) * mix(0.05, 0.012, smooth(span(s, 24, 27)));
+    const heart = HEART.reduce((sum, [when]) => sum + pulse(z - when), 0) + (z > 32.8 ? pulse((z - 33.2) % 1.8) * 0.7 : 0);
+    const glance: readonly [number, number] = q > 0
+      ? [mix(mix(0, 0.9, trusts), -0.8, smooth(span(q, 3, 3.8)) * (1 - smooth(span(q, 6, 7)))), mix(0.7, 0.25, smooth(span(q, 20, 22)))]
+      : [Math.sin(clamp(s - 2.4, 0, 6.28)) * 0.9, mix(-0.5, 0.8, lonely)];
+    const peep = Math.max(1 - smooth(span(s, 9.2, 10.4)), trusts);
+    const own = cocoon({ wound: clamp(wound, 0, 7), peep, look: { t: s, look: glance, shut: Math.max(blink(s, 1), lonely * 0.55 * (1 - trusts)), mood: mix(mix(-0.8, -0.2, smooth(span(q, 6, 16))), 0.4, heard), up: 0 } });
+    put(view, hang(place(0, HOOK, swayed, 1 + heart * 0.045, 1 + heart * 0.03), [{ name: "thread", at: place(0, 0, 0, 1, 0.3) }, ...own]));
+
+    /* She is walking home like everyone else. Then she stops. */
+    const start = 13.4;
+    const pace = 0.94;
+    const length = 2 * 0.42 * 290 * HER;
+    const stop = start + pace * 8;
+    const steps = (Math.min(s, stop) - start) / pace;
+    const reach = smooth(span(z, stop + 5.1, stop + 6.7)) * (1 - smooth(span(z, 33, 34.4)));
+    if (s > start) {
+      const x = SIT + length * 8 - length * steps;
+      const going = 1 - smooth(span(s, stop - 0.3, stop + 0.3));
+      const down = smooth(span(s, stop + 1.5, stop + 3.5));
+      const swing = Math.sin(steps * Math.PI) * going;
+      const looks = smooth(span(s, stop - 0.2, stop + 0.8)) * -0.1 + Math.max(0, Math.sin(q * 1.1)) ** 4 * 0.09 * smooth(span(q, 2, 4));
+      const at = place(x, GROUND + Math.abs(Math.cos(steps * Math.PI)) * -5 * going, 0, HER);
+      const bits = down > 0
+        ? listening(s, down, reach, looks)
+        : person(9, { arms: 0.2, bend: 0.25, step: swing * -1.05, nod: looks, left: [0.2 + swing * 0.2, 0.3], right: [0.2 - swing * 0.2, 0.3] });
+      put(view, hang(at, bits));
     }
-    lay(context, art, [{ name: "ridgeC", at: place(200 - s * 110, base - 24 + rise(0.28), 0, wide) }], lens(0.8));
-    for (let i = 0; i < 4; i += 1) {
-      const length = W + 1500;
-      const x = ((i * (length / 4) - s * 330) % length + length) % length - length / 2;
-      lay(context, art, hang(place(x, base + 90 + rise(0.4), 0.14), wattle(9, { joints: 5, bend: 0.1 * (i % 2 ? 1 : -1), seed: 40 + i, size: 0.95, wind: wind * 1.6 + i })), lens(1.3));
+    if (q > 0) {
+      hearth(frame, view, q, s, [0, HOOK + PEEP], [SIT - 10, GROUND - 74], GROUND, smooth(span(z, 26, 31)));
+      put(view, sprouts(q - 17.4, smooth(span(z, 31, 34)), GROUND, s * 0.8));
     }
-  }
+  };
 
-  /* Many, and then the birds. */
-  if (t >= AT.many + 1.2 && t < AT.cockatoo) {
-    const wings = swarm(t - AT.many, W, H);
-    const birds = flock(t - AT.birds, W, H);
-    const away = smooth(span(t, AT.birds, AT.birds + 1.8));
-    for (let k = birds.length * 2; k < MANY; k += 1) if (away < 1) lay(context, art, wings[k], under(lens(), place(0, 0, 0, 1 + away * 2.4)));
-    /* Far ones first, so the kookaburra is nearest. */
-    for (let i = birds.length - 1; i >= 0; i -= 1) lay(context, art, become(art, [...wings[i * 2], ...wings[i * 2 + 1]], birds[i], span(t, AT.birds - 0.2 + i * 0.1, AT.birds + 0.8 + i * 0.1), { arc: 0.4, each: 0.7 }), lens());
-  }
+  /* ---------------------------------------------------------------- open */
+  const open = (s: number) => {
+    const eye = track(s, [[0, 60, 0, 1.02], [3.4, 0, 10, 1.12], [8.6, 0, tall ? -40 : -8, tall ? 0.94 : 0.86], [12, 0, tall ? -40 : -8, tall ? 0.96 : 0.88], [14, -150, -120, 1.5]]);
+    const view = lens(eye);
+    const near = Math.hypot(view[0], view[1]) / scale;
+    flood(MINT);
+    land(context, w, h, under(view, place(0, GROUND - 34))[5], TEAL, PLUM, scale * near);
+    put(middle, petals(s + AT.open - AT.alone, W, H, 0.9, () => true));
+    branch(view, HOOK - 54, 9, s + 2.6, (s + AT.open - AT.alone) * 0.8, 60);
+    put(view, hang(place(mix(SIT, tall ? 330 : 500, smooth(span(s, 2, 7))), GROUND, 0, HER), listening(s, 1, 0, -0.1)));
 
-  /* All of them, her. */
-  if (t >= AT.cockatoo && t < AT.aboard - 0.1) {
-    const s = t - AT.wings;
-    /* A blossom the size of the sun comes up behind her. */
-    const dawn = pop((t - AT.cockatoo - 1.5) * 0.8);
-    if (dawn > 0.02) lay(context, art, [{ name: "sun", at: place(0, -70, -t * 0.05, dawn * 1.12) }], lens(0.7));
-    if (t > AT.cockatoo + 0.9) {
-      lay(context, art, garland(t - AT.cockatoo - 0.9, W * 1.2, H * 1.2, wind, 60), lens(0.9));
-      lay(context, art, motes(t, W, H, 90, smooth(span(s, 0, 1.2))), lens(1.4));
+    put(view, sprouts(s + AT.open - AT.alone - TOLD - 17.4, 1, GROUND, (s + AT.open - AT.alone) * 0.8));
+
+    /* The sheets come away by themselves, and are butterflies. */
+    const peel = s * 1.15;
+    const ages = aloft(peel);
+    const out = smooth(span(s, 2.2, 3.4));
+    const breath = [[4.2, 0.36], [6.4, 1]] as const;
+    const wide = breath.reduce((v, [when, size]) => mix(v, size, smooth(span(s, when, when + 1.7))), 0.05);
+    const grown = mix(0.36, 1, smooth(span(s, 3, 7.8)));
+    const flap = Math.sin((s - 8) * 1.9) * 0.16 * smooth(span(s, 8, 9));
+    const rise = smooth(span(s, 6, 9.4));
+    const own: Face = { t: s, look: [mix(0.9, 0, smooth(span(s, 3.4, 5))), mix(0.25, 0, rise)], shut: blink(s, 0.5), mood: mix(0.4, 1, out), up: mix(0, 1, smooth(span(s, 3, 4.6))) };
+    const size = mix(0.94 / 0.82, 0.9, rise);
+    const high = tall ? -150 : 26;
+    if (s > 1.4) put(view, hang(place(0, mix(HOOK + PEEP + 96 * size, high - Math.sin((s - 8) * 1.9) * 9, rise), Math.sin(s * 0.8) * 0.02, size), butterflyOf(answered(WAYS), clamp(wide - Math.max(0, flap), 0.05, 1), own, flap * 2, grown)));
+    const loose = smooth(span(peel, 1, 2.4));
+    if (loose < 1) put(view, [{ name: "thread", at: place(0, HOOK - loose * 150, 0, 1, 0.3) }]);
+    if (peel < 6) put(view, hang(place(0, HOOK), cocoon({ wound: 7, peep: 1, ages, look: own }).filter(({ name }) => s <= 1.4 || name.startsWith("sheet"))));
+    put(view, hang(place(0, HOOK), freed(ages, butterfly, s)));
+    /* A spot on the wing opens, and we go through it. */
+    const through = smooth(span(s, 12.1, 13.9));
+    if (through > 0) {
+      const spot = under(view, place(-388 * 0.9, high - 322 * 0.9));
+      tornDisc(context, spot[4], spot[5], (40 * near + through ** 2 * Math.hypot(W, H) * 1.1) * scale, GOLD, ORANGE, scale);
     }
-    const open = 0.1 + pop(s * 0.82) * 0.9;
-    const beat = Math.sin((s - 1.5) * 2.7) * smooth(span(s, 1.3, 2));
-    const call = smooth(span(s, 1.5, 1.8)) * (1 - smooth(span(s, 2.6, 3)));
-    const her = hang(place(0, 70 - beat * 26, Math.sin(t * 0.7) * 0.03, 0.96), cockatoo({ open: clamp(open, 0, 1.06), beat, crest: clamp(pop(s + 0.2) * 0.9 + 0.1), fan: clamp(open, 0, 1.1), nod: Math.sin(t * 1.1) * 0.05 - call * 0.12, gape: call }));
-    const birds = [...flock(t - AT.birds, W, H)].reverse().flat();
-    lay(context, art, become(art, birds, her, span(t, AT.cockatoo, AT.cockatoo + 1.6), { arc: 0.6, each: 0.62 }), lens());
-  }
+  };
 
-  for (const [i, [when, reach]] of ([[AT.gather + 0.5, 560], [AT.butterfly + 0.12, 620], [AT.many + 0.1, 700], [AT.birds + 0.25, 640], [AT.cockatoo + 0.55, 700], [AT.wings + 0.1, 900]] as const).entries()) lay(context, art, puff(t - when, reach, 90 + i), lens(1.1));
+  /* ------------------------------------------------------------ yourself */
+  const THREE: ReadonlyArray<readonly [who: number, ink: string, slip: string]> = [[4, PERI, VIOLET], [0, ORANGE, RED], [3, VIOLET, PERI]];
+  const yourself = (s: number) => {
+    flood(GOLD);
+    const fold = smooth(span(s, 11, 12.5));
+    const px = scale;
+    const cells = THREE.map(([who, ink, slip], i) => {
+      const drop = pop((s + 0.1 - [0.7, 0, 1.4][i]) * 0.62);
+      const gone = 1 - Math.min(1.04, drop);
+      const cell = tall
+        ? { x: -W / 2 + gone * (i % 2 ? 1 : -1) * W * 1.1, y: -H / 2 + (i * H) / 3, w: W, h: H / 3 }
+        : { x: -W / 2 + (i * W) / 3, y: -H / 2 - gone * H * 1.08, w: W / 3, h: H };
+      return { who, ink, slip, ...cell, cx: tall ? cell.x + W / 2 : cell.x + W / 6 };
+    });
+    const pinch = (x: number) => x * mix(1, 0.05, fold);
+    const thin = mix(1, 0.05, fold);
+    for (const { ink, slip, x, y, w: cw, h: ch } of cells) {
+      for (const [colour, off] of [[slip, 12], [ink, 0]] as const) {
+        const path = sheet(w / 2 + (pinch(x) + off) * scale, h / 2 + (y - (tall ? 0 : 20) + off) * scale, cw * thin * scale, (ch + (tall ? 0 : 40)) * scale, px, Math.round(ch + cw));
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.fillStyle = colour;
+        context.fill(path);
+      }
+    }
+    const size = tall ? (H / 3) / 1020 : Math.min(H / 1130, W / 3 / 560);
+    const floor = (y: number, ch: number) => y + ch - (tall ? 26 : 40);
+    const turns = [3.2, 5, 6.8];
+    const when = [turns[0], turns[1], turns[2]];
+    const spread = when.map((from) => smooth(span(s, from, from + 1.7)));
+    const back = (i: number): Bit[] => {
+      const u = spread[i];
+      if (u <= 0.01) return [];
+      const beat = Math.sin((s - when[i]) * 2.1) * smooth(span(s, when[i] + 1.4, when[i] + 2.2));
+      if (i === 1) return hang(place(0, -690 - u * 40, 0, 0.62 + u * 0.1), cockatoo({ open: clamp(u), beat: beat * 0.8, crest: u, fan: u * 0.7, nod: Math.sin(s * 0.9) * 0.05 }));
+      if (i === 2) return hang(place(0, -470, 0, 0.94), monarch(clamp(u - Math.max(0, beat) * 0.16, 0.05, 1)).filter(({ name }) => name === "fore" || name === "hind"));
+      return ([-1, 1] as const).flatMap((side) => [0.5, 0].map((late, k): Bit => ({
+        name: "lorywing", at: under(place(side * 54, -500, 0, -side, 1), place(0, 0, mix(-2.5, -0.28 - k * 0.62, u) + beat * 0.16, 1.12 - k * 0.16)) })));
+    };
+    cells.forEach(({ cx, y, h: ch }, i) => put(middle, hang(place(pinch(cx), floor(y, ch), 0, size * thin, size), back(i))));
+    cells.forEach(({ who, cx, y, h: ch }, i) => {
+      const u = spread[i];
+      const arms = mix(0.2, i === 1 ? 1.25 : 1.1, u);
+      put(middle, hang(place(pinch(cx), floor(y, ch), 0, size * thin, size), person(who, { arms: arms + Math.sin(s * 1.1 + i) * 0.03, bend: mix(0.3, 0.12, u), nod: Math.sin(s * 0.8 + i * 2) * 0.05 })));
+    });
+  };
 
-  /* It hides one scene while the next is set. */
-  if (t > AT.storm && t < AT.storm + 3.4) lay(context, art, storm(t - AT.storm, w / scale, h / scale), middle);
+  /* -------------------------------------------------------------- circle */
+  const together = (s: number) => {
+    flood(GOLD);
+    const curl = 0.5 - 0.5 * Math.cos(Math.PI * span(s, 4, 10.6));
+    const unfold = span(s, 0, 2.8);
+    const settle = smooth(span(s, AT.words - AT.circle - 2.8, AT.words - AT.circle + 0.3));
+    const whole = RING.feet + RING.tall;
+    /* First a row across the frame, then a ring in the middle of it, then
+       wherever the words have left room. */
+    /* The camera steps back to let it turn over. */
+    const step = 1 - 0.3 * Math.sin(Math.PI * smooth(span(curl, 0.05, 1)));
+    const row = tall ? (W * 2.5) / (10 * 330) : (W * 0.96) / (10 * 330);
+    const ringed = (Math.min(W, H) * (tall ? 0.5 : 0.46)) / whole;
+    /* An upright frame is too narrow for ten, so it looks along the row. */
+    const along = tall ? -0.72 * W * smooth(span(s, 1.6, 4.4)) * (1 - smooth(span(s, 4.6, 8))) : 0;
+    const from = { x: w / 2 + along * scale, y: h / 2 + mix(row * 380, 0, smooth(span(curl, 0, 0.5))) * scale, r: mix(row, ringed, curl) * step * scale };
+    const at = { x: mix(from.x, stage.rest.x, settle), y: mix(from.y, stage.rest.y, settle), r: mix(from.r, stage.rest.r / whole, settle) };
+    const view = place(at.x, at.y, 0, at.r);
+    /* Doctor and elder take hands last, and the middle flowers. */
+    const joined = pop((s - 10.5) * 0.7);
+    /* It rolls as it closes, so the last two hands meet at the top. */
+    const turned = Math.max(0, s - 11);
+    const spin = (0.5 - 0.5 * Math.cos(Math.PI * span(s, 5.6, 10.8))) * Math.PI + (turned ** 2 / (turned + 3)) * 0.06;
+    put(middle, petals(s + 30, w / scale, h / scale, 0.45, (x, y) => {
+      const [px, py] = [x * scale + w / 2, y * scale + h / 2];
+      const { words } = stage;
+      const inWords = settle > 0 && px > words.x - 40 * scale && px < words.x + words.w + 40 * scale && py > words.y - 40 * scale && py < words.y + words.h + 40 * scale;
+      return !inWords && Math.hypot(px - at.x, py - at.y) > whole * at.r * 1.05 * smooth(span(s, 7, 11));
+    }));
+    if (joined > 0.02) {
+      const gust = 1 + pulse(((s - 10.8) % 3.6)) * 0.03;
+      put(view, Array.from({ length: 9 }, (_, i): Bit => { const a = (i / 9) * TAU - spin * 1.6; const out = 366 * joined; return { name: i % 2 ? "leafA" : "leafB", at: place(Math.cos(a) * out * 0.55, Math.sin(a) * out * 0.55, a + Math.PI / 2, 1.05 * joined) }; }));
+      put(view, [{ name: "sun", at: place(0, 0, -spin * 1.6, 1.02 * joined * gust) }]);
+    }
+    /* And wattle grows out between every two of them. */
+    if (s > 11) put(view, Array.from({ length: 10 }, (_, i) => i).flatMap((i) => {
+      const a = (i / 10) * TAU + spin;
+      return hang(place(Math.sin(a) * 500, -Math.cos(a) * 500, a), wattle(s - 11.2 - i * 0.16, { joints: 4, bend: i % 2 ? 0.07 : -0.07, seed: 90 + i, size: 1.5, pace: 0.34, wind: s * 0.8 + i }));
+    }));
+    put(view, circle(s, unfold, curl, spin));
+    /* And in the middle of them all, on the wattle, you. */
+    const home = smooth(span(s, 11.6, 14.8));
+    if (home > 0) put(view, hang(place(0, mix(-3000, -10, home) + Math.sin(s * 1.3) * 8, Math.sin(s * 0.7) * 0.03, 0.76), butterflyOf(answered(WAYS), 0.86 + Math.sin(s * mix(7, 1.6, home)) * 0.14, { t: s, look: [0, 0], shut: blink(s, 1.7), mood: 1, up: 1 }, 0, 1)));
+    /* Everyone who came out of a cocoon goes round them. */
+    const flying = smooth(span(s, 11, 14));
+    if (flying > 0.01) {
+      put(view, Array.from({ length: 12 }, (_, i) => i).flatMap((i) => {
+        const a = (i / 12) * TAU + spin * 2.2 + 0.2;
+        const out = mix(2600, whole + (i % 3 === 1 ? 215 : 165) + Math.sin(s * 0.9 + i * 2) * 22, flying);
+        const spot = place(Math.cos(a) * out, Math.sin(a) * out, a + Math.PI);
+        if (i % 3 === 1) return hang(under(spot, place(0, 0, -Math.PI / 2, 0.8)), bird([1, 0, 6, 3][(i - 1) / 3], Math.sin(s * 6 + i)));
+        return hang(under(spot, place(0, 0, -Math.PI / 2 + Math.sin(s + i) * 0.3, 1.2)), butterfly(i, 0.6 + 0.4 * Math.cos(s * 5 + i * 1.7)));
+      }));
+    }
+  };
 
-  /* The bars shut as we go in and open wide as we come out. */
-  const shut = smooth(span(t, 0, 0.9)) * (1 - smooth(span(t, AT.page - 0.9, AT.page)));
+  /* ------------------------------------------------------------- the cut */
+  if (t < AT.passed + 0.9) morning(t);
+  else if (t < AT.room) passed(t - AT.passed - 0.2);
+  else if (t < AT.noise) room(frame, t - AT.room);
+  else if (t < AT.fire) noise(frame, t - AT.noise);
+  else if (t < AT.handed) fire(frame, t - AT.fire);
+  else if (t < AT.mother) handed(frame, t - AT.handed);
+  else if (t < AT.alone + 0.05) mother(frame, t - AT.mother);
+  else if (t < AT.open) alone(t - AT.alone);
+  else if (t < AT.yourself + 0.4) open(t - AT.open);
+  else if (t < AT.circle) yourself(t - AT.yourself - 0.4);
+  else together(t - AT.circle);
+
+  const crossing = span(t, AT.passed, AT.passed + 1.8);
+  if (crossing > 0 && crossing < 1) coats(crossing);
+  const swung = span(t, AT.room - 1.1, AT.room + 1.3);
+  if (swung > 0 && swung < 1) door(frame, span(t, AT.room - 1.1, AT.room) * 0.5 + span(t, AT.room, AT.room + 1.3) * 0.5);
+  const burning = span(t, AT.handed - 2.9, AT.handed);
+  if (burning > 0 && burning < 1) burn(frame, burning, () => handed(frame, t - AT.handed));
+  /* The night scribbled out. It lifts off the same way it went on. */
+  const dark = span(t, AT.alone - 2.6, AT.alone) + span(t, AT.alone, AT.alone + 2.4);
+  if (dark > 0 && dark < 2) scribble(context, art, dark, W, H, middle);
+
+  /* The bars open when there is something to read. */
+  const shut = 1 - smooth(span(t, AT.words - 2.4, AT.words - 0.4));
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.fillStyle = PLUM;
   context.fillRect(0, 0, w, bar * shut);

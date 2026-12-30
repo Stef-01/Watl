@@ -9,7 +9,7 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 1200,
     rolldownOptions: {
-      input: ["index.html", "wattle-health.html"],
+      input: ["index.html", "wattle-health.html", "wattle-health-film.html"],
       output: {
         advancedChunks: {
           groups: [
