@@ -181,7 +181,7 @@ try {
     assert.doesNotMatch(page, /assets\/(three|post|fiber|react|motion)[-.\w]*\.js/, "no 3D, React or GSAP on the film");
     assert.match(page, /<h1 class="headline" aria-label="Open up\."/);
     assert.match(page, /<section class="told"/, "the film is written out");
-    assert.ok(relative.includes("assets/wattle-health-open-up.png"), "the share image ships");
+    assert.ok(relative.includes("assets/wattle-health-open-up-2.png"), "the share image ships");
   });
 
   await check("runtime and poster assets are served with correct MIME types", async () => {

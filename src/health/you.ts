@@ -29,7 +29,7 @@ const segment = (ink: string, slip: string, inks: readonly string[], seed: numbe
 Object.assign(cuts, {
   grubA: segment(TEAL, MINT, [MINT, STRAW], 601),
   grubB: segment(PERI, PLUM, [CREAM, VIOLET], 603),
-  grubfoot: { shape: [[-13, -10], [-15, 10], [-4, 22], [14, 20], [15, 0], [8, -12]], ink: ORANGE, under: RED, slip: [-4, 3], rough: 6 },
+  grubfoot: { shape: [[-7, -16], [-8, 8], [-7, 22], [2, 26], [13, 24], [13, 14], [7, 8], [7, -16]], ink: RED, under: PLUM, slip: [-3, 2], rough: 4 },
   youhead: {
     shape: ring(0, 0, 70, 13, 0.04, 607), ink: VIOLET, under: ORANGE, slip: [-8, 7], rough: 8,
     ticks: [mark(-14, -52, 0.1, 26, 7, PERI), mark(20, -50, 0.3, 24, 7, PERI), mark(-46, -34, -0.7, 22, 7, PERI), mark(50, -28, 0.9, 20, 7, PERI), mark(-20, 54, 0.2, 22, 7, PERI), mark(22, 54, -0.2, 20, 7, PERI)],
@@ -81,7 +81,7 @@ export function caterpillar(spots: readonly Spot[], look: Face, { stride = 0, ri
     const hump = Math.max(0, Math.sin(stride - i * 0.9)) * ripple;
     const at = under(place(x, y, turn), place(0, -hump * 26));
     const size = 1 - i * 0.035;
-    if (feet > 0.05) for (const side of [-15, 15]) body.push({ name: "grubfoot", at: under(at, place(side, 44 * size, side * 0.01, 1, feet)) });
+    if (feet > 0.05) for (const side of [-12, 11]) body.push({ name: "grubfoot", at: under(at, place(side, 38 * size, Math.sin(stride - i * 0.9 + side) * 0.3 * Math.min(1, ripple), 1, feet)) });
     body.push({ name: i % 2 ? "grubA" : "grubB", at: under(at, place(0, 0, 0, size)) });
   }
   const [x, y, turn] = spots[0];
@@ -230,7 +230,7 @@ const form = (ink: string, slip: string, head: string, line: string, seed: numbe
   ticks: [-44, -12, 20, 52, 84].flatMap((y, i) => ticks([[-66, y], [66 - (i % 3) * 26, y - 4]], [line, line, head], seed + i, { gap: 30, long: 25, wide: 6, stray: 2 })),
 });
 Object.assign(cuts, {
-  formA: form(CREAM, PERI, RED, TEAL, 681), formB: form(STRAW, RED, TEAL, PLUM, 687), formC: form(CREAM, ORANGE, VIOLET, PERI, 693),
+  formA: form(CREAM, PERI, RED, TEAL, 681), formB: form(STRAW, RED, TEAL, PLUM, 687),
   /* Blank below the heading, for a page that prints its own words there. */
   card: { shape: [[-150, -58, 1], [146, -64, 1], [152, 56, 1], [-146, 62, 1]], ink: CREAM, under: RED, slip: [9, 8], rough: 8 },
   cardB: { shape: [[-150, -62, 1], [148, -56, 1], [146, 62, 1], [-152, 56, 1]], ink: STRAW, under: PLUM, slip: [-9, 8], rough: 8 },

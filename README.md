@@ -147,23 +147,30 @@ the doctors who would not suit you leave; one sits down and listens; you open;
 and everyone takes hands around you. The butterfly your answers made can be
 saved as a picture. Nothing you answer leaves the page.
 
-`/wattle-health-film` is a silent film, 3 minutes 41, with captions. The same
+`/wattle-health-film` is a silent film, 4 minutes 11, with captions. The same
 caterpillar is walked past, then goes through a room that is all eyes, a night
-its head will not put down, a bushfire, a bundle handed down a line of people,
-and a baby everyone asks after. It keeps it in. Somebody sits down and hears all
-of it. The bundle turns out to be wattle seed, which opens after fire.
+its head will not put down, a bushfire, stones handed down a line of people who
+can barely stand under them, and a baby everyone asks after. It keeps it in.
+Somebody takes the weight, sits down and hears all of it. The stones become the
+ring round a fire, and wattle seed opens after fire. Then everyone says hello in
+their own words over a woven mat, and a long medical word is turned over until
+it is plain.
 
 - `src/health/paper.ts` cuts one piece: the shape in a second colour, the shape,
   then loose ticks, each roughened by an SVG filter and drawn once to a canvas.
 - `src/health/croc.ts` holds the crocodile and says how its pieces move.
-- `src/health/cast.ts` holds everyone else: wattle, ten people, butterflies,
-  birds, the cockatoo, kangaroos and the trees. `you.ts` is the caterpillar,
-  the cocoon and the butterfly. `scenery.ts` is ground, weather, the doctor
-  sitting down, and the circle.
+- `src/health/people.ts` holds the ten people: their faces, hands, clothes, and
+  how they lift, buckle, reach and sit. `cast.ts` holds everything else that is
+  alive: wattle, butterflies, birds, the cockatoo, kangaroos and the trees.
+  `you.ts` is the caterpillar, the cocoon and the butterfly. `scenery.ts` is
+  ground, weather, the doctor sitting down, and the circle.
 - `src/health/puppet.ts` places pieces.
 - `src/health/world.ts` draws the scrolling page from where you are in each act
   and what you answered. `main.ts` runs it.
-- `src/health/film.ts` is the film, and `carried.ts` its middle chapters. It is a
+- `src/health/film.ts` is the film, `carried.ts` its middle chapters, and
+  `understood.ts` the mat, the greetings and the card, which the page uses too.
+  `said.ts` is those words as outlines, so every script looks right on any
+  device; it is cut from Noto Sans, under the SIL Open Font License. The film is a
   function of time, so any frame can be drawn on its own. `AT` holds when each
   shot begins and `LINES` the captions. `reel.ts` plays it.
 

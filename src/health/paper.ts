@@ -25,10 +25,14 @@ export interface Cut {
   inlays?: ReadonlyArray<{ shape: readonly Point[]; ink: string }>;
   ticks?: Tick[];
   dots?: Dot[];
+  /** Words cut out and stuck on: an outline, where its middle goes, how big. */
+  letters?: ReadonlyArray<{ path: string; x: number; y: number; size: number; ink: string }>;
 }
 export interface Piece { canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number }
 
 const TICK_ROUGH = 6;
+/** Little enough that they can still be read. */
+const LETTER_ROUGH = 5;
 const NOISE = 0.075;
 const PAD = 26;
 
@@ -122,10 +126,11 @@ export async function draw(cut: Cut, scale: number, seed: number, right = Infini
     + `<feDisplacementMap in="SourceGraphic" scale="${rough}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   const d = path(line);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none">`
-    + filter("u", cut.rough, seed * 3 + 1) + filter("m", cut.rough, seed * 3 + 2) + filter("t", TICK_ROUGH, seed * 3 + 3)
+    + filter("u", cut.rough, seed * 3 + 1) + filter("m", cut.rough, seed * 3 + 2) + filter("t", TICK_ROUGH, seed * 3 + 3) + (cut.letters ? filter("l", LETTER_ROUGH, seed * 3 + 4) : "")
     + `<g filter="url(#u)"><path d="${d}" fill="${cut.under}" transform="translate(${cut.slip.join(" ")})"/></g>`
     + `<g filter="url(#m)"><path d="${d}" fill="${cut.ink}"/>${(cut.inlays ?? []).map(({ shape, ink }) => `<path d="${path(trace(shape))}" fill="${ink}"/>`).join("")}</g>`
     + `<g filter="url(#t)" fill="none">${(cut.ticks ?? []).map(stroke).join("")}</g>`
+    + (cut.letters ? `<g filter="url(#l)">${cut.letters.map((word) => `<path d="${word.path}" fill="${word.ink}" transform="translate(${word.x} ${word.y}) scale(${word.size})"/>`).join("")}</g>` : "")
     + dots.map((dot) => `<circle cx="${dot.x}" cy="${dot.y}" r="${dot.r}" fill="${dot.ink}"/>`).join("")
     + "</svg>";
   const image = new Image(canvas.width, canvas.height);

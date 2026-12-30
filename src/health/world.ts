@@ -5,9 +5,11 @@
  *           and is wound round you until only your eyes show, and then not.
  *   asks    Each answer sends out a colour, takes a sheet of it off again,
  *           and lands on your wing.
- *   match   Seven doctors, and one line at a time six are not for you. The
+ *   match   Seven doctors say hello, each the way they grew up saying it. Then
+ *           one line at a time six are not for you. The
  *           last is close. Then someone sits down, and you open.
- *   visit   You walk through wattle country together, at your pace.
+ *   visit   You walk through wattle country together, at your pace. A long
+ *           word is turned over on the way.
  *   end     Everyone you met takes hands round you.
  *
  * Scrolling says where in the story we are. Things that happen because of it
@@ -16,10 +18,12 @@
  *
  * Units: about 1000 x 760 always fits in the space the words leave free.
  */
-import { bird, butterfly, cockatoo, emu, grip, kangaroo, monarch, person, pop, tree, wattle, type Stance } from "./cast";
+import { bird, butterfly, cockatoo, emu, kangaroo, monarch, pop, tree, wattle } from "./cast";
 import { CREAM, GOLD, MINT, ORANGE, PERI, PLUM, RED, STRAW, TEAL, VIOLET } from "./ink";
+import { grip, person, type Stance } from "./people";
 import { clamp, hang, lay, mix, place, smooth, span, under, type Art, type Bit, type Place } from "./puppet";
 import { circle, land, listening, petals, rain, RING, scribble, tornDisc } from "./scenery";
+import { card, hello } from "./understood";
 import { aloft, blink, butterflyOf, caterpillar, cocoon, freed, LENGTH, PEEP, type Answer, type Face, type Spot } from "./you";
 
 export interface Box { x: number; y: number; w: number; h: number }
@@ -154,7 +158,7 @@ const DOCTORS = [
 ] as const;
 /** Anyone, in a white coat with a stethoscope. */
 const coat = (bits: readonly Bit[]): Bit[] => bits.flatMap((bit) => {
-  const name = bit.name.replace(/^p\d(top|arm)$/, "p9$1");
+  const name = bit.name.replace(/^p\d(top|arm|lower)$/, "p9$1");
   return name === "p9top" ? [...(bits.some((other) => other.name === "p3lap") ? [] : [{ name: "p9skirt", at: under(bit.at, place(0, 312)) }]), { name, at: bit.at }] : [{ name, at: bit.at }];
 });
 
@@ -422,11 +426,20 @@ export function world(context: CanvasRenderingContext2D, art: Art, room: Room, t
       if (go === "fall") { turn = 1.52 * (1 - Math.abs(Math.cos(Math.min(u, 1.1) * 1.43)) * (u < 1.1 ? 1 : 0)); dy = 700 * Math.max(0, u - 1.3) ** 2; }
       if (wide < 0.02 || tall < 0.02 || x + dx > right + 340) continue;
       const lean = last ? close * 0.05 : 0;
-      const stance: Stance = { arms: 0.18, bend: 0.3, step, nod: last ? -0.12 * close : Math.sin(t * 0.9 + i * 1.7) * 0.05, right: last ? [0.3, -1.5] : undefined };
+      const stance: Stance = {
+        arms: 0.18, bend: 0.3, step, nod: last ? -0.12 * close : Math.sin(t * 0.9 + i * 1.7) * 0.05, right: last ? [0.3, -1.5, 0, true] : undefined,
+        look: [mix(-0.8, 0.9, smooth(clamp(u * 2))), last ? close * 0.5 : 0], shut: blink(t, i * 1.3), mood: mix(0.8, 0.1, smooth(clamp(u * 2))),
+      };
       const at = under(view, place(mix(x, 34, close) + dx, GROUND + (near ? 8 : -20) + dy, turn - lean, size * wide, size * tall * up));
       put(at, coat(person(who, stance)));
       if (last) put(at, [{ name: "clip", at: under(grip(1, [0.3, -1.5]), place(-6, 26, 0.5, 0.92)) }]);
     }
+    /* They all say hello first, in two rows so that every one can be read. */
+    const quiet = 1 - smooth(span(match, 0.084, 0.1));
+    if (quiet > 0) for (const back of [true, false]) DOCTORS.forEach(({ who }, i) => {
+      if ((i < 3) !== back) return;
+      put(under(view, place(Math.min([238, 86, 400, -46, 304, 470, 142][i], right - 53), back ? -212 : -130, Math.sin(t * 1.3 + i) * 0.02)), hello(who, Math.min(1.06, pop((tale.came[i] - 0.6) * 1.1)) * quiet, 0, 0.44));
+    });
   }
   /* They were waiting up ahead, and fall in behind. */
   if (visit > 0.001) {
@@ -449,8 +462,13 @@ export function world(context: CanvasRenderingContext2D, art: Art, room: Room, t
       if (who === 4) put(spot, ([-1, 1] as const).flatMap((side) => [0.62, 0].map((late, k): Bit => ({ name: "lorywing", at: under(place(side * 54, -500, 0, -side, 1), place(0, 0, mix(-2.5, -0.28 - late, wings) + Math.sin(t * 2.6) * 0.1, 1.12 - k * 0.16)) }))));
     }
     for (const { who, spot, settled, wings } of joined) {
-      put(spot, person(who, { arms: mix(0.2, 0.9, wings), bend: 0.2, step: who === 3 ? gone / 90 : pace * settled, nod: Math.sin(t * 0.8 + who) * 0.05 }));
+      put(spot, person(who, { arms: mix(0.2, 0.9, wings), bend: 0.2, step: who === 3 ? gone / 90 : pace * settled, nod: Math.sin(t * 0.8 + who) * 0.05, look: [mix(-0.8, 0, wings), 0], shut: blink(t, who) }));
     }
+    /* They say hello as they come up to you, and then they are themselves. */
+    joined.forEach(({ who, spot }, i) => {
+      const from = [2320, 2560, 2800][i];
+      put(under(spot, place(0, who === 3 ? -640 : -790)), hello(who, smooth(span(gone, from + 40, from + 150)) * (1 - smooth(span(gone, from + 330, from + 420))), 0, 0.84));
+    });
   }
   /* The one who sits down. */
   if (match > 0.79) {
@@ -466,7 +484,13 @@ export function world(context: CanvasRenderingContext2D, art: Art, room: Room, t
     const arm = (side: number) => [0.2 + side * swing * 0.2, 0.3] as const;
     put(under(view, place(x, GROUND + 6 - Math.abs(Math.cos((visit > 0.05 ? walking : steps) * Math.PI)) * 5, 0, HER)), down > 0
       ? listening(t, down, reach, -0.1 * (1 - smooth(span(tale.heard, 2, 4))))
-      : person(9, { arms: 0.2, bend: 0.3, step: swing, nod: Math.sin(t * 0.8) * 0.04 - 0.05, left: arm(1), right: arm(-1) }));
+      : person(9, { arms: 0.2, bend: 0.3, step: swing, nod: Math.sin(t * 0.8) * 0.04 - 0.05, left: arm(1), right: arm(-1), look: [-0.7, 0], shut: blink(t, 2.2) }));
+  }
+  /* A long word comes up. It is turned over before it can land. */
+  const held = smooth(span(slide, 1.04, 1.2)) * (1 - smooth(span(slide, 1.84, 1.98)));
+  if (held > 0) {
+    const up = beside ? -262 : -330;
+    put(under(view, place(170, up - (1 - held) * (slide < 1.5 ? -40 : 160), -0.03 + Math.sin(t * 0.9) * 0.012, 0.64 * held)), card(smooth(span(slide, 1.4, 1.56)), t, smooth(span(slide, 1.56, 1.8))));
   }
 
   /* The day scribbled out, and rubbed off again. */
