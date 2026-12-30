@@ -42,6 +42,7 @@ const HEARTED: Point[] = [[0, 62, 1], [-38, 30], [-64, -8], [-58, -46], [-28, -5
 /** Who says what. The paper it is on, too. */
 const HELLO: ReadonlyArray<readonly [key: Said, paper: number]> = [["yarn", 0], ["gday", 1], ["marhaba", 3], ["hello", 2], ["hi", 2], ["geia", 0], ["satsriakal", 1], ["selam", 3], ["nihao", 2]];
 HELLO.forEach(([key, paper], who) => { cuts[`hello${who}`] = speechOf(key, paper, 801 + who); });
+const wideOf = (who: number) => SAID[HELLO[who][0]][0] * SIZE + 74;
 PAPERS.forEach(([ink, slip], i) => { cuts[`tail${i}`] = { shape: [[-22, -16, 1], [22, -16, 1], [4, 46, 1]], ink, under: slip, slip: [6, 4], rough: 6 }; });
 Object.assign(cuts, {
   unsaid_: { shape: slipOf(250, 116, 821), ink: CREAM, under: PERI, slip: [7, 8], rough: 8 },
@@ -68,7 +69,8 @@ Object.assign(cuts, {
  * at 0,0; `turn` is the way it stands from there, 0 straight up.
  */
 export function hello(who: number, open: number, turn = 0, size = 1): Bit[] {
-  return said(`hello${who}`, HELLO[who][1], open, turn, size, Math.max(104, SAID[HELLO[who][0]][1] * SIZE + 52));
+  const [key, paper] = HELLO[who];
+  return said(`hello${who}`, paper, open, turn, size, Math.max(104, SAID[key][1] * SIZE + 52), wideOf(who));
 }
 const said = (name: string, paper: number, open: number, turn: number, size: number, high = 116, wide = 0): Bit[] => {
   if (open < 0.02) return [];
@@ -128,6 +130,9 @@ guest(7, [BARK, RED, BROWN, ORANGE], null, { inlays: [bangle(16, ORANGE), bangle
 guest(8, [SAND, RED, RED, CREAM], [CREAM, RED, [RED, GOLD]]);
 /* The doctor's, which comes from further off. */
 guest(9, [BROWN, BARK, BARK, SAND], [CREAM, PERI, [PERI, STRAW]], {}, 900);
+
+/** Somebody's arm from above, reaching the way it is turned. */
+const limb = (who: number, at: Place): Bit[] => hang(at, [{ name: `fore${who}`, at: place(0, 0) }, { name: `back${who}`, at: place(0, 0) }, { name: `sleeve${who}`, at: place(0, 44) }].filter(({ name }) => cuts[name]));
 
 /* ---------------------------------------------------- what they brought it in */
 const dish = (r: number, ink: string, slip: string, seed: number, extra: Partial<Cut>): Cut => ({ shape: round(0, 0, r, seed), ink, under: slip, slip: [-8, 9], rough: 8, ...extra });
@@ -234,23 +239,21 @@ export function understood(frame: Frame, s: number) {
     const met = (i === 1 || i === 2) ? smooth(span(s, 19.4, 20.6)) * (1 - smooth(span(s, leaves(i) - 1, leaves(i) - 0.3))) : 0;
     const [rx, ry, rt] = [112 * free, 78 + free * -6 + wary * 92 + back * 520 + Math.sin(s * 1.1 + i * 2) * 2 * free, -0.16 * free + Math.sin(s * 1.3 + i) * 0.012];
     /* An old hand, and a small one that takes it. */
-    const to = tall ? [i === 1 ? 24 : 24, 0] : [0, 24];
     const mate = spots[i === 1 ? 2 : 1];
-    const [cx, cy] = [(x + mate.x) / 2 + to[0] * 1.2, (y + mate.y) / 2 + to[1] * 1.2];
+    const [cx, cy] = [(x + mate.x) / 2 + (tall ? 28.8 : 0), (y + mate.y) / 2 + (tall ? 0 : 28.8)];
     const rest = under(out, place(rx, ry, rt));
     const hold = under(place(cx, cy, turn + (i === 1 ? -1 : 1) * (tall ? -1 : 1) * 0.86), place((i === 1 ? 1 : -1) * 10, 74));
     const at: Place = met > 0 ? [0, 1, 2, 3, 4, 5].map((k) => mix(rest[k], hold[k], met)) as unknown as Place : rest;
     const own = (who === 4 ? 0.74 : 0.96) * size;
-    const limb = hang(under(at, place(0, 0, 0, own)), [{ name: `fore${who}`, at: place(0, 0) }, { name: `back${who}`, at: place(0, 0) }, ...(cuts[`sleeve${who}`] ? [{ name: `sleeve${who}`, at: place(0, 44) }] : [])]);
-    if (who === 4) hands.push(...limb); else hands.unshift(...limb);
-    /* Hello; and later the same thing, back. */
+    /* The child's goes on top. */
+    const arm = limb(who, under(at, place(0, 0, 0, own)));
+    if (who === 4) hands.push(...arm); else hands.unshift(...arm);
+    /* Hello. */
     const mouth = under(out, place(-20, -96));
     const greet = Math.min(1.06, pop((s - from - 1.25) * 1.3)) * (1 - smooth(span(s, 8.2 + i * 0.05, 8.7 + i * 0.05)));
-    const small = tall ? 0.74 : 0.86;
-    const wide = SAID[HELLO[who][0]][0] * SIZE + 74;
-    papers.push(...hang(place(mouth[4], mouth[5], Math.sin(s * 1.6 + i) * 0.02), said(`hello${who}`, HELLO[who][1], greet, turn, Math.min(small, tall ? (W * 0.36) / wide : 1), Math.max(104, SAID[HELLO[who][0]][1] * SIZE + 52), wide)));
-    /* The ones at the ends ask what it means. Everyone's middle is taken up
-       with the card. */
+    papers.push(...hang(place(mouth[4], mouth[5], Math.sin(s * 1.6 + i) * 0.02), hello(who, greet, turn, tall ? Math.min(0.74, (W * 0.36) / wideOf(who)) : 0.86)));
+    /* The ones at the ends ask what it means, where the card and her arm
+       leave room. */
     if (i % 4 === 0 || i === 3 || (tall && i === 7)) {
       const asks = Math.min(1.06, pop((s - CARD - 1.9 - i * 0.09) * 1.3)) * (1 - smooth(span(s, TURN - 0.5, TURN)));
       papers.push(...hang(place(mouth[4], mouth[5]), said(who === 2 ? "askarabic" : "ask", 1, asks, turn, tall ? 0.74 : 0.86, 126, 110)));
@@ -269,7 +272,7 @@ export function understood(frame: Frame, s: number) {
         const [bx, by] = [sx + (1 - laid) * W * 0.62, sy - gone * H * 0.3];
         dishes.push(...hang(place(bx, by, -0.9 + (1 - laid) * 0.3, 0.6 * (1 - gone)), wattle(30, { joints: 3, bend: 0.12, seed: 97, size: 1, wind: 0 })));
         const lets = smooth(span(s, 23.2, 24.2));
-        if (lets < 1) hands.push(...limbOf(9, place(sx + 78 + (1 - laid) * W * 0.62 + lets * W * 0.55, sy + 82 + lets * 30, -1.3)));
+        if (lets < 1) hands.push(...limb(9, place(sx + 78 + (1 - laid) * W * 0.62 + lets * W * 0.55, sy + 82 + lets * 30, -1.3)));
       }
     }
   });
@@ -289,9 +292,7 @@ export function understood(frame: Frame, s: number) {
     put(view, hang(at, card(flip, s - TURN, smooth(span(s, TURN + 2, TURN + 4.6)))));
     const rest = smooth(span(s, CARD + 1.3, CARD + 2)) * (1 - smooth(span(s, TURN - 0.8, TURN - 0.1))) + smooth(span(s, TURN + 1.1, TURN + 1.9)) * (1 - smooth(span(s, DONE - 0.8, DONE - 0.1)));
     const hand = tall ? place(at[4] + 60, at[5] + 236 * big + rest * 60 - lift * 40, -0.1) : place(at[4] + 470 * big + rest * 46, at[5] + 26 - lift * 40, -Math.PI / 2 + 0.12);
-    put(view, limbOf(9, hand));
+    put(view, limb(9, hand));
   }
   if (pause > 0) put(middle, petals(s, W, H, 0.4 * pause, () => true, 0.8));
 }
-/** Somebody's arm from above, reaching the way it is turned. */
-const limbOf = (who: number, at: Place): Bit[] => hang(at, [{ name: `fore${who}`, at: place(0, 0) }, { name: `back${who}`, at: place(0, 0) }, { name: `sleeve${who}`, at: place(0, 44) }]);
