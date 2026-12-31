@@ -108,9 +108,10 @@ export function live(tale: Tale, step: number) {
   tale.open += clamp(said - tale.open, -step * 4, step * 0.85);
   /* What was not said is left as it is, once the asking is over. */
   tale.answers.forEach((answer) => { answer.size = answer.way !== null || slot > 0.3 ? Math.min(1, answer.size + step / 1.5) : 0; });
-  tale.heard = toward(tale.heard, slot >= 8.8, 1, 3, LISTENED);
-  tale.rings = tale.rings.map((ring, i) => toward(ring, i < 6 ? tale.open > i + 0.3 : tale.heard > 0.2, 1 / 2.2, 1 / 0.9, 1));
-  tale.ages = aloft(tale.open * 0.72 + tale.heard * 1.3).map((own, i) => toward(tale.ages[i], own > 0, 1, 4, 6));
+  /* Someone who has gone back up the page finds it as they left it. */
+  tale.heard = toward(tale.heard, slot >= 8.8, 1, slot < 6 ? 14 : 3, LISTENED);
+  tale.rings = tale.rings.map((ring, i) => toward(ring, i < 6 ? tale.open > i + 0.3 : tale.heard > 0.2, 1 / 2.2, 1 / 0.6, 1));
+  tale.ages = aloft(tale.open * 0.72 + tale.heard * 1.3).map((own, i) => toward(tale.ages[i], own > 0, 1, 10, 6));
   DOCTORS.forEach((_, i) => {
     tale.came[i] = toward(tale.came[i], slot > 0.12 + ((i * 4) % 7) * 0.09, 1, 2, 3);
     tale.left[i] = toward(tale.left[i], slot > (i < 6 ? i + 1.2 : 7.72), 1, 2.4, 4);
@@ -375,6 +376,8 @@ export function world(context: CanvasRenderingContext2D, art: Art, room: Room, t
         put(place(0, 0), butterflyOf(only, wide, own, flap * rise * 0.3, grown).filter(({ name }) => name.startsWith("way")).map(({ name, at: spot }, side) => {
           const to = under(at, spot);
           const piece = art[name];
+          /* Not cut yet: ask for it, and it joins in on the way. */
+          if (!piece) return { name, at: to };
           const [mx, my] = [piece.x + piece.w / 2, piece.y + piece.h / 2];
           const start = under(place(tale.from[i][0], tale.from[i][1], side ? 0.5 : -0.4, scale * 0.55 * smooth(clamp(landed * 7))), place(-mx, -my));
           /* Down and under the words it was given to. */

@@ -11,8 +11,8 @@
  */
 import { DUR, EASE } from "../motion/tokens";
 import { cutOut, EXTRA, paint, REACH, type Art as CrocArt, type Pose } from "./croc";
-import type { Art } from "./puppet";
-import { gather, get, reduced, restOf, speak, split } from "./words";
+import { wanted, type Art } from "./puppet";
+import { gather, get, knife, needs, reduced, restOf, SHEETS, speak, split } from "./words";
 import { ground, LINES, live, portrait, pose, tale, world, type Room } from "./world";
 import type { Answer } from "./you";
 
@@ -29,7 +29,6 @@ const theme = get<HTMLMetaElement>("#theme-color");
 const logo = get<HTMLElement>(".logo");
 const story = tale();
 const art: Art = {};
-let gathered = false;
 let finest = 2;
 let density = 1;
 
@@ -168,7 +167,7 @@ keep.addEventListener("click", async () => {
   const to = page.getContext("2d")!;
   /* Cut again for this, at the size it is printed. */
   const own: Art = {};
-  await gather(own, 1.05);
+  await gather(own, 1.05, needs((scrap, none) => portrait(scrap, none, story.answers)));
   portrait(to, own, story.answers);
   to.setTransform(1, 0, 0, 1, 0, 0);
   to.fillStyle = "#2c1b3d";
@@ -193,11 +192,12 @@ const through = (element: HTMLElement, at: number) => (at - element.offsetTop) /
 function show() {
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, canvas.width, canvas.height);
-  if (gathered && story.below < room.h) world(context, art, room, story);
+  wanted.clear();
+  if (story.below < room.h) world(context, art, room, story);
   if (window.scrollY < cell.y + cell.h) showCroc(context, cell.x, cell.y - window.scrollY);
 }
 
-let [last, heavy, tint] = [0, 0, ""];
+let [last, heavy, spent, tint] = [0, 0, 0, ""];
 function frame(now: number) {
   const gap = (now - last) / 1000;
   const step = Math.min(gap, 0.05);
@@ -218,7 +218,8 @@ function frame(now: number) {
   }
   /* The name steps out of the way of anything that would go under it. */
   const jaws = cell.y - window.scrollY < 90 && cell.y + cell.h > window.scrollY && cell.x < window.innerWidth * 0.2;
-  logo.classList.toggle("away", jaws || (story.chart > 0.6 && story.chart < 0.74));
+  const saying = window.scrollY > 12 && window.scrollY < heroWords.offsetHeight;
+  logo.classList.toggle("away", saying || jaws || (story.chart > 0.6 && story.chart < 0.74));
   live(story, step);
   croc.t += step;
   const ease = 1 - Math.exp(-step * 5);
@@ -234,18 +235,38 @@ function frame(now: number) {
     root.style.setProperty("--ground", sky);
     root.style.setProperty("--ink", text);
   }
-  /* A screen that cannot keep up gets fewer pixels, not fewer frames. */
-  heavy = Math.max(0, heavy + (gap > 0.034 && gap < 0.4 ? 1 : -0.5));
+  /* A screen that cannot keep up gets fewer pixels, not fewer frames. One held to
+     thirty, to save a battery, is keeping up. */
+  const slow = gap - (knife.spent - spent) / 1000;
+  spent = knife.spent;
+  heavy = Math.max(0, heavy + (slow > 0.04 && gap < 0.4 ? 1 : -0.5));
   if (heavy > 16 && finest > 1) { finest = Math.max(1, finest - 0.5); heavy = 0; fit(); }
   show();
   requestAnimationFrame(frame);
 }
 
+/* --------------------------------------------------------------- cutting */
+const PARTS = ["chart", "asks", "match", "visit", "end"] as const;
+const answered = () => story.answers.map(({ way }): Answer => ({ way, size: way === null ? 0 : 1 }));
+/** What the story is made of, in the order it is told. */
+function* sheets() {
+  for (const name of PARTS) {
+    const part = pose(name, answered());
+    for (part[name] = 0; part[name] < 1; part[name] += 0.1) yield* needs((scrap, none) => world(scrap, none, room, part));
+  }
+  yield* SHEETS;
+}
+let turn = 0;
+async function cut() {
+  const mine = ++turn;
+  await gather(art, cutAt, sheets(), 8, () => mine !== turn);
+}
+
 /* ------------------------------------------------------------- held still */
 /** One finished picture for each act, beside its words. */
 async function stills() {
-  const answers = story.answers.map(({ way }): Answer => ({ way, size: way === null ? 0 : 1 }));
-  for (const name of ["chart", "asks", "match", "visit", "end"] as const) {
+  const mine = ++turn;
+  for (const name of PARTS) {
     const home = get<HTMLElement>(".picture", get(`#${name}`));
     let own = home.querySelector("canvas");
     if (!own) { own = document.createElement("canvas"); own.setAttribute("aria-hidden", "true"); home.append(own); }
@@ -253,7 +274,10 @@ async function stills() {
     [own.width, own.height] = [Math.round(width * density), Math.round(height * density)];
     const all = { x: 0, y: 0, w: own.width, h: own.height };
     const ring = { x: own.width * 0.52, y: own.height * 0.54, r: Math.min(own.width, own.height) * 0.42 };
-    world(own.getContext("2d")!, art, { w: own.width, h: own.height, space: all, rest: ring }, pose(name, answers));
+    const [view, tale] = [{ w: own.width, h: own.height, space: all, rest: ring }, pose(name, answered())];
+    await gather(art, cutAt, needs((scrap, none) => world(scrap, none, view, tale)), undefined, () => mine !== turn);
+    if (mine !== turn) return;
+    world(own.getContext("2d")!, art, view, tale);
   }
 }
 
@@ -268,8 +292,9 @@ new ResizeObserver(() => {
     jaw = await cutOut(unit * density, croc.right + 40);
     if (reduced) showStill();
     /* The old pieces stretch to fit unless they would show it. */
-    if (Math.abs(sharp() / cutAt - 1) > 0.08) { cutAt = sharp(); await gather(art, cutAt); }
-    if (reduced && gathered) await stills();
+    const other = Math.abs(sharp() / cutAt - 1) > 0.08;
+    if (other) cutAt = sharp();
+    if (reduced) await stills(); else if (other) await cut();
   }, 240);
 }).observe(document.body);
 
@@ -299,8 +324,6 @@ async function start() {
   cutAt = sharp();
   if (reduced) {
     showStill();
-    await gather(art, cutAt);
-    gathered = true;
     await stills();
     return;
   }
@@ -319,6 +342,6 @@ async function start() {
   }
   /* Straight away if we have come back part way down; otherwise once the
      first big move is over. */
-  window.setTimeout(async () => { await gather(art, cutAt); gathered = true; }, window.scrollY > 40 ? 0 : DUR.open * 700);
+  window.setTimeout(() => { void cut(); }, window.scrollY > 40 ? 0 : DUR.open * 700);
 }
 void start();

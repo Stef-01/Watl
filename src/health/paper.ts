@@ -28,7 +28,8 @@ export interface Cut {
   /** Words cut out and stuck on: an outline, where its middle goes, how big. */
   letters?: ReadonlyArray<{ path: string; x: number; y: number; size: number; ink: string }>;
 }
-export interface Piece { canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number }
+/** `scale` is what it was cut at. */
+export interface Piece { canvas: HTMLCanvasElement; x: number; y: number; w: number; h: number; scale: number }
 
 const TICK_ROUGH = 6;
 /** Little enough that they can still be read. */
@@ -137,5 +138,5 @@ export async function draw(cut: Cut, scale: number, seed: number, right = Infini
   image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   await image.decode();
   canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return { canvas, x, y, w, h };
+  return { canvas, x, y, w, h, scale };
 }

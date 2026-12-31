@@ -26,10 +26,13 @@ export const smooth = (t: number) => { const x = clamp(t); return x * x * x * (x
 /** 0 to 1 as `t` goes from `from` to `to`. */
 export const span = (t: number, from: number, to: number) => clamp((t - from) / (to - from));
 
+/** What the last picture called for that had not been cut yet, back to front. */
+export const wanted = new Set<string>();
+
 export function lay(context: CanvasRenderingContext2D, art: Art, bits: readonly Bit[], view: Place) {
   for (const { name, at } of bits) {
     const piece = art[name];
-    if (!piece) continue;
+    if (!piece) { wanted.add(name); continue; }
     context.setTransform(...under(view, at));
     context.drawImage(piece.canvas, piece.x, piece.y, piece.w, piece.h);
   }
