@@ -3,9 +3,10 @@
  * scribbled out, rain, and a circle of people holding hands. The film and the
  * page both use them.
  */
-import { DOCTOR, person, seated, grip, tube, type Stance } from "./cast";
 import { dice } from "./paper";
+import { DOCTOR, grip, person, reach as reachFor, seated, tube, type Arm, type Stance } from "./people";
 import { clamp, hang, lay, mix, place, smooth, span, under, type Art, type Bit, type Place } from "./puppet";
+import { blink } from "./you";
 
 const TAU = Math.PI * 2;
 type Context = CanvasRenderingContext2D;
@@ -102,14 +103,18 @@ export const petals = (t: number, W: number, H: number, much: number, falls: (x:
 
 /* --------------------------------------------------------------- the doctor */
 /** Sitting on the ground beside someone, `reach` of the way to touching them.
- *  From where they sit; they reach to their left. */
-export function listening(t: number, down: number, reach: number, nod = 0): Bit[] {
-  const arm = [mix(0.3, 1.3, smooth(reach)), mix(0.35, 0.1, smooth(reach))] as const;
+ *  From where they sit; they reach to their left. `lift` puts that hand under
+ *  something, so far, and they lean into it. */
+export function listening(t: number, down: number, reach: number, nod = 0, face: Partial<Stance> = {}, lift?: { to: readonly [number, number]; much: number }): Bit[] {
   const drop = down * 262;
-  const stance: Stance = { arms: 0.3, bend: mix(0.3, -1.1, down), left: arm, right: [mix(0.3, 0.52, down), mix(0.3, -1.25, down)], nod: nod + Math.sin(t * 0.9) * 0.02 };
-  const hand = grip(-1, arm, drop);
+  const much = lift?.much ?? 0;
+  const lean = -0.36 * much;
+  const under_ = lift ? reachFor(-1, lift.to, { squat: drop, lean }, { closed: false }) : [0, 0];
+  const arm: Arm = [mix(mix(0.3, 1.3, smooth(reach)), under_[0], much), mix(mix(0.35, 0.1, smooth(reach)), under_[1], much), 0, reach > 0.4];
+  const stance: Stance = { arms: 0.3, bend: mix(0.3, -1.1, down), left: arm, right: [mix(0.3, 0.52, down), mix(0.3, -1.25, down)], nod: nod - lean * 0.5 + Math.sin(t * 0.9) * 0.02, lean, look: [-0.8, 0.1], ...face };
+  const hand = grip(-1, arm, { squat: drop });
   return [
-    ...seated(DOCTOR, stance, down),
+    ...seated(stance, down),
     ...(reach > 0.02 ? [...tube([4, -470 + drop], [hand[4] + 6, hand[5]], mix(20, 96, 1 - reach * 0.5)), { name: "pomA", at: place(hand[4] - 12, hand[5], t * 0.2, 0.34 * clamp(reach * 4)) }] : []),
   ];
 }
@@ -145,6 +150,9 @@ export function circle(t: number, unfold: number, curl: number, spin: number): B
     const sway = Math.sin(t * 1.05 + i * 0.7) * 0.03;
     const lift = who === 4 ? arms + 0.22 : arms;
     const at = under(place(0, pivot, spin), place(x, y - pivot, turn + sway * (1 - curl * 0.5), child * Math.max(0.03, own), child));
-    return hang(at, person(who, { arms: lift + sway, bend: 0.06, nod: Math.sin(t * 0.8 + i * 1.9) * 0.05 }));
+    const arm: Arm = [lift + sway, 0.06];
+    /* Whoever is sitting puts their hands up to where everyone else's are. */
+    const up = (side: 1 | -1): Arm => { const at_ = grip(side, arm); return who === 3 ? reachFor(side, [at_[4], at_[5]], {}, { who, closed: false }) : arm; };
+    return hang(at, person(who, { arms: 0, bend: 0, left: up(-1), right: up(1), nod: Math.sin(t * 0.8 + i * 1.9) * 0.05, look: [Math.sin(t * 0.5 + i * 2.3) * 0.8, 0], shut: blink(t, i * 0.77) }));
   });
 }

@@ -4,18 +4,22 @@
  *   room    A party, and then every wall of it is looking at you.
  *   noise   Three in the morning. One thought, and it will not be put down.
  *   fire    The thought pulls tight, and is a horizon, and it burns.
- *   handed  A bundle comes down a line of people, and it is heavier each time.
- *   mother  The bundle is a baby. Everyone asks after the baby.
- *   hearth  Told to somebody: the knot wound into a ball, a fire small enough
- *           to sit beside, and in the bundle, all along, wattle seed. Wattle
- *           seed lies in the ground for years, and opens after fire.
+ *   handed  Stones, carried by one person after another. Each of them buckles,
+ *           has one more put on, and cannot help handing it on.
+ *   mother  A baby, and the stones still at your back. Everyone asks after
+ *           the baby.
+ *   hearth  Told to somebody: she takes the weight, and the stones are set
+ *           down, and are a ring to have a fire in. The knot is wound into a
+ *           ball. Under the stones there was wattle seed, which lies in the
+ *           ground for years, and opens after fire.
  *
- * Nothing here is explained and nobody is to blame: the ones who hand the
- * bundle on were handed it too, and they stay standing there.
+ * Nobody is to blame: the ones who hand it on were handed it too, and they
+ * stay standing there with a hand out.
  */
-import { bird, cuts, grip, kangaroo, person, pop, tree, wattle, type Stance } from "./cast";
+import { bird, cuts, kangaroo, pop, tree, wattle } from "./cast";
 import { BARK, BROWN, CREAM, GOLD, MINT, ORANGE, PERI, PLUM, RED, STRAW, TEAL, VIOLET } from "./ink";
 import { dice, ticks, type Cut, type Point, type Tick } from "./paper";
+import { grip, person, reach, type Arm, type Stance } from "./people";
 import { clamp, hang, mix, place, smooth, span, under, type Art, type Bit, type Place } from "./puppet";
 import { land, sheet, tornDisc } from "./scenery";
 import { blink, caterpillar, face, LENGTH, type Face, type Spot } from "./you";
@@ -59,7 +63,18 @@ const flame = (ink: string, slip: string, heart: string, inks: readonly string[]
   inlays: [{ shape: [[2, 6, 1], [-34, -20], [-40, -76], [-14, -130], [2, -196, 1], [26, -126], [44, -74], [34, -16]], ink: heart }],
   ticks: [...ticks([[-52, -40], [-40, -140], [-14, -240]], inks, seed, { gap: 34, long: 30, wide: 7 }), ...ticks([[56, -40], [54, -130], [14, -230]], inks, seed + 1, { gap: 34, long: 30, wide: 7 })],
 });
-const BUNDLE: Point[] = [[-12, -78, 1], [-64, -58], [-108, -4], [-104, 58], [-56, 92], [6, 98], [66, 90], [110, 52], [106, -10], [60, -60], [14, -80, 1]];
+/** Stone, and broken stone: every corner is a corner, and the top catches the
+ *  light. */
+const rock = (wide: number, high: number, ink: string, slip: string, light: string, inks: readonly string[], seed: number): Cut => {
+  const roll = dice(seed);
+  const shape = [[-1, 0.1], [-0.9, -0.62], [-0.52, -1], [0.1, -0.92], [0.62, -1.02], [0.94, -0.5], [1, 0.2], [0.82, 0.86], [0.2, 1], [-0.4, 0.92], [-0.86, 0.8]].map(([x, y]): Point => [(x + roll(-0.06, 0.06)) * wide, (y + roll(-0.09, 0.09)) * high, 1]);
+  const [, a, b, c, d, e] = shape;
+  return {
+    shape, ink, under: slip, slip: [-8, 7], rough: 10,
+    inlays: [{ shape: [a, b, c, d, e, [e[0] - wide * 0.3, -high * 0.36, 1], [0, -high * 0.5, 1], [a[0] + wide * 0.34, -high * 0.3, 1]], ink: light }],
+    ticks: [...ticks([[-wide * 0.72, high * 0.16], [0, high * 0.02], [wide * 0.74, high * 0.12]], inks, seed, { gap: 34, long: 24, wide: 7, lean: 0.9 }), ...ticks([[-wide * 0.6, high * 0.62], [wide * 0.62, high * 0.6]], inks, seed + 1, { gap: 40, long: 28, wide: 7, lean: 0.2 })],
+  };
+};
 const EYE: Point[] = [[-116, 8, 1], [-62, -44], [0, -64], [64, -44], [118, -6, 1], [62, 44], [0, 58], [-60, 46]];
 Object.assign(cuts, {
   eyewhite: { shape: EYE, ink: CREAM, under: PLUM, slip: [6, 11], rough: 8, ticks: [[-86, -46, -2.2], [-46, -74, -1.9], [0, -86, -1.57], [48, -74, -1.2], [90, -44, -0.9]].map(([x, y, turn]) => mark(x, y, turn, 26, 8, CREAM)) },
@@ -86,17 +101,13 @@ Object.assign(cuts, {
   ember: { shape: [[-13, -4, 1], [10, -7, 1], [14, 5, 1], [-9, 7, 1]], ink: GOLD, under: RED, slip: [2, 4], rough: 6 },
   ash: { shape: [[-15, -5, 1], [12, -8, 1], [17, 4, 1], [-8, 8, 1]], ink: CREAM, under: VIOLET, slip: [2, 4], rough: 6 },
   puff: { shape: disc(56, 9, 0.1, 737), ink: VIOLET, under: PLUM, slip: [-7, 7], rough: 13, ticks: [[-20, -24, -0.7], [10, -30, 0.2], [30, -2, 1.3], [-6, 8, 0.4]].map(([x, y, turn]) => mark(x, y, turn, 24, 7, PERI)) },
-  bundle: {
-    shape: BUNDLE, ink: PLUM, under: RED, slip: [-9, 9], rough: 13,
-    inlays: [{ shape: [[-92, 10], [-34, 26], [-30, 90], [-76, 76]], ink: VIOLET }, { shape: [[40, -40], [86, -10], [92, 40], [36, 24]], ink: TEAL }],
-    ticks: [...ticks([[-20, -60], [-70, -10], [-60, 60]], [PERI, RED], 741, { gap: 26, long: 24, wide: 7 }), ...ticks([[16, -58], [20, 10], [10, 80]], [PERI, STRAW], 742, { gap: 26, long: 24, wide: 7 })],
-  },
-  knot: { shape: [[-6, 16, 1], [-56, 6], [-74, -34, 1], [-22, -22], [-4, -40], [22, -24], [70, -42, 1], [60, 2], [8, 18, 1]], ink: PLUM, under: RED, slip: [-7, 6], rough: 8, ticks: [mark(-40, -12, 0.5, 26, 6, PERI), mark(40, -16, -0.5, 26, 6, PERI)] },
-  cloth: { shape: [[-190, 6, 1], [-60, -30], [0, -44, 1], [70, -28], [196, 0, 1], [70, 34], [4, 52, 1], [-64, 36]], ink: VIOLET, under: PLUM, slip: [-9, 10], rough: 13, ticks: [...ticks([[-150, 4], [150, 0]], [PERI, PLUM], 745, { gap: 34, long: 26, wide: 7 }), ...ticks([[-70, 24], [80, 22]], [PERI, STRAW], 746, { gap: 34, long: 26, wide: 7 })] },
-  /* The same bundle, in clean cloth, with somebody in it. */
+  /* What is handed down. Each of them had one of their own put on it. */
+  stone0: rock(132, 46, VIOLET, PLUM, PERI, [PLUM, PERI], 741), stone1: rock(118, 42, TEAL, PLUM, MINT, [PLUM, MINT], 743), stone2: rock(124, 47, BARK, PLUM, BROWN, [PLUM, BROWN], 745), stone3: rock(108, 41, PLUM, PERI, VIOLET, [VIOLET, PERI], 747), stone4: rock(96, 44, RED, PLUM, ORANGE, [PLUM, ORANGE], 749),
+  /* Somebody small, wrapped up, with room at the top for a face. */
   swaddle: {
-    shape: BUNDLE, ink: CREAM, under: ORANGE, slip: [-9, 9], rough: 13, inlays: [{ shape: [[-106, 20], [0, 34], [108, 4], [106, 40], [0, 68], [-100, 54]], ink: GOLD }],
-    ticks: [...ticks([[-60, -30], [-84, 30], [-40, 80]], [STRAW, ORANGE], 751, { gap: 26, long: 22, wide: 7 }), ...ticks([[64, -34], [84, 40], [40, 82]], [STRAW, ORANGE], 752, { gap: 26, long: 22, wide: 7 })],
+    shape: [[-104, -58], [-66, -96], [-14, -92], [34, -58], [96, -22], [128, 30], [112, 78], [56, 92], [-10, 80], [-72, 44], [-112, 0]], ink: CREAM, under: ORANGE, slip: [-8, 9], rough: 9,
+    inlays: [{ shape: [[-60, 50], [-6, 16], [40, -54, 1], [72, -38, 1], [34, 40], [-16, 82]], ink: GOLD }, { shape: [[52, 92], [96, 40], [122, 8, 1], [130, 36], [112, 80]], ink: STRAW }],
+    ticks: [...ticks([[-88, 6], [-50, 34], [-20, 8]], [STRAW, ORANGE], 751, { gap: 24, long: 20, wide: 6 }), ...ticks([[52, 62], [82, 20], [92, -8]], [STRAW, ORANGE], 752, { gap: 24, long: 22, wide: 6 }), ...ticks([[-26, 58], [18, 24], [48, -30]], [CREAM, ORANGE], 753, { gap: 24, long: 20, wide: 6 })],
   },
   house: { shape: [[-120, 0, 1], [-120, -150, 1], [-144, -150, 1], [0, -262, 1], [146, -146, 1], [120, -148, 1], [122, 0, 1]], ink: PLUM, under: VIOLET, slip: [-8, -6], rough: 13, ticks: [...ticks([[-110, -160], [0, -240], [110, -160]], [VIOLET, PERI], 755, { gap: 34, long: 28, wide: 7 }), ...ticks([[-90, -30], [90, -30]], [VIOLET], 756, { gap: 40, long: 26, wide: 7 })] },
   lit: { shape: [[-30, -36, 1], [31, -38, 1], [30, 36, 1], [-31, 34, 1]], ink: GOLD, under: RED, slip: [-5, 5], rough: 8, ticks: [mark(0, 0, 1.57, 74, 7, PLUM), mark(0, -4, 0, 62, 7, PLUM)] },
@@ -124,7 +135,9 @@ const RAGGED = Array.from({ length: 900 }, ((roll) => () => roll(-1, 1))(dice(61
 /** A shape torn round a point, `reach` out in each direction. Canvas pixels. */
 const torn = (x: number, y: number, reach: (turn: number) => number, px: number) => {
   const path = new Path2D();
-  RAGGED.forEach((stray, i) => { const turn = (i / RAGGED.length) * TAU; const r = Math.max(0, reach(turn)); const out = r + stray * Math.min(7 * px, r * 0.1); path.lineTo(x + Math.cos(turn) * out, y + Math.sin(turn) * out); });
+  /* About as many teeth to the inch, however big it is. */
+  const skip = Math.round(clamp((RAGGED.length * 9 * px) / (TAU * Math.max(1, reach(0))), 1, 30));
+  RAGGED.forEach((stray, i) => { if (i % skip) return; const turn = (i / RAGGED.length) * TAU; const r = Math.max(0, reach(turn)); const out = r + stray * Math.min(7 * px, r * 0.1); path.lineTo(x + Math.cos(turn) * out, y + Math.sin(turn) * out); });
   path.closePath();
   return path;
 };
@@ -189,9 +202,15 @@ export function room(frame: Frame, s: number) {
   /* The people at it, close enough to be cut off by the frame. */
   const size = tall ? 1.12 : 0.94;
   for (const [who, side, out, big, arm] of [[8, -1, 0.31, 0.8, 1], [5, 1, 0.31, 0.8, -1], [6, -1, 0.47, 1, 1], [2, 1, 0.47, 1, -1]] as const) {
-    const [hold, rest] = [[0.55, -2], [0.16, 0.24]] as const;
-    const stance: Stance = { arms: 0.2, bend: 0.3, left: arm < 0 ? hold : rest, right: arm > 0 ? hold : rest, nod: -side * mix(Math.sin(s * 1.4 + who) * 0.07, 0.17, seen) };
-    put(view, hang(place(side * out * W, floor + (big === 1 ? 60 : 10), 0, size * big), [...person(who, stance), { name: "cup", at: under(grip(arm, hold), place(0, 10, arm * 1.4)) }]));
+    const hold = reach(arm, [arm * 192, -424 + Math.sin(s * 1.1 + who) * 8], {}, { who, way: 1 });
+    const rest: Arm = [0.16, 0.24];
+    /* They talk, and then they do not, and look. */
+    const stance: Stance = {
+      arms: 0.2, bend: 0.3, left: arm < 0 ? hold : rest, right: arm > 0 ? hold : rest, nod: -side * mix(Math.sin(s * 1.4 + who) * 0.07, 0.17, seen),
+      look: [-side * mix(0.9, 0.6, seen), seen], voice: Math.max(0, Math.sin(s * 7 + who * 1.9)) * 0.8 * (1 - seen), mood: mix(0.8, -0.1, seen), shut: blink(s, who * 0.6),
+    };
+    const fist = grip(arm, hold, {}, who);
+    put(view, hang(place(side * out * W, floor + (big === 1 ? 60 : 10), 0, size * big), [...person(who, stance), { name: "cup", at: place(fist[4], fist[5] - 14, arm * 0.06) }]));
   }
   const shy = smooth(span(s, 4.6, 9.8));
   const shake = Math.sin(s * 34) * 2.2 * shy;
@@ -365,80 +384,129 @@ export function burn({ context, w, h, scale, W, H, middle }: Frame, p: number, n
 }
 
 /* ----------------------------------------------------------------- handed */
-/** The bundle, `up` of the way to being untied. */
-const bundle = (size: number, turn = 0): Bit[] => hang(place(0, 0, turn, size), [{ name: "knot", at: place(2, -82) }, { name: "bundle", at: place(0, 0) }]);
+/** How far up the pile each stone sits, and how it was put there. */
+const STACK = [[0, -44, -0.02], [-8, -126, 0.05], [10, -208, -0.05], [-10, -290, 0.06], [6, -370, -0.05]] as const;
+const HIGH = STACK.length;
+/** `count` stones, one on another, from the middle of the underside. The last
+ *  is `falls` above where it will land. They shift when it does. */
+const pile = (count: number, { falls = 0, shift = 0 } = {}): Bit[] => STACK.slice(0, count).map(([x, y, turn], i): Bit => (
+  { name: `stone${i}`, at: place(x + shift * i * 5, y - (i === count - 1 ? falls : 0), turn + shift * 0.035 * (i % 2 ? 1 : -1)) }));
+/** How big they are to somebody carrying them. */
+const BULK = 1.32;
 const LINE = [5, 0, 2, 7] as const;
-/** When each of them has it, and last when you do. */
-const HAD = [1.9, 4.3, 6.7, 9.1, 11.5] as const;
-const [REST, OUT, HOLD] = [[0.16, 0.24], [0.5, 0], [0.46, -1.35]] as const;
+/** When each of them gets under it, and last when you do. */
+const HAD = [-0.8, 2.6, 5.8, 9, 12.3] as const;
+/** How long after that it takes to be handed on, and to have one more put on
+ *  it. */
+const [GIVE, MORE] = [1, 1.05] as const;
+/** Down under it, and not all the way back. */
+const knock = (u: number) => (u <= 0 ? 0 : Math.exp(-u * 4.2) * Math.sin(u * 13));
 export function handed({ context, w, h, scale, W, H, tall, middle, lens, flood, put }: Frame, s: number) {
-  const size = tall ? 0.6 : 0.7;
-  const gap = tall ? 280 : clamp((W - 330) / 4, 230, 312);
-  const spot = (k: number) => (k - 2) * gap - (tall ? 0 : 62) - (k === 4 ? 44 : 0);
-  const floor = tall ? 250 : 300;
-  const load = (k: number) => (0.5 + k * 0.085) * (size / 0.6);
-  const of = (k: number, [x, y]: Pair): Pair => [spot(k) + x * size, floor + y * size];
-  const hand = (k: number, side: 1 | -1, arm: Pair): Pair => { const at = grip(side, arm); return of(k, [at[4], at[5]]); };
-  const belly = (k: number): Pair => between(hand(k, -1, HOLD), hand(k, 1, HOLD), 0.5);
-  const yours: Pair = [spot(4) + 134, floor - 92];
+  const size = tall ? 0.6 : 0.66;
+  const gap = tall ? 290 : clamp((W - 330) / 4, 230, 318);
+  const spot = (i: number) => (i - 2) * gap - (tall ? 0 : 46);
+  const floor = tall ? 250 : 312;
+  const last = HAD.length - 1;
+  const has = HAD.filter((when) => s >= when).length - 1;
+  /* The weight of it, for each of them, and how far they get under it. */
+  const load = (i: number, u: number) => {
+    const under_ = smooth(span(u, -0.3, 0.1)) * (1 - smooth(span(u, HAD[i + 1] - HAD[i] - 0.7, HAD[i + 1] - HAD[i])));
+    const extra = u > MORE ? 1 : 0;
+    const walk = smooth(span(u, 1.5, HAD[i + 1] - HAD[i] - 0.9));
+    const sunk = under_ * (62 + i * 17 + extra * 16) + (knock(u) * 34 + knock(u - MORE) * 46) * under_;
+    return { under_, walk, squat: Math.max(0, sunk) + (u > 0 ? (1 - under_) * 5 : 0) };
+  };
+  const walked = (i: number, u: number) => spot(i) + load(i, u).walk * gap * 0.3 * (i === last - 1 ? 0.6 : 1);
+  /* Where the underside of it is: on somebody's shoulders, or between two. */
+  const shoulders = (i: number): Pair => { const u = s - HAD[i]; const at = load(i, u); return [walked(i, u) + Math.sin(u * 5.2) * 5 * at.walk, floor + (-586 + at.squat) * size]; };
+  const crawl = [13.4, 14.5, 15.7].reduce((sum, from, i) => sum + smooth(span(s, from, from + 0.7)) * (62 - i * 17), 0);
+  const heave = [13.4, 14.5, 15.7].reduce((most, from) => Math.max(most, Math.sin(Math.PI * span(s, from, from + 0.75))), 0);
+  const youX = spot(last) + 96 + crawl;
+  const back: Pair = [youX - 128, floor - 44 + heave * -9];
+  const handing = has < last ? smooth(span(s, HAD[has + 1] - GIVE, HAD[has + 1])) : 0;
+  let base: Pair;
+  if (has >= last) base = back;
+  else if (has + 1 === last) { const from = shoulders(has); const p = span(s, HAD[last] - GIVE, HAD[last]); base = [mix(from[0], back[0], smooth(p)), mix(from[1], back[1], p ** 2.4) - Math.sin(p * Math.PI) * 26]; }
+  else { const [from, to] = [shoulders(has), shoulders(has + 1)]; base = handing > 0 ? [mix(from[0], to[0], handing), mix(from[1], to[1], handing) - Math.sin(handing * Math.PI) * 34] : from; }
+  const since = s - HAD[Math.max(0, has)];
+  const count = Math.min(HIGH, has >= last ? HIGH : has + 1 + (since > MORE - 0.55 ? 1 : 0));
+  const falls = has < last && since > MORE - 0.55 && since < MORE ? (1 - ((since - MORE + 0.55) / 0.55) ** 2) * 620 : 0;
+  const settled = smooth(span(s, HAD[last] - 0.05, HAD[last] + 0.3));
+  const thud = Math.max(0, ...HAD.slice(0, last).map((when) => 1 - Math.abs(s - when - MORE) * 6)) * 0.7 + Math.max(0, 1 - Math.abs(s - HAD[last] - 0.05) * 4.5);
 
-  /* Hand to hand to hand. */
-  let [bx, by] = [0, 0];
-  const k = HAD.filter((when) => s >= when).length - 1;
-  if (k >= 4) [bx, by] = yours;
-  else {
-    const u = s - (k < 0 ? HAD[0] - 2.4 : HAD[k]);
-    const start = k < 0 ? ([spot(-1) - 60, floor - 200] as const) : belly(k);
-    const give = k < 0 ? start : hand(k, 1, OUT);
-    const take = k === 3 ? ([spot(4) + 70, floor - 270] as const) : hand(k + 1, -1, OUT);
-    const land_ = k === 3 ? yours : belly(k + 1);
-    [bx, by] = between(between(between(start, give, smooth(span(u, 0.9, 1.4))), take, smooth(span(u, 1.4, 1.9))), land_, k === 3 ? span(u, 1.9, 2.4) ** 2 : smooth(span(u, 2, 2.4)));
-  }
-  const settled = smooth(span(s, 11.4, 12));
-  const thud = Math.max(0, 1 - Math.abs(s - 11.62) * 5);
-  const follow = clamp(mix(spot(0), spot(4), span(s, 1.5, 11.5)), spot(0) + 120, spot(4) - 60);
-  const near = smooth(span(s, 13, 16));
-  const eye: Eye = [mix(tall ? follow : 0, yours[0], near), mix(tall ? -90 : 0, yours[1], near) - thud * 7, mix(tall ? 1.3 : 1, 2.1, near)];
+  const follow = clamp(mix(spot(0), spot(4), span(s, 0.4, 12)), spot(0) + 120, spot(4) - 40);
+  const near = smooth(span(s, 12.8, 16.4));
+  const eye: Eye = [mix(tall ? follow : 0, back[0] + 40, near), mix(tall ? -110 : 0, back[1] - 122, near) - thud * 9, mix(tall ? 1.24 : 1, tall ? 1.7 : 1.5, near)];
   const view = lens(eye);
-
   flood(STRAW);
   /* A lifetime goes over for each of them. */
-  for (let i = 0; i < 4; i += 1) {
-    const u = (s - HAD[i] + 1) / 2.8;
+  for (let i = 0; i < last; i += 1) {
+    const u = (s - HAD[i] + 0.4) / 3;
     if (u <= 0 || u >= 1) continue;
-    const at = under(lens(eye, 0.5), place(mix(-W * 0.66, W * 0.66, u), -H * 0.08 - Math.sin(u * Math.PI) * (tall ? 330 : 220)));
-    tornDisc(context, at[4], at[5], 74 * scale, i % 2 ? CREAM : RED, i % 2 ? PERI : ORANGE, scale);
+    const at = under(lens(eye, 0.5), place(mix(-W * 0.66, W * 0.66, u), -H * 0.1 - Math.sin(u * Math.PI) * (tall ? 330 : 210)));
+    tornDisc(context, at[4], at[5], 74 * scale, i % 2 ? CREAM : GOLD, i % 2 ? PERI : ORANGE, scale);
   }
   land(context, w, h, under(view, place(0, floor - 26))[5], ORANGE, RED, scale * eye[2]);
 
-  LINE.forEach((who, i) => {
+  const width = 124 * size * BULK;
+  const heap = hang(place(base[0], base[1] + knock(since) * 6, Math.sin(s * 5.2) * 0.012 + knock(since - MORE) * 0.04, size * BULK), pile(count, { falls, shift: knock(since - MORE) }));
+  /* Those who have it, or are taking it, are in front of it. */
+  const busy = (i: number) => i === has || (i === has + 1 && handing > 0);
+  const stand = (i: number) => {
+    const who = LINE[i];
     const u = s - HAD[i];
-    const holds = smooth(span(u, -0.4, 0)) * (1 - smooth(span(u, 0.9, 1.4)));
-    const takes = smooth(span(u, -1.2, -0.6)) * (1 - smooth(span(u, -0.4, 0)));
-    const gives = smooth(span(u, 0.9, 1.4)) * (1 - smooth(span(u, 2, 2.8)));
-    const bend = holds + (takes + gives) * 0.4;
-    /* It is put down on them, and they go down a little with it. */
-    put(view, hang(place(spot(i), floor, Math.sin(s * 0.9 + i) * 0.01, size * (1 + bend * 0.02), size * (1 - bend * 0.03)), person(who, {
-      arms: 0.16, bend: 0.24, nod: bend * 0.2 * (u < 0.7 ? 0.3 : 1) + Math.sin(s * 0.8 + i * 2) * 0.03,
-      left: between(between(REST, OUT, takes), HOLD, holds), right: between(between(REST, OUT, gives), HOLD, holds),
+    const { under_, walk, squat } = load(i, u);
+    const x = walked(i, u);
+    const [given, takes] = [u > HAD[i + 1] - HAD[i], u < 0 && u > -GIVE - 0.2];
+    const held = { squat: squat + (takes ? smooth(span(u, -GIVE - 0.2, -0.3)) * 30 : 0), lean: under_ * Math.sin(u * 5.2) * 0.03 * walk + (given ? 0.05 : 0) };
+    /* Taking it, they get a hand to the near side of it first. */
+    const across = takes ? mix(0.7, 1, smooth(span(u, -0.5, 0))) : 1;
+    const near_ = (side: 1 | -1): Pair => [(base[0] + (side < 0 ? mix(0.6, -1, takes ? smooth(span(u, -0.6, 0)) : 1) : across) * width - x) / size, (base[1] - floor) / size - 58];
+    const hold = (side: 1 | -1, much: number, rest: Arm): Arm => {
+      if (much <= 0.01) return rest;
+      const [lift, crook, , closed] = reach(side, near_(side), held, { who, way: 1 });
+      return [mix(rest[0], lift, much), mix(rest[1], crook, much), 0, closed && much > 0.7];
+    };
+    const [left, right] = i === has && handing > 0 ? [1 - smooth(span(handing, 0, 0.5)), 1 - smooth(span(handing, 0.7, 1))]
+      : takes ? [smooth(span(u, -GIVE - 0.2, -GIVE + 0.2)), smooth(span(u, -0.5, -0.05))] : [u >= 0 && !given ? 1 : 0, u >= 0 && !given ? 1 : 0];
+    const spent = given ? smooth(span(u - (HAD[i + 1] - HAD[i]), 0, 1.2)) : 0;
+    /* And a hand stays out, after it. */
+    const after: Arm = [mix(0.16, 0.62, spent * (1 - smooth(span(u, 6.6, 9)) * 0.6)), 0.12, 0];
+    const strain = u >= -0.2 && !given ? 0.55 + i * 0.08 + 0.4 * Math.max(0, knock(u), knock(u - MORE)) : 0;
+    put(view, hang(place(x, floor, 0, size), person(who, {
+      ...held, arms: 0.16, bend: 0.22, step: Math.sin(u * 5.2) * 0.5 * under_ * (walk > 0.02 && walk < 0.98 ? 1 : 0),
+      left: hold(-1, left, [0.16, 0.22]), right: hold(1, right, given ? after : [0.16, 0.22]),
+      nod: under_ * 0.05 + spent * 0.14 + Math.sin(s * 0.8 + i * 2) * 0.02, strain: clamp(strain),
+      look: given ? [0.9, 0.4] : u < 0 ? [-0.9, -0.2] : [0.3, 0.8], shut: given ? 0.34 : 0, mood: given ? -0.7 : mix(0.5, -0.8, smooth(span(u, -3, -0.4))),
     })));
-  });
-  const waits = smooth(span(s, 8.6, 9.6)) * (1 - settled);
-  put(view, along(spot(4), floor + 18, { t: s, look: [mix(-0.8, -0.3, settled), mix(-0.8, 0.5, settled)], shut: Math.max(blink(s, 0.2), settled * 0.4), mood: mix(0.4, -0.9, settled) + waits * 0.3, up: mix(0.9, 0.05, settled) + waits * 0.3 }, { facing: -1, gap: mix(44, 52, settled), sink: settled + thud * 0.5, size: 1 }));
-  /* It knocks the dust up. */
-  const dust = span(s, 11.5, 12.5);
-  if (dust > 0 && dust < 1) put(view, [-3, -2, -1, 1, 2, 3].map((i): Bit => ({ name: "ash", at: place(yours[0] + i * (34 + dust ** 0.5 * 54), floor + 14 - Math.sin(dust * Math.PI) * (76 - Math.abs(i) * 14), i + dust * 3, 1.3 * (1 - dust)) })));
-  put(view, hang(place(bx, by + Math.sin(s * 1.4) * 3 * settled), bundle(load(clamp(k, 0, 4)), Math.sin(s * 1.3) * 0.05)));
+    /* It comes off them in drops. */
+    if (u > 0.2 && !given) put(view, [0, 1, 2].map((k): Bit => { const v = (u * 1.3 + k * 0.33) % 1; const side = k % 2 ? 1 : -1; return { name: "drop", at: place(x + side * (74 + v * 52) * size, floor + (-690 + held.squat - Math.sin(v * Math.PI) * 60 + v * 60) * size, side * (0.8 + v), 0.62 * (1 - v)) }; }));
+  };
+  LINE.forEach((_, i) => { if (!busy(i)) stand(i); });
+  if (has < last) put(view, heap);
+  LINE.forEach((_, i) => { if (busy(i)) stand(i); });
 
-  /* It comes untied, a corner at a time, and the inside of the cloth is a
-     night. */
-  const [ox, oy] = under(view, place(...yours)).slice(4);
-  const corners = [0, 1, 2, 3].map((i) => smooth(span(s, 15.1 + i * 0.3, 17.1 + i * 0.04)));
-  if (corners[0] <= 0) return;
-  const D = Math.hypot(w, h) * 7;
-  const reach = (turn: number) => corners.reduce((most, g, i) => { const off = turn + 2.2 - i * 1.571; return Math.max(most, g ** 2.6 * D * Math.max(0, Math.cos(Math.atan2(Math.sin(off), Math.cos(off)) * 1.9)) ** 0.9); }, 0);
+  const waits = smooth(span(s, 8.4, 9.6)) * (1 - settled);
+  const press = settled * (1 - heave * 0.4);
+  put(view, along(youX, floor + 18, { t: s, look: [mix(-0.9, 0.4, settled), mix(-0.7, 0.3, settled)], shut: Math.max(blink(s, 0.2), settled * (0.34 + heave * 0.4)), mood: mix(0.4, -0.95, settled) - waits * 0.5, up: mix(0.9, 0.02, settled) }, { gap: mix(44, 50, press) - heave * 8, sink: press + knock(s - HAD[last]) * 0.4, stride: s * 7, ripple: heave * 0.35 }));
+  if (has >= last) {
+    put(view, heap);
+    /* It knocks the dust up, and again each time you pull. */
+    for (const from of [HAD[last], 13.5, 14.6, 15.8]) {
+      const dust = span(s, from, from + 0.9);
+      if (dust > 0 && dust < 1) put(view, [-3, -2, -1, 1, 2, 3].map((i): Bit => ({ name: "ash", at: place(back[0] + i * (40 + dust ** 0.5 * 54), floor + 20 - Math.sin(dust * Math.PI) * (70 - Math.abs(i) * 14) * (from === HAD[last] ? 1.2 : 0.5), i + dust * 3, 1.2 * (1 - dust)) })));
+    }
+  }
+  /* One of the stones comes down over all of it. */
+  const over = span(s, 16.3, 18);
+  if (over <= 0) return;
+  const [ox, oy] = under(middle, place(mix(W * 0.1, 0, over), mix(-H * 0.5 - 220, 0, smooth(over)))).slice(4);
+  const roll = over * 2.4;
+  const far = (180 + smooth(over) * Math.hypot(W, H) * 0.82) * scale;
+  /* Seven flat sides. */
+  const sides = (turn: number) => { const a = ((((turn + roll) % 0.8976) + 0.8976) % 0.8976) - 0.4488; return (far * 0.9) / Math.cos(a); };
   context.setTransform(1, 0, 0, 1, 0, 0);
-  for (const [colour, off] of [[PLUM, 22], [RED, 10], [TEAL, 0]] as const) { context.fillStyle = colour; context.fill(torn(ox, oy, (turn) => reach(turn) + off * scale, scale)); }
+  for (const [colour, off] of [[PLUM, 26], [MINT, 12], [TEAL, 0]] as const) { context.fillStyle = colour; context.fill(torn(ox, oy, (turn) => sides(turn) + off * scale, scale)); }
 }
 
 /* ----------------------------------------------------------------- mother */
@@ -481,13 +549,15 @@ export function mother({ context, w, h, scale, W, H, tall, lens, flood, put }: F
       if (come < 0.01) continue;
       const at = place(side * (out * W + (1 - come) * 620), floor + y + (1 - come) * 90, -side * (0.14 + Math.sin(s * 1.6 + who) * 0.03), big);
       const point = tall && big > 1.2 ? undefined : ([mix(0.5, tall ? 1.42 : 1.12, come), -0.5 + Math.sin(s * 3 + who) * 0.12] as const);
-      put(view, hang(at, person(who, { arms: 0.2, bend: 0.3, nod: -side * 0.2, left: side > 0 ? point : undefined, right: side < 0 ? point : undefined })));
+      put(view, hang(at, person(who, { arms: 0.2, bend: 0.3, nod: -side * 0.2, look: [-side * 0.9, 0.9], voice: Math.max(0, Math.sin(s * 5 + who * 2)) * 0.7, shut: blink(s, who * 0.7), left: side > 0 ? point : undefined, right: side < 0 ? point : undefined })));
     }
   };
+  /* It has not gone anywhere. Nobody mentions it. */
+  put(view, hang(place(mx - 222 * size, floor + 16, 0.12 + rock * 0.3, 0.8 * size * Math.min(1, pop((s - 0.1) * 0.8))), pile(HIGH)));
   if (tall) visitors();
   put(view, hang(cradle, [
-    ...body, ...hang(place(6, 6, -0.12 + rock * 0.8, 0.92 * breath), [
-      { name: "swaddle", at: place(0, 0) }, ...hang(place(-22, -30, 0.1, 0.62), face({ t: s, look: [-0.7, -0.4], shut: Math.max(blink(s, 2.6), smooth(span(s, 9, 11))), mood: 0.9, up: 0.9 })),
+    ...body, ...hang(place(8, 10, -0.06 + rock * 0.8, 0.96 * breath), [
+      { name: "swaddle", at: place(0, 0) }, ...hang(place(-52, -34, -0.1, 0.6), face({ t: s, look: [-0.7, -0.4], shut: Math.max(blink(s, 2.6), smooth(span(s, 9, 11))), mood: 0.9, up: 0.9 })),
     ]), ...head,
   ]));
   if (!tall) visitors();
@@ -498,65 +568,76 @@ export function mother({ context, w, h, scale, W, H, tall, lens, flood, put }: F
 
 /* ----------------------------------------------------------------- hearth */
 /** From the first word to the last seed, in seconds. */
-export const HEARTH = 22;
+export const HEARTH = 25;
+/** When she has the weight of it, and when it is on the ground. */
+export const [TAKEN, SET] = [2.4, 3.8] as const;
 const PLACE = 148;
-/** Where each seed comes to rest, and how tall what comes out of it gets. */
-const SEEDS = [[-112, 34, 0.62], [46, 50, 0.34], [214, 54, 0.3], [420, 36, 0.66]] as const;
+/** Where each seed is, and how tall what comes out of it gets. */
+const SEEDS = [[-150, 34, 0.62], [30, 62, 0.32], [262, 70, 0.28], [610, 36, 0.66]] as const;
 /** What grows where the fire was. `age` is seconds since the seeds opened. */
 export const sprouts = (age: number, bloom: number, ground: number, wind: number): Bit[] => SEEDS.flatMap(([x, y, size], i) => (
   age - i * 0.4 <= 0 ? [] : hang(place(x, ground + y - 4), wattle((age - i * 0.4) * 0.42, { joints: 3, bend: i % 2 ? 0.1 : -0.1, seed: 130 + i, size: size * mix(0.5, 1, smooth(age / 14)), pace: 0.5, bloom, wind: wind + i, first: 0 }))
 ));
+const PEBBLE = 0.48;
+/** Tied under you: from the hook, each stone's middle. And round a fire. */
+const TIED = [[-56, 557, 0.06], [2, 514, -0.04], [58, 556, -0.08], [-6, 474, 0.09], [6, 436, -0.06]] as const;
+const RINGED = [[-112, 28, -0.1], [-58, 66, 0.05], [118, 34, 0.1], [58, 70, -0.06], [2, 6, 0.02]] as const;
+/** The cord they hang by, the same red as the thought. */
+const CORD: readonly Pair[] = [[-4, 400], [-40, 440], [-58, 500], [-116, 540], [-108, 580], [0, 586], [112, 582], [118, 540], [64, 500], [44, 436], [-4, 400], [-30, 452], [40, 500], [-20, 540], [-30, 584]];
+/** What you have been holding up, from the hook. `loose` undoes the cord. */
+export const tied = (loose: number): Bit[] => [
+  ...TIED.map(([x, y, turn], i): Bit => ({ name: `stone${i}`, at: place(x, y, turn, PEBBLE) })),
+  ...yarn(CORD.slice(0, Math.max(1, Math.ceil(CORD.length * (1 - loose)))), 0.6),
+];
+/** The stones where they end up: a ring, with the fire in it. `q` is seconds
+ *  since the telling began. Those behind the fire, or those in front. */
+export const ring = (q: number, hook: number, ground: number, front: boolean): Bit[] => RINGED.flatMap(([x, y, turn], i): Bit[] => {
+  if (q < SET || front !== y > 30) return [];
+  const [tx, ty, was] = TIED[i];
+  /* The top one comes off first. */
+  const u = smooth(span(q, SET + 0.25 + (4 - i) * 0.24, SET + 1.35 + (4 - i) * 0.24));
+  const [ax, ay] = [tx, hook + ty + 10];
+  return [{ name: `stone${i}`, at: place(mix(ax, PLACE + x, u), mix(ay, ground + y - 8, u) - Math.sin(u * Math.PI) * (12 + i * 5), mix(was, turn, u) + Math.sin(u * Math.PI) * 0.5, PEBBLE) }];
+});
 /**
  * Beside the cocoon, while it is told. `q` is seconds since it began, `gap`
- * where the eyes look out, `lap` where she can put something down, `ground`
- * the ground.
+ * where the eyes look out, `lap` where she keeps the thread, `hook` what you
+ * hang from.
  */
-export function hearth({ put }: Frame, view: Place, q: number, s: number, gap: Pair, lap: Pair, ground: number, spent: number) {
+export function hearth({ put }: Frame, view: Place, q: number, s: number, gap: Pair, lap: Pair, hook: number, ground: number, spent: number) {
+  /* Under where the stones were, all along. */
+  SEEDS.forEach(([x, y], i) => {
+    const here = Math.min(1, pop(q - SET - 0.4 - i * 0.2));
+    const crack = Math.min(1.1, pop(q - 19.2 - i * 0.4));
+    const small = 0.42 * here * (1 - smooth(span(q, 23 + i * 0.3, 25 + i * 0.3)));
+    if (small > 0.01) put(view, hang(place(x, ground + y - 12, 0.5 + i * 1.3 + Math.sin(s * 22) * 0.05 * smooth(span(q, 17.6, 19)) * (crack > 0 ? 0 : 1), small), [
+      { name: "seedL", at: place(-crack * 9, 0, -crack * 0.42) }, { name: "seedR", at: place(crack * 9, 0, crack * 0.42) },
+    ]));
+  });
+  put(view, ring(q, hook, ground, false));
   /* A fire, but one you can sit next to. */
-  const lit = Math.min(1.05, pop((q - 0.6) * 0.8)) * mix(1, 0, smooth(span(q, 17, 23)));
-  if (lit > 0.02 || q > 0) {
-    const logs = Math.min(1, pop(q - 0.1)) * (1 - spent);
-    if (logs > 0.02) put(view, hang(place(PLACE, ground + 34, 0, logs), [{ name: "twig", at: place(-62, 6, 1.42, 1.9, 0.82) }, { name: "twig", at: place(62, 10, -1.4, 1.9, 0.82) }]));
-    if (lit > 0.02) put(view, hang(place(PLACE, ground + 36), [[-26, 0.3, 0.9, "flameA"], [28, 0.34, 1.7, "flameA"], [2, 0.32, 0.2, "flameB"]].map(([x, size, phase, name]): Bit => (
-      { name: name as string, at: place(x as number, 0, Math.sin(s * 3 + (phase as number)) * 0.08, (size as number) * lit * 1.1, (size as number) * lit * (0.94 + 0.14 * Math.sin(s * 8 + (phase as number) * 3))) }))));
-    if (lit > 0.3) put(view, flakes.slice(0, 7).map(({ x, y, fast }, i): Bit => { const u = (y + s * 0.24 * fast) % 1; return { name: "ember", at: place(PLACE + x * 50 + Math.sin(s * 2 + i) * 12, ground - 40 - u * 230, i + s, lit * 0.62 * (1 - u)) }; }));
-  }
+  const lit = Math.min(1.05, pop((q - 6.1) * 0.8)) * (1 - smooth(span(q, 20, 26)));
+  const logs = Math.min(1, pop(q - 5.7)) * (1 - spent);
+  if (logs > 0.02) put(view, hang(place(PLACE, ground + 38, 0, logs), [{ name: "twig", at: place(-56, 6, 1.42, 1.7, 0.74) }, { name: "twig", at: place(56, 10, -1.4, 1.7, 0.74) }]));
+  if (lit > 0.02) put(view, hang(place(PLACE, ground + 40), [[-26, 0.3, 0.9, "flameA"], [28, 0.34, 1.7, "flameA"], [2, 0.32, 0.2, "flameB"]].map(([x, size, phase, name]): Bit => (
+    { name: name as string, at: place(x as number, 0, Math.sin(s * 3 + (phase as number)) * 0.08, (size as number) * lit * 1.1, (size as number) * lit * (0.94 + 0.14 * Math.sin(s * 8 + (phase as number) * 3))) }))));
+  if (lit > 0.3) put(view, flakes.slice(0, 7).map(({ x, y, fast }, i): Bit => { const u = (y + s * 0.24 * fast) % 1; return { name: "ember", at: place(PLACE + x * 50 + Math.sin(s * 2 + i) * 12, ground - 40 - u * 230, i + s, lit * 0.62 * (1 - u)) }; }));
+  put(view, ring(q, hook, ground, true));
   /* The knot comes out through the gap, and she winds it up. */
-  const out = smooth(span(q, 2.6, 5));
-  const wound = smooth(span(q, 5.4, 11.6));
-  const kept = 1 - smooth(span(q, 22.6, 24));
-  if (out > 0 && kept > 0) {
-    const heart: Pair = [-196, -96];
-    const at = (u: number): Pair => { const [x, y] = tangle(u, s, 118, 96); return between(gap, [heart[0] + x, heart[1] + y], smooth(u * 9)); };
-    const [from, to] = [wound, out];
-    if (wound < 1) {
-      const loops = Array.from({ length: 101 }, (_, i) => at(mix(from, to, i / 100)));
-      if (wound > 0) {
-        /* Over the fire, from where it has got to, into her hands. */
-        const [a, b] = [loops[0], lap];
-        put(view, yarn(Array.from({ length: 25 }, (_, i): Pair => { const v = i / 24; return [mix(a[0], b[0], v), mix(a[1], b[1], v) - Math.sin(v * Math.PI) * 60 + Math.sin(v * 9 - s * 5) * 5]; }), 0.62));
-      }
-      put(view, yarn(loops, 0.7));
+  const out = smooth(span(q, 7.2, 9.6));
+  const wound = smooth(span(q, 10, 16.6));
+  const kept = 1 - smooth(span(q, 25.4, 27));
+  if (out <= 0 || kept <= 0) return;
+  const heart: Pair = [-196, -96];
+  const at = (u: number): Pair => { const [x, y] = tangle(u, s, 118, 96); return between(gap, [heart[0] + x, heart[1] + y], smooth(u * 9)); };
+  if (wound < 1) {
+    const loops = Array.from({ length: 101 }, (_, i) => at(mix(wound, out, i / 100)));
+    if (wound > 0) {
+      /* Over the fire, from where it has got to, into her hands. */
+      const [a, b] = [loops[0], lap];
+      put(view, yarn(Array.from({ length: 25 }, (_, i): Pair => { const v = i / 24; return [mix(a[0], b[0], v), mix(a[1], b[1], v) - Math.sin(v * Math.PI) * 60 + Math.sin(v * 9 - s * 5) * 5]; }), 0.62));
     }
-    if (wound > 0.01) put(view, [{ name: "ball", at: place(lap[0], lap[1], wound * 16, 0.62 * Math.sqrt(wound) * kept) }]);
+    put(view, yarn(loops, 0.7));
   }
-  /* Then the bundle, put down. */
-  const down = smooth(span(q, 11.2, 12.4));
-  if (down > 0) {
-    const [bx, by] = [mix(-20, 22, down), mix(70, ground + 6, down ** 2)];
-    const untied = smooth(span(q, 12.9, 13.9));
-    const away = 1 - smooth(span(q, 18, 20));
-    if (untied > 0 && away > 0) put(view, [{ name: "cloth", at: place(bx + 6, by + 36, 0, 0.62 * untied, 0.62 * untied * away) }]);
-    if (untied < 1) put(view, hang(place(bx, by), hang(place(0, 40, 0, 1 + untied * 0.2, 1 - untied), hang(place(0, -40), bundle(0.56)))));
-    SEEDS.forEach(([x, y], i) => {
-      const u = smooth(span(q, 13.5 + i * 0.22, 14.9 + i * 0.22));
-      if (u <= 0) return;
-      const crack = Math.min(1.1, pop(q - 16.6 - i * 0.4));
-      const small = 0.4 * (1 - smooth(span(q, 20 + i * 0.3, 22.5 + i * 0.3)));
-      if (small < 0.01) return;
-      put(view, hang(place(mix(bx - 30 + i * 22, x, u), mix(by + 26, ground + y - 12, u) - Math.sin(u * Math.PI) * 90, u * 5 + i, small), [
-        { name: "seedL", at: place(-crack * 9, 0, -crack * 0.42) }, { name: "seedR", at: place(crack * 9, 0, crack * 0.42) },
-      ]));
-    });
-  }
+  if (wound > 0.01) put(view, [{ name: "ball", at: place(lap[0], lap[1], wound * 16, 0.62 * Math.sqrt(wound) * kept) }]);
 }

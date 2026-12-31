@@ -1,30 +1,35 @@
 /**
- * The film. "Open up.", about three and a half minutes, in cut paper.
+ * The film. "Open up.", about four minutes, in cut paper.
  *
  *   morning   A caterpillar walks out along a wattle branch and looks at us.
- *   passed    Everyone goes by, too close and too busy. They drop paperwork.
+ *   passed    Everyone goes by, too close and too busy. They drop long words.
  *   room, noise, fire, handed, mother
  *             What it has been through. These are in carried.ts.
  *   alone     It is wound in the paperwork, and hangs there. It rains.
  *   someone   One person stops, sits down on the ground, and listens to it all.
  *   open      It comes out. It has the same face. It has wings.
  *   yourself  So does everyone else, each their own.
+ *   understood
+ *             Hello, in everyone's own words, over a shared mat; and a long
+ *             word turned over until it is plain. In understood.ts.
  *   circle    They take hands. The doctor is one of them, and closes the ring.
  *
  * It is paced like breathing: things move on the second, then rest. Every way
  * from one shot to the next is a different thing paper can do: a coat too
  * close to the lens, a door, the black of an eye, a tangle pulled tight into
- * a horizon, a page burning through, a bundle untied, a night scribbled out,
+ * a horizon, a page burning through, a stone come down, a night scribbled out,
  * colour spreading on a heartbeat, a spot on a wing that opens, banners let
- * down, a paper chain unfolded.
+ * down, a mat woven over everything, a paper chain unfolded.
  *
  * `film` is a function of time and nothing else, so any frame can be drawn on
  * its own. Units: about 1000 x 760 always fits.
  */
-import { bird, butterfly, cockatoo, grip, monarch, person, pop, wattle, type Stance } from "./cast";
-import { burn, door, fire, handed, HEARTH, hearth, mother, noise, room, sprouts, type Frame } from "./carried";
+import { bird, butterfly, cockatoo, monarch, pop, wattle } from "./cast";
+import { burn, door, fire, handed, HEARTH, hearth, mother, noise, ring, room, SET, sprouts, TAKEN, tied, type Frame } from "./carried";
 import { CREAM, GOLD, MINT, ORANGE, PERI, PLUM, RED, TEAL, VIOLET } from "./ink";
+import { grip, person, type Stance } from "./people";
 import { clamp, hang, lay, mix, place, smooth, span, under, type Art, type Bit, type Place } from "./puppet";
+import { understood, weave } from "./understood";
 import { circle, land, listening, petals, rain, RING, scribble, sheet, tornDisc } from "./scenery";
 import { aloft, answered, blink, butterflyOf, caterpillar, cocoon, flutterDown, freed, LENGTH, PEEP, type Face, type Spot } from "./you";
 
@@ -43,7 +48,7 @@ export interface Look { x: number; y: number }
 
 /** When each shot begins, in seconds. */
 export const AT = {
-  morning: 0, passed: 11, room: 23.2, noise: 38.5, fire: 54, handed: 77, mother: 94, alone: 111, someone: 125.8, open: 167.8, yourself: 181.3, circle: 193.8, words: 213.3, end: 221,
+  morning: 0, passed: 11, room: 23.2, noise: 38.5, fire: 54, handed: 77, mother: 95, alone: 112, someone: 126.8, open: 171.8, yourself: 185.3, understood: 196.9, circle: 224.1, words: 243.6, end: 251.3,
 } as const;
 
 /** What the film says, and when. Short lines, then the headline. */
@@ -57,16 +62,20 @@ export const LINES: ReadonlyArray<readonly [from: number, to: number, line: stri
   [67.8, 73.6, "You still smell the smoke."],
   [79.4, 84.6, "Some of it was handed to you,"],
   [86, 91.2, "from before you were born."],
-  [96.8, 102.2, "Everyone asks after the baby."],
-  [104.4, 108.6, "And who holds you?"],
-  [118, 123.4, "So you keep it in."],
-  [132.6, 137.8, "Then someone sits down and listens."],
-  [139.6, 145, "You tell it your own way."],
-  [146.8, 151.6, "They stay for all of it."],
-  [153, 158.6, "Wattle seed opens after fire."],
-  [172.4, 177.8, "And you open up,"],
-  [185.2, 191.2, "as yourself."],
-  [202.6, 209.4, "Nobody was meant to carry it alone."],
+  [97.8, 103, "Everyone asks after the baby."],
+  [105, 109.2, "And who holds you?"],
+  [119, 124.4, "So you keep it in."],
+  [132.8, 138, "Then someone sits down and listens."],
+  [139.2, 143.4, "They help you put it down."],
+  [145, 149.6, "You tell it your own way."],
+  [151, 155, "They stay for all of it."],
+  [156.2, 161.4, "Wattle seed opens after fire."],
+  [172.6, 177.8, "And you open up,"],
+  [186, 191.6, "as yourself."],
+  [199.4, 204.8, "Hello comes in every language."],
+  [207, 212.4, "Long words get turned over."],
+  [217.6, 222.4, "Quiet is an answer too."],
+  [229, 235.8, "Nobody was meant to carry it alone."],
 ];
 
 const TAU = Math.PI * 2;
@@ -160,9 +169,9 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
       const pace = 0.86;
       const x = away * ((2 * 0.42 * 290 * size) / pace);
       const swing = Math.sin(((s - when) / pace) * Math.PI);
-      const walk: Stance = { arms: 0.16, bend: 0.22, step: swing * 1.05, left: [0.12 + swing * 0.12, 0.3], right: [0.12 - swing * 0.12, 0.3] };
+      const walk: Stance = { arms: 0.16, bend: 0.22, step: swing * 1.05, left: [0.12 + swing * 0.12, 0.3, 0, hand < 0], right: [0.12 - swing * 0.12, 0.3, 0, hand > 0], look: [0.9, -0.2], mood: 0.15, shut: blink(s, who) };
       const at = place(x, floor + 4 - Math.abs(Math.cos(((s - when) / pace) * Math.PI)) * 9 * size, 0, size * way, size);
-      put(view, hang(at, [...person(who, walk), { name: "clip", at: under(grip(hand as 1 | -1, hand < 0 ? walk.left! : walk.right!), place(0, 40, 0.1)) }]));
+      put(view, hang(at, [...person(who, walk), { name: "clip", at: under(grip(hand as 1 | -1, hand < 0 ? walk.left! : walk.right!, {}, who), place(0, 40, 0.1)) }]));
       const pull = 1 - Math.abs(s - when) / 1.9;
       if (pull > strongest) { strongest = pull; gaze = [clamp(x / 260, -1, 1), -0.95]; }
     }
@@ -174,8 +183,8 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
       return [94 - i * 45 - rise * 0.32, floor - 32 - rise - (i === 0 ? 24 * (1 - low * 0.7) : 0), hope * Math.max(0, 3 - i) * -0.1];
     });
     put(view, caterpillar(spots, { t: s, look: gaze, shut: Math.max(blink(s, 2), low * 0.3), mood: mix(0.7, -0.85, smooth(span(s, 3, 9.4))), up: mix(1, 0.15, low) + hope * 0.3 }, { ripple: hope * 0.6, stride: s * 9 }));
-    /* What they were carrying comes down on you. */
-    for (const [i, [when, x, name]] of ([[3, -70, "formA"], [5.2, -190, "formB"], [7.4, 6, "formC"], [9.4, -120, "formA"]] as const).entries()) {
+    /* What they said comes down on you. */
+    for (const [i, [when, x, name]] of ([[3, -60, "term0"], [5.2, -170, "term1"], [7.4, 10, "term2"], [9.4, -90, "term3"]] as const).entries()) {
       const u = (s - when) / 2.1;
       if (u <= 0) continue;
       const fallen = smooth(clamp(u));
@@ -207,8 +216,8 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
       [0, 0, 6, 1.5], [6.6, 0, 6, 1.5], [12.6, tall ? 60 : 130, tall ? -60 : 24, 0.6], [18, tall ? 60 : 130, tall ? -60 : 24, 0.62], [25, 120, 16, tall ? 0.92 : 0.98], [27.4, 140, 16, 1.02], [31.6, 130, 0, 1.12], [34.8, 60, 0, 1.02],
     ]);
     /* It listens too: over to her hands, and down to what is in the ground. */
-    const lean = track(q, [[4, 120, 16, 0.98], [8, 20, -6, 1.06], [11, 110, 60, 1.12], [13.6, 112, 186, 1.52], [18.4, 112, 180, 1.56], [21.8, 120, 16, 0.98]]);
-    const eye = q > 4 && q < 21.8 && !tall ? lean : q > 4 && q < 21.8 ? ([lean[0], lean[1], lean[2] * 0.94] as const) : stood;
+    const lean = track(q, [[0, 120, 16, 0.98], [2.4, 96, 130, 1.32], [6.6, 120, 124, 1.34], [9.4, 40, -2, 1.06], [15, 110, 40, 1.12], [18, 112, 186, 1.5], [21.6, 112, 180, 1.56], [HEARTH - 0.2, 120, 16, 0.98]]);
+    const eye = q > 0 && q < HEARTH - 0.2 ? ([lean[0], lean[1], lean[2] * (tall ? 0.94 : 1)] as const) : stood;
     const view = lens(eye);
     const near = Math.hypot(view[0], view[1]) / scale;
     const px = scale * near;
@@ -253,7 +262,7 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
     }
 
     /* It stops raining round the fire first. */
-    const warm = 330 * smooth(span(q, 0.8, 4));
+    const warm = 330 * smooth(span(q, 6, 9.4));
     const outside = (x: number, y: number) => Math.hypot(x / near + eye[0] - 60, y / near + eye[1]) > Math.max(reached, warm);
     const wet = smooth(span(s, 1.5, 4)) * mix(1, 0.45, smooth(span(s, 24, 28)));
     put(middle, rain(s, W, H, wet, outside));
@@ -270,11 +279,15 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
     const swayed = Math.sin(s * 0.95) * mix(0.05, 0.012, smooth(span(s, 24, 27)));
     const heart = HEART.reduce((sum, [when]) => sum + pulse(z - when), 0) + (z > 32.8 ? pulse((z - 33.2) % 1.8) * 0.7 : 0);
     const glance: readonly [number, number] = q > 0
-      ? [mix(mix(0, 0.9, trusts), -0.8, smooth(span(q, 3, 3.8)) * (1 - smooth(span(q, 6, 7)))), mix(0.7, 0.25, smooth(span(q, 20, 22)))]
+      ? [mix(mix(0, 0.9, trusts), -0.8, smooth(span(q, 7.4, 8.2)) * (1 - smooth(span(q, 10.4, 11.4)))), mix(0.7, 0.25, smooth(span(q, 23, 25)))]
       : [Math.sin(clamp(s - 2.4, 0, 6.28)) * 0.9, mix(-0.5, 0.8, lonely)];
     const peep = Math.max(1 - smooth(span(s, 9.2, 10.4)), trusts);
-    const own = cocoon({ wound: clamp(wound, 0, 7), peep, look: { t: s, look: glance, shut: Math.max(blink(s, 1), lonely * 0.55 * (1 - trusts)), mood: mix(mix(-0.8, -0.2, smooth(span(q, 6, 16))), 0.4, heard), up: 0 } });
-    put(view, hang(place(0, HOOK, swayed, 1 + heart * 0.045, 1 + heart * 0.03), [{ name: "thread", at: place(0, 0, 0, 1, 0.3) }, ...own]));
+    const own = cocoon({ wound: clamp(wound, 0, 7), peep, look: { t: s, look: glance, shut: Math.max(blink(s, 1), lonely * 0.55 * (1 - trusts)), mood: mix(mix(-0.8, -0.2, smooth(span(q, 3, 18))), 0.4, heard), up: 0 } });
+    /* It hangs lower than it should, until she has the weight of it. */
+    const eased = q < TAKEN ? 0 : 1 - Math.exp(-(q - TAKEN) * 2.2) * Math.cos((q - TAKEN) * 7);
+    const heavy = 1 - eased;
+    put(view, hang(place(0, HOOK + heavy * 12, swayed, 1 + heart * 0.045, (1 + heart * 0.03) * (1 + heavy * 0.012)), [{ name: "thread", at: place(0, 0, 0, 1, 0.3) }, ...own]));
+    if (q < SET) put(view, hang(place(0, HOOK + mix(12, 10, smooth(span(q, TAKEN, SET))), swayed * (1 - smooth(span(q, 1, TAKEN)))), tied(smooth(span(q, TAKEN, SET)))));
 
     /* She is walking home like everyone else. Then she stops. */
     const start = 13.4;
@@ -290,14 +303,16 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
       const swing = Math.sin(steps * Math.PI) * going;
       const looks = smooth(span(s, stop - 0.2, stop + 0.8)) * -0.1 + Math.max(0, Math.sin(q * 1.1)) ** 4 * 0.09 * smooth(span(q, 2, 4));
       const at = place(x, GROUND + Math.abs(Math.cos(steps * Math.PI)) * -5 * going, 0, HER);
+      const takes = smooth(span(q, 1.1, TAKEN - 0.2)) * (1 - smooth(span(q, SET + 0.1, SET + 1.2)));
+      const hears = { shut: blink(s, 2.2), mood: mix(0.35, 0.9, smooth(span(z, 28, 32))), strain: takes * 0.4 * smooth(span(q, TAKEN - 0.4, TAKEN)), look: [-0.9, takes > 0.3 ? 0.8 : -0.1] as const };
       const bits = down > 0
-        ? listening(s, down, reach, looks)
-        : person(9, { arms: 0.2, bend: 0.25, step: swing * -1.05, nod: looks, left: [0.2 + swing * 0.2, 0.3], right: [0.2 - swing * 0.2, 0.3] });
+        ? listening(s, down, reach, looks, hears, { to: [(66 - SIT) / HER, -16 / HER], much: takes })
+        : person(9, { shut: blink(s, 2.2), mood: 0.5, look: [s < stop - 1.4 ? -0.4 : -0.9, 0], arms: 0.2, bend: 0.25, step: swing * -1.05, nod: looks, left: [0.2 + swing * 0.2, 0.3], right: [0.2 - swing * 0.2, 0.3] });
       put(view, hang(at, bits));
     }
     if (q > 0) {
-      hearth(frame, view, q, s, [0, HOOK + PEEP], [SIT - 10, GROUND - 74], GROUND, smooth(span(z, 26, 31)));
-      put(view, sprouts(q - 17.4, smooth(span(z, 31, 34)), GROUND, s * 0.8));
+      hearth(frame, view, q, s, [0, HOOK + PEEP], [SIT - 10, GROUND - 74], HOOK, GROUND, smooth(span(z, 26, 31)));
+      put(view, sprouts(q - 20, smooth(span(z, 31, 34)), GROUND, s * 0.8));
     }
   };
 
@@ -310,9 +325,9 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
     land(context, w, h, under(view, place(0, GROUND - 34))[5], TEAL, PLUM, scale * near);
     put(middle, petals(s + AT.open - AT.alone, W, H, 0.9, () => true));
     branch(view, HOOK - 54, 9, s + 2.6, (s + AT.open - AT.alone) * 0.8, 60);
-    put(view, hang(place(mix(SIT, tall ? 330 : 500, smooth(span(s, 2, 7))), GROUND, 0, HER), listening(s, 1, 0, -0.1)));
-
-    put(view, sprouts(s + AT.open - AT.alone - TOLD - 17.4, 1, GROUND, (s + AT.open - AT.alone) * 0.8));
+    put(view, hang(place(mix(SIT, tall ? 330 : 500, smooth(span(s, 2, 7))), GROUND, 0, HER), listening(s, 1, 0, -0.1, { shut: blink(s, 2.2), look: [-0.9, -0.6], mood: 1 })));
+    for (const front of [false, true]) put(view, ring(99, HOOK, GROUND, front));
+    put(view, sprouts(s + AT.open - AT.alone - TOLD - 20, 1, GROUND, (s + AT.open - AT.alone) * 0.8));
 
     /* The sheets come away by themselves, and are butterflies. */
     const peel = s * 1.15;
@@ -343,8 +358,6 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
   const THREE: ReadonlyArray<readonly [who: number, ink: string, slip: string]> = [[4, PERI, VIOLET], [0, ORANGE, RED], [3, VIOLET, PERI]];
   const yourself = (s: number) => {
     flood(GOLD);
-    const fold = smooth(span(s, 11, 12.5));
-    const px = scale;
     const cells = THREE.map(([who, ink, slip], i) => {
       const drop = pop((s + 0.1 - [0.7, 0, 1.4][i]) * 0.62);
       const gone = 1 - Math.min(1.04, drop);
@@ -353,11 +366,9 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
         : { x: -W / 2 + (i * W) / 3, y: -H / 2 - gone * H * 1.08, w: W / 3, h: H };
       return { who, ink, slip, ...cell, cx: tall ? cell.x + W / 2 : cell.x + W / 6 };
     });
-    const pinch = (x: number) => x * mix(1, 0.05, fold);
-    const thin = mix(1, 0.05, fold);
     for (const { ink, slip, x, y, w: cw, h: ch } of cells) {
       for (const [colour, off] of [[slip, 12], [ink, 0]] as const) {
-        const path = sheet(w / 2 + (pinch(x) + off) * scale, h / 2 + (y - (tall ? 0 : 20) + off) * scale, cw * thin * scale, (ch + (tall ? 0 : 40)) * scale, px, Math.round(ch + cw));
+        const path = sheet(w / 2 + (x + off) * scale, h / 2 + (y - (tall ? 0 : 20) + off) * scale, cw * scale, (ch + (tall ? 0 : 40)) * scale, scale, Math.round(ch + cw));
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.fillStyle = colour;
         context.fill(path);
@@ -377,11 +388,11 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
       return ([-1, 1] as const).flatMap((side) => [0.5, 0].map((late, k): Bit => ({
         name: "lorywing", at: under(place(side * 54, -500, 0, -side, 1), place(0, 0, mix(-2.5, -0.28 - k * 0.62, u) + beat * 0.16, 1.12 - k * 0.16)) })));
     };
-    cells.forEach(({ cx, y, h: ch }, i) => put(middle, hang(place(pinch(cx), floor(y, ch), 0, size * thin, size), back(i))));
+    cells.forEach(({ cx, y, h: ch }, i) => put(middle, hang(place(cx, floor(y, ch), 0, size), back(i))));
     cells.forEach(({ who, cx, y, h: ch }, i) => {
       const u = spread[i];
       const arms = mix(0.2, i === 1 ? 1.25 : 1.1, u);
-      put(middle, hang(place(pinch(cx), floor(y, ch), 0, size * thin, size), person(who, { arms: arms + Math.sin(s * 1.1 + i) * 0.03, bend: mix(0.3, 0.12, u), nod: Math.sin(s * 0.8 + i * 2) * 0.05 })));
+      put(middle, hang(place(cx, floor(y, ch), 0, size), person(who, { arms: arms + Math.sin(s * 1.1 + i) * 0.03, bend: mix(0.3, 0.12, u), nod: Math.sin(s * 0.8 + i * 2) * 0.05, shut: blink(s, i * 1.4) })));
     });
   };
 
@@ -451,8 +462,9 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
   else if (t < AT.alone + 0.05) mother(frame, t - AT.mother);
   else if (t < AT.open) alone(t - AT.alone);
   else if (t < AT.yourself + 0.4) open(t - AT.open);
-  else if (t < AT.circle) yourself(t - AT.yourself - 0.4);
-  else together(t - AT.circle);
+  else if (t < AT.understood + 2.4) yourself(t - AT.yourself - 0.4);
+  else if (t > AT.circle - 1) together(Math.max(0, t - AT.circle));
+  if (t > AT.understood && t <= AT.circle - 1) understood(frame, t - AT.understood);
 
   const crossing = span(t, AT.passed, AT.passed + 1.8);
   if (crossing > 0 && crossing < 1) coats(crossing);
@@ -460,6 +472,8 @@ export function film(context: CanvasRenderingContext2D, t: number, stage: Stage,
   if (swung > 0 && swung < 1) door(frame, span(t, AT.room - 1.1, AT.room) * 0.5 + span(t, AT.room, AT.room + 1.3) * 0.5);
   const burning = span(t, AT.handed - 2.9, AT.handed);
   if (burning > 0 && burning < 1) burn(frame, burning, () => handed(frame, t - AT.handed));
+  const unwoven = span(t, AT.circle - 1, AT.circle + 1.4);
+  if (unwoven > 0 && unwoven < 1) weave(frame, 1, unwoven);
   /* The night scribbled out. It lifts off the same way it went on. */
   const dark = span(t, AT.alone - 2.6, AT.alone) + span(t, AT.alone, AT.alone + 2.4);
   if (dark > 0 && dark < 2) scribble(context, art, dark, W, H, middle);

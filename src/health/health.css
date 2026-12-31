@@ -652,7 +652,8 @@ html:not(.live) :is(#match, #visit) {
 
 @media (max-aspect-ratio: 1 / 1) {
   .live .frame {
-    grid-template: 37svh minmax(0, 1fr) / minmax(0, 1fr);
+    /* Never less than a question and its two answers need. */
+    grid-template: max(37svh, 15.5rem) minmax(0, 1fr) / minmax(0, 1fr);
   }
 
   .live .say {
@@ -664,14 +665,40 @@ html:not(.live) :is(#match, #visit) {
     margin-top: 0;
   }
 
+  .choices {
+    margin-top: clamp(0.875rem, 2.6svh, 3rem);
+  }
+
   .live .picture {
     margin: 0;
   }
 }
 
+/* A phone held upright. Its browser's bars take their share, so the words leave
+   more of what is left to the picture. */
+@media (max-aspect-ratio: 1 / 1) and (max-width: 759px) {
+  .headline,
+  .cinema .headline {
+    --size: clamp(3.25rem, min(19vw, 11.2svh), 7rem);
+    margin-top: clamp(0.75rem, 3.4svh, 4rem);
+  }
+
+  .what {
+    margin-top: clamp(0.625rem, 2.4svh, 3rem);
+  }
+
+  .press {
+    margin-top: clamp(0.375rem, 1.8svh, 2.5rem);
+  }
+
+  .also {
+    margin-top: clamp(0rem, 1svh, 1.5rem);
+  }
+}
+
 /* Upright and wide enough: the line and the button stand beside the headline,
    and the picture takes the height they give back. */
-@media (max-aspect-ratio: 1 / 1) and (min-width: 600px) {
+@media (max-aspect-ratio: 1 / 1) and (min-width: 760px) {
   .words {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -699,9 +726,13 @@ html:not(.live) :is(#match, #visit) {
 
 /* A phone on its side. */
 @media (max-height: 480px) and (min-aspect-ratio: 1 / 1) {
+  .open .words {
+    padding-top: calc(var(--top) + var(--mark) + 0.75rem);
+  }
+
   .headline,
   .cinema .headline {
-    --size: clamp(3.25rem, 21vh, 6rem);
+    --size: clamp(2.5rem, 16svh, 6rem);
   }
 
   .what {
@@ -717,8 +748,50 @@ html:not(.live) :is(#match, #visit) {
   }
 
   .leaf {
-    height: 4em;
+    width: 11.6em;
+    height: 3.8em;
+    margin-top: 0.5rem;
     padding: 0.2em 0 0;
+  }
+
+  .also {
+    margin-top: 0;
+  }
+
+  .small {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .huge {
+    --size: clamp(1.75rem, 10vh, 2.75rem);
+  }
+
+  .copy {
+    font-size: 0.9375rem;
+  }
+
+  .live #visit .say > * {
+    margin-top: 12vh;
+  }
+
+  .choices {
+    flex-wrap: nowrap;
+    margin-top: 0.875rem;
+  }
+
+  .choice {
+    width: 18vw;
+    height: 4em;
+    font-size: 0.9375rem;
+  }
+}
+
+/* iPhones on iOS 15 cannot clip. Without this, every line that is waiting its
+   turn shows at once. */
+@supports not (overflow: clip) {
+  :is(.line, .what, .also, .caption, .told, .word, .still .act, .live .frame, .live #end .open) {
+    overflow: hidden;
   }
 }
 

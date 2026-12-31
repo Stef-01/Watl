@@ -11,6 +11,9 @@ export const CREAM = "#fff3d6";
 export const ORANGE = "#f06004";
 export const PERI = "#8284c4";
 export const VIOLET = "#7a58be";
-/** Skin, with cream, straw and gold. */
+/** Skin, and the last two are wood as well. */
+export const PEACH = "#f6c19b";
+export const SAND = "#e8b07a";
+export const TAN = "#c98650";
 export const BROWN = "#a05c33";
 export const BARK = "#5e3322";

@@ -7,8 +7,8 @@
  */
 import { DUR, EASE } from "../motion/tokens";
 import { AT, film, LINES, type Stage } from "./film";
-import type { Art } from "./puppet";
-import { gather, get, reduced, restOf, speak, split } from "./words";
+import { wanted, type Art } from "./puppet";
+import { gather, get, knife, needs, reduced, restOf, SHEETS, speak, split } from "./words";
 
 const canvas = get<HTMLCanvasElement>(".screen");
 const context = canvas.getContext("2d")!;
@@ -37,7 +37,8 @@ function fit() {
     words: { x: box.left * density, y: box.top * density, w: box.width * density, h: box.height * density },
   };
 }
-const barOf = (w: number, h: number) => Math.max(76, h * (h > w ? 0.12 : 0.105));
+/** Room for two lines of caption; on a phone on its side, no more than that. */
+const barOf = (w: number, h: number) => (h > w ? Math.max(76, h * 0.12) : Math.max(52, h * 0.105));
 const sharp = () => Math.min(stage.w / 1000, (stage.h - stage.bar * 2) / 760);
 
 /* -------------------------------------------------------------- captions */
@@ -69,7 +70,7 @@ const label = () => {
   root.dataset.film = ended ? "over" : "on";
   root.dataset.bars = t > LIFTED ? "open" : "shut";
 };
-const show = () => { if (ready) film(context, t, stage, { art, look }); };
+const show = () => { if (ready) { wanted.clear(); film(context, t, stage, { art, look }); } };
 
 function finish() {
   ended = true;
@@ -88,18 +89,21 @@ again.addEventListener("click", () => {
 });
 canvas.addEventListener("click", () => { if (!ended) play.click(); });
 
-let [last, heavy, running] = [0, 0, false];
+let [last, heavy, spent, running] = [0, 0, 0, false];
 function begin(now: number) { running = true; last = now; frame(now); }
 function frame(now: number) {
   const gap = (now - last) / 1000;
-  const step = Math.min(gap, 0.05);
+  const step = Math.min(gap, 0.12);
   last = now;
   if (playing) t += step;
   say(LINES.find(([from, to]) => t >= from && t < to)?.[2] ?? "");
   if ((t > LIFTED) !== (root.dataset.bars === "open")) label();
   if (!ended && t >= AT.words) finish();
-  /* A screen that cannot keep up gets fewer pixels, not fewer frames. */
-  heavy = Math.max(0, heavy + (gap > 0.034 && gap < 0.4 ? 1 : -0.5));
+  /* A screen that cannot keep up gets fewer pixels, not fewer frames. One held to
+     thirty, to save a battery, is keeping up. */
+  const slow = gap - (knife.spent - spent) / 1000;
+  spent = knife.spent;
+  heavy = Math.max(0, heavy + (slow > 0.04 && gap < 0.4 ? 1 : -0.5));
   if (heavy > 14 && finest > 1) { finest = Math.max(1, finest - 0.5); heavy = 0; fit(); }
   const ease = 1 - Math.exp(-step * 3);
   look.x += (target.x - look.x) * ease;
@@ -108,23 +112,42 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 
+/* -------------------------------------------------------------- cutting */
+/** What the film is made of from one second to another, in order. */
+function* sheets(from: number, to: number, step: number) {
+  for (let s = from; s <= to; s += step) yield* needs((scrap, none) => film(scrap, s, stage, { art: none, look }));
+}
+let turn = 0;
+let cutAt = 0;
+/** Cuts the whole film, a little ahead of where it has got to. */
+async function cut() {
+  const mine = ++turn;
+  cutAt = sharp();
+  await gather(art, cutAt, (function* () { yield* sheets(t, AT.end, 1); yield* SHEETS; })(), 8, () => mine !== turn);
+}
+
 let recut = 0;
 window.addEventListener("resize", () => {
   if (!ready) return;
   fit();
   show();
   window.clearTimeout(recut);
-  recut = window.setTimeout(async () => { await gather(art, sharp()); show(); }, 240);
+  recut = window.setTimeout(async () => { if (sharp() !== cutAt) await cut(); show(); }, 240);
 });
 
 async function start() {
   split(get(".headline"));
   await Promise.all([document.fonts.load('400 100px "Newsreader Variable"'), document.fonts.load('500 20px "Inter Variable"')]).catch(() => null);
   fit();
-  await gather(art, sharp());
+  /* Held still, the words need not wait for the picture. */
+  if (reduced) finish();
+  /* Only enough to begin with. The rest is cut while it plays. */
+  await gather(art, sharp(), [...sheets(t, reduced ? t : t + 4, 0.5)]);
   ready = true;
   label();
-  if (reduced) { finish(); show(); return; }
+  show();
+  void cut();
+  if (reduced) return;
   requestAnimationFrame(begin);
   window.addEventListener("pointermove", ({ clientX, clientY }) => {
     target.x = (clientX / window.innerWidth) * 2 - 1;

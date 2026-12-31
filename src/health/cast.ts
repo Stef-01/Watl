@@ -7,7 +7,7 @@
 import { swing } from "./croc";
 import { BARK, BROWN, CREAM, GOLD, MINT, ORANGE, PERI, PLUM, RED, STRAW, TEAL, VIOLET } from "./ink";
 import { dice, ticks, type Cut, type Point, type Tick } from "./paper";
-import { clamp, hang, mix, place, under, type Bit, type Place } from "./puppet";
+import { clamp, mix, place, under, type Bit, type Place } from "./puppet";
 
 const TAU = Math.PI * 2;
 /** Marks down a shape from x,y. */
@@ -79,248 +79,6 @@ export function wattle(t: number, { joints = 7, bend = 0.12, seed = 1, pace = 0.
   return [...twigs, ...leaves, ...poms];
 }
 
-/* ------------------------------------------------------------- the people */
-/* Feet on 0,0; 800 tall. Three parts, so they can be turned over one at a
-   time: a head from the neck, a top from the shoulders, legs from the hip. */
-const NECK = -604;
-const HIP = -322;
-const HEAD: Point[] = [[-24, 44, 1], [-22, -4, 1], [-58, -26], [-80, -78], [-76, -138], [-44, -184], [8, -192], [58, -170], [80, -114], [72, -52], [36, -8], [23, -2, 1], [28, 44, 1]];
-const face = (skin: string, slip: string, line: string, extra: Partial<Cut> = {}): Cut => ({
-  shape: HEAD, ink: skin, under: slip, slip: [-8, 6], rough: 8, ...extra,
-  ticks: [mark(4, -76, 1.35, 22, 7, line), mark(-14, -40, 0.42, 24, 7, line), mark(14, -40, -0.42, 24, 7, line), ...(extra.ticks ?? [])],
-  dots: [...(extra.dots ?? []), ...[-32, 34].flatMap((x) => [{ x, y: -100, r: 15, ink: CREAM }, { x: x + 3, y: -98, r: 8.5, ink: PLUM }])],
-});
-const TOP: Point[] = [[-34, -4], [-92, 18], [-118, 60], [-104, 170], [-112, 300, 1], [0, 308], [110, 300, 1], [102, 170], [118, 62], [90, 18], [36, -4], [0, 14]];
-const top = (ink: string, slip: string, inks: readonly string[], seed: number, extra: Partial<Cut> = {}): Cut => ({
-  shape: TOP, ink, under: slip, slip: [-10, 7], rough: 13,
-  ticks: [...down(-62, 60, 220, inks, seed, -6, 38, 26, 7), ...down(-8, 70, 210, inks, seed + 1, 0, 38, 26, 7), ...down(56, 56, 220, inks, seed + 2, 6, 38, 26, 7)], ...extra,
-});
-const SLEEVE: Point[] = [[-30, -22], [-36, 50], [-28, 158, 1], [28, 158, 1], [36, 50], [30, -22], [0, -34]];
-const sleeve = (ink: string, slip: string, inks: readonly string[], seed: number): Cut => ({ shape: SLEEVE, ink, under: slip, slip: [-8, 4], rough: 8, ticks: down(0, 10, 130, inks, seed, 0, 34, 24, 6) });
-const HAND: Point[] = [[-19, -14, 1], [-22, 70], [-18, 118], [-40, 134], [-34, 150], [-14, 146], [-16, 188], [2, 196], [22, 186], [28, 140], [20, 76], [19, -14, 1]];
-const hand = (skin: string, slip: string, line: string): Cut => ({ shape: HAND, ink: skin, under: slip, slip: [-6, 5], rough: 8, ticks: down(0, 14, 90, [line], 7, 0, 36, 18, 5) });
-const LEG: Point[] = [[-46, -14], [-50, 120], [-38, 262, 1], [30, 262, 1], [46, 110], [44, -14]];
-const leg = (ink: string, slip: string, inks: readonly string[], seed: number): Cut => ({ shape: LEG, ink, under: slip, slip: [-9, 5], rough: 8, ticks: down(-4, 20, 220, inks, seed, 0, 38, 26, 6) });
-const shoe = (ink: string, slip: string): Cut => ({ shape: [[-36, -14, 1], [-40, 22], [-36, 48, 1], [78, 48, 1], [66, 18], [26, 2], [24, -14, 1]], ink, under: slip, slip: [-5, 7], rough: 8, ticks: [mark(24, 26, 0.2, 26, 6, STRAW)] });
-const SKIRT: Point[] = [[-82, -26, 1], [-112, 80], [-168, 236, 1], [-90, 254], [0, 244], [90, 258], [166, 236, 1], [112, 80], [82, -26, 1]];
-const skirt = (ink: string, slip: string, inks: readonly string[], seed: number, extra: Partial<Cut> = {}): Cut => ({
-  shape: SKIRT, ink, under: slip, slip: [-10, 9], rough: 13,
-  ticks: [...down(-50, 14, 200, inks, seed, -60), ...down(0, 20, 200, inks, seed + 1), ...down(50, 14, 200, inks, seed + 2, 60)], ...extra,
-});
-const curls = (reach: number, puffs: number, squash: number, seed: number): Point[] => {
-  const roll = dice(seed);
-  return Array.from({ length: puffs * 2 }, (_, i) => {
-    const r = (i % 2 ? 0.88 : 1.05) * reach * roll(0.95, 1.06);
-    return [Math.cos((i / (puffs * 2)) * TAU) * r, -112 + Math.sin((i / (puffs * 2)) * TAU) * r * squash];
-  });
-};
-const scatter = (inks: readonly string[], seed: number, reach: number, n: number, y = -112): Tick[] => {
-  const roll = dice(seed);
-  return Array.from({ length: n }, (_, i) => {
-    const [a, r] = [i * 2.4, reach * Math.sqrt((i + 0.6) / n)];
-    return mark(Math.cos(a) * r, y + Math.sin(a) * r, a + 1.2, roll(16, 28), 6.5, inks[i % inks.length]);
-  });
-};
-
-/* An elder: silver curls, and a dress in black, red and yellow. */
-Object.assign(cuts, {
-  p0back: { shape: curls(116, 11, 0.98, 21), ink: CREAM, under: PERI, slip: [-8, 7], rough: 13, ticks: scatter([PERI, STRAW], 22, 100, 26) },
-  p0head: face(BARK, RED, BROWN, { dots: [{ x: -84, y: -58, r: 10, ink: GOLD }, { x: 82, y: -54, r: 10, ink: GOLD }] }),
-  p0fore: { shape: [[-92, -120], [-86, -178], [-40, -218], [14, -224], [66, -200], [92, -146], [84, -122], [50, -160], [8, -168], [-34, -158], [-70, -128]], ink: CREAM, under: PERI, slip: [-5, -8], rough: 8, ticks: ticks([[-74, -156], [0, -194], [72, -156]], [PERI, STRAW], 23, { gap: 24, long: 18, wide: 6 }) },
-  p0top: top(PLUM, RED, [VIOLET, RED], 24, { dots: [{ x: 0, y: 204, r: 58, ink: GOLD }] }),
-  p0arm: sleeve(PLUM, RED, [VIOLET, RED], 27),
-  p0hand: hand(BARK, RED, BROWN),
-  p0skirt: skirt(RED, GOLD, [GOLD, STRAW, PLUM], 28),
-  p0foot: shoe(BARK, GOLD),
-});
-/* A stockman under a wide straw hat. */
-Object.assign(cuts, {
-  p1head: face(BROWN, PLUM, BARK, { inlays: [{ shape: [[-82, -74], [-54, -62], [-20, -58], [0, -66], [22, -58], [54, -60], [78, -72], [70, -34], [34, 6], [-4, 14], [-52, -8]], ink: PLUM }], ticks: [mark(-12, -34, 0.42, 26, 7, CREAM), mark(16, -34, -0.42, 26, 7, CREAM)] }),
-  p1fore: { shape: [[-168, -130, 1], [-120, -150], [-76, -156], [-68, -232], [-30, -254], [6, -236], [44, -254], [74, -226], [80, -156], [126, -152], [172, -136, 1], [120, -122], [0, -128], [-116, -118]], ink: STRAW, under: RED, slip: [-5, 9], rough: 8, inlays: [{ shape: [[-78, -172, 1], [0, -166], [82, -174, 1], [82, -150, 1], [0, -144], [-80, -150, 1]], ink: PLUM }], ticks: [...ticks([[-140, -136], [0, -138], [140, -140]], [GOLD, ORANGE], 31, { gap: 32, long: 24, wide: 6, stray: 3 }), ...ticks([[-44, -212], [46, -212]], [GOLD, ORANGE], 32, { gap: 26, long: 20, wide: 6 })] },
-  p1top: top(TEAL, MINT, [MINT, STRAW], 33, { inlays: [{ shape: [[-34, 0, 1], [0, 86, 1], [36, 0, 1], [0, 16]], ink: BROWN }] }),
-  p1arm: sleeve(TEAL, MINT, [MINT, STRAW], 36),
-  p1hand: hand(BROWN, PLUM, BARK),
-  p1leg: leg(PERI, PLUM, [VIOLET, CREAM], 37),
-  p1foot: shoe(RED, PLUM),
-});
-/* A woman in a mint hijab and a long violet dress. */
-Object.assign(cuts, {
-  p2back: { shape: [[-108, -110], [-92, -184], [-30, -224], [44, -218], [100, -164], [106, -80], [128, 20], [104, 74, 1], [0, 92], [-108, 72, 1], [-126, 10]], ink: MINT, under: PLUM, slip: [-8, 7], rough: 13, ticks: [...down(-92, -90, 140, [TEAL, CREAM], 41, -8), ...down(92, -90, 140, [TEAL, CREAM], 42, 14)] },
-  p2head: face(STRAW, ORANGE, ORANGE, { dots: [{ x: -48, y: -66, r: 11, ink: ORANGE }, { x: 50, y: -66, r: 11, ink: ORANGE }] }),
-  p2fore: { shape: [[-86, -60], [-94, -140], [-50, -204], [14, -214], [70, -188], [94, -126], [84, -50], [66, -104], [40, -150], [0, -164], [-44, -148], [-68, -102]], ink: MINT, under: TEAL, slip: [4, -8], rough: 8, ticks: ticks([[-78, -110], [-40, -174], [20, -186], [74, -134]], [TEAL, CREAM], 43, { gap: 26, long: 20, wide: 6 }) },
-  p2top: top(VIOLET, PLUM, [PERI, GOLD], 44),
-  p2arm: sleeve(VIOLET, PLUM, [PERI, GOLD], 47),
-  p2hand: hand(STRAW, ORANGE, ORANGE),
-  p2skirt: skirt(VIOLET, PLUM, [PERI, GOLD, PERI], 48),
-  p2foot: shoe(MINT, PLUM),
-});
-/* Long red hair, a gold jumper, and wheels. */
-Object.assign(cuts, {
-  p3back: { shape: [[-104, -104], [-86, -188], [-20, -226], [56, -212], [104, -150], [112, -40], [132, 80], [96, 118, 1], [60, 80], [0, 70], [-70, 84], [-104, 120, 1], [-134, 60], [-116, -30]], ink: ORANGE, under: RED, slip: [-9, 6], rough: 13, ticks: [...down(-98, -90, 180, [RED, STRAW], 51, -8), ...down(98, -90, 180, [RED, STRAW], 52, 14)] },
-  p3head: face(CREAM, ORANGE, RED, { dots: [{ x: -48, y: -66, r: 12, ink: ORANGE }, { x: 50, y: -66, r: 12, ink: ORANGE }] }),
-  p3fore: { shape: [[-88, -86], [-90, -160], [-40, -212], [20, -216], [74, -184], [92, -110], [70, -132], [30, -166], [-6, -172], [-50, -136]], ink: ORANGE, under: RED, slip: [-4, -8], rough: 8, ticks: ticks([[-74, -130], [-30, -190], [30, -194], [78, -138]], [RED, STRAW], 53, { gap: 24, long: 20, wide: 6 }) },
-  p3top: top(GOLD, RED, [CREAM, RED, STRAW], 54),
-  p3arm: sleeve(GOLD, RED, [CREAM, RED], 57),
-  p3hand: hand(CREAM, ORANGE, RED),
-  p3seat: { shape: [[-128, -70, 1], [-104, -78, 1], [-96, 34], [70, 44], [134, 60, 1], [124, 92, 1], [-118, 84, 1]], ink: RED, under: PLUM, slip: [-6, 8], rough: 8, ticks: ticks([[-90, 62], [100, 70]], [STRAW, GOLD], 58, { gap: 34, long: 24, wide: 6 }) },
-  p3lap: { shape: [[-90, -30], [-96, 40], [40, 44], [70, 60], [74, 236, 1], [134, 236, 1], [138, 20], [106, -24], [0, -34]], ink: TEAL, under: MINT, slip: [-8, -7], rough: 13, ticks: [...ticks([[-70, 6], [90, 10]], [MINT, STRAW], 59, { gap: 36, long: 26, wide: 6 }), ...down(108, 60, 150, [MINT, STRAW], 60)] },
-  p3wheel: {
-    shape: Array.from({ length: 20 }, (_, i): Point => [Math.cos((i / 20) * TAU) * 134, Math.sin((i / 20) * TAU) * 134]), ink: MINT, under: RED, slip: [-7, 8], rough: 8,
-    inlays: [{ shape: Array.from({ length: 18 }, (_, i): Point => [Math.cos((i / 18) * TAU) * 106, Math.sin((i / 18) * TAU) * 106]), ink: PLUM }],
-    ticks: Array.from({ length: 10 }, (_, i) => mark(Math.cos((i / 10) * TAU) * 60, Math.sin((i / 10) * TAU) * 60, (i / 10) * TAU, 82, 6, STRAW)), dots: [{ x: 0, y: 0, r: 17, ink: GOLD }],
-  },
-  p3foot: shoe(RED, PLUM),
-});
-/* Two puffs of hair, an orange tee, mint shorts. */
-Object.assign(cuts, {
-  p4back: { shape: curls(66, 8, 1, 61).map(([x, y]): Point => [x, y + 112]), ink: PLUM, under: VIOLET, slip: [-7, 6], rough: 13, ticks: scatter([VIOLET, PERI], 62, 52, 12, 0) },
-  p4head: face(BROWN, RED, BARK),
-  p4fore: { shape: [[-84, -104], [-80, -168], [-36, -208], [16, -212], [64, -188], [84, -128], [60, -156], [10, -172], [-40, -162]], ink: PLUM, under: VIOLET, slip: [-4, -8], rough: 8, ticks: ticks([[-68, -146], [0, -194], [68, -154]], [VIOLET, PERI], 63, { gap: 22, long: 18, wide: 6 }) },
-  p4top: top(ORANGE, RED, [STRAW, CREAM], 64, { inlays: [{ shape: [[-108, 120, 1], [104, 112, 1], [102, 158, 1], [-106, 166, 1]], ink: STRAW }, { shape: [[-108, 206, 1], [104, 200, 1], [106, 244, 1], [-108, 250, 1]], ink: STRAW }] }),
-  p4arm: sleeve(ORANGE, RED, [STRAW, CREAM], 67),
-  p4hand: hand(BROWN, RED, BARK),
-  p4leg: { ...leg(MINT, TEAL, [TEAL, CREAM], 68), inlays: [{ shape: [[-50, 128, 1], [46, 122, 1], [32, 264, 1], [-38, 264, 1]], ink: BROWN }] },
-  p4foot: shoe(GOLD, RED),
-});
-/* A grandfather: white moustache, orange cardigan, glasses. */
-Object.assign(cuts, {
-  p5head: face(CREAM, RED, RED, {
-    inlays: [{ shape: [[-56, -52], [-26, -68], [4, -60], [34, -68], [62, -52], [40, -38], [4, -46], [-34, -38]], ink: PERI }],
-    ticks: [mark(-86, -120, 1.4, 30, 9, PERI), mark(-82, -90, 1.5, 24, 9, PERI), mark(82, -118, 1.7, 30, 9, PERI), mark(78, -88, 1.6, 24, 9, PERI)],
-    dots: [{ x: -52, y: -72, r: 11, ink: ORANGE }, { x: 54, y: -72, r: 11, ink: ORANGE }, { x: -32, y: -100, r: 27, ink: TEAL }, { x: 36, y: -100, r: 27, ink: TEAL }, { x: -32, y: -100, r: 21, ink: CREAM }, { x: 36, y: -100, r: 21, ink: CREAM }],
-  }),
-  p5top: top(RED, ORANGE, [ORANGE, STRAW], 74, { inlays: [{ shape: [[-34, 0, 1], [-10, 304, 1], [22, 304, 1], [36, 0, 1], [0, 16]], ink: STRAW }], dots: [{ x: 36, y: 120, r: 9, ink: PLUM }, { x: 34, y: 190, r: 9, ink: PLUM }, { x: 32, y: 258, r: 9, ink: PLUM }] }),
-  p5arm: sleeve(RED, ORANGE, [ORANGE, STRAW], 77),
-  p5hand: hand(CREAM, RED, RED),
-  p5leg: leg(TEAL, MINT, [MINT, STRAW], 78),
-  p5foot: shoe(BROWN, STRAW),
-});
-/* A gold turban, a dark beard, a cream kurta. */
-Object.assign(cuts, {
-  p6head: face(BROWN, PLUM, BARK, { inlays: [{ shape: [[-86, -90], [-60, -66], [-22, -58], [2, -66], [26, -58], [60, -66], [82, -92], [84, -20], [44, 34], [0, 52], [-52, 26], [-86, -30]], ink: PLUM }], ticks: [mark(-12, -36, 0.42, 26, 7, CREAM), mark(16, -36, -0.42, 26, 7, CREAM), ...down(-44, -30, 50, [VIOLET], 81), ...down(48, -30, 50, [VIOLET], 82)] }),
-  p6fore: { shape: [[-96, -118], [-108, -172], [-76, -230], [-8, -258], [66, -240], [108, -180], [96, -116], [44, -150], [4, -166], [-44, -146]], ink: GOLD, under: RED, slip: [-6, -9], rough: 13, ticks: [...ticks([[-88, -146], [-20, -200], [60, -234]], [RED, CREAM], 83, { gap: 28, long: 26, wide: 7 }), ...ticks([[88, -146], [30, -188], [-50, -228]], [RED, CREAM], 84, { gap: 28, long: 26, wide: 7 })] },
-  p6top: top(CREAM, PERI, [PERI, STRAW], 85),
-  p6arm: sleeve(CREAM, PERI, [PERI, STRAW], 88),
-  p6hand: hand(BROWN, PLUM, BARK),
-  p6leg: leg(CREAM, PERI, [PERI, STRAW], 89),
-  p6foot: shoe(ORANGE, PLUM),
-});
-/* A big afro, a mint dress, and a running blade. */
-Object.assign(cuts, {
-  p7back: { shape: curls(150, 13, 0.95, 91).map(([x, y]): Point => [x, y - 18]), ink: PLUM, under: VIOLET, slip: [-10, -6], rough: 13, ticks: scatter([VIOLET, PERI, RED], 92, 132, 38, -130) },
-  p7head: face(BARK, RED, BROWN, { dots: [{ x: -80, y: -44, r: 13, ink: MINT }, { x: 78, y: -42, r: 13, ink: MINT }] }),
-  p7top: top(MINT, PLUM, [CREAM, TEAL], 94),
-  p7arm: { ...sleeve(BARK, RED, [BROWN], 97) },
-  p7hand: hand(BARK, RED, BROWN),
-  p7leg: leg(BARK, RED, [BROWN], 98),
-  p7blade: { shape: [[-40, -14], [-34, 90, 1], [-6, 100, 1], [-28, 170], [-14, 236], [26, 268], [78, 270, 1], [80, 250, 1], [30, 244], [8, 214], [6, 166], [34, 92, 1], [44, -14]], ink: PERI, under: RED, slip: [-7, 6], rough: 8, ticks: down(0, 10, 90, [CREAM, VIOLET], 99) },
-  p7skirt: { ...skirt(MINT, PLUM, [CREAM, TEAL, CREAM], 100), shape: [[-82, -26, 1], [-122, 60], [-164, 142, 1], [0, 158], [162, 142, 1], [120, 60], [82, -26, 1]] },
-  p7foot: shoe(GOLD, PLUM),
-});
-/* A sharp black bob, and dungarees. */
-Object.assign(cuts, {
-  p8back: { shape: [[-106, -90], [-92, -180], [-30, -222], [42, -218], [98, -170], [110, -86], [112, 0, 1], [60, 6], [0, 0], [-60, 8], [-112, 2, 1]], ink: PLUM, under: PERI, slip: [-9, 5], rough: 8, ticks: [...down(-92, -110, 100, [PERI, VIOLET], 101), ...down(94, -110, 100, [PERI, VIOLET], 102)] },
-  p8head: face(STRAW, RED, RED, { dots: [{ x: -48, y: -66, r: 12, ink: RED }, { x: 50, y: -66, r: 12, ink: RED }] }),
-  p8fore: { shape: [[-88, -84, 1], [-90, -164], [-44, -208], [16, -214], [70, -186], [92, -130], [88, -82, 1], [70, -126, 1], [0, -122], [-68, -126, 1]], ink: PLUM, under: PERI, slip: [-3, -8], rough: 8, ticks: ticks([[-62, -160], [0, -172], [64, -160]], [PERI, VIOLET], 103, { gap: 22, long: 24, wide: 6, lean: 1.5, stray: 3 }) },
-  p8top: top(CREAM, RED, [RED, RED, GOLD], 104, { inlays: [{ shape: [[-70, 108, 1], [70, 104, 1], [104, 200], [112, 310, 1], [-112, 310, 1], [-104, 200]], ink: TEAL }, { shape: [[-66, 6, 1], [-40, 0, 1], [-34, 120, 1], [-60, 120, 1]], ink: TEAL }, { shape: [[40, 0, 1], [66, 6, 1], [62, 120, 1], [36, 120, 1]], ink: TEAL }], dots: [{ x: -48, y: 122, r: 9, ink: GOLD }, { x: 50, y: 120, r: 9, ink: GOLD }] }),
-  p8arm: sleeve(CREAM, RED, [RED, GOLD], 107),
-  p8hand: hand(STRAW, RED, RED),
-  p8leg: leg(TEAL, MINT, [MINT, STRAW], 108),
-  p8foot: shoe(RED, PLUM),
-});
-/* The doctor. A cream coat open over violet, silver in the hair, and a
-   stethoscope that ends in a blossom. One of everybody, and never bigger. */
-Object.assign(cuts, {
-  p9back: { shape: [[-94, -110], [-84, -180], [-34, -216], [-26, -250], [8, -276], [44, -252], [46, -216], [88, -178], [98, -106], [70, -60], [-66, -58]], ink: PLUM, under: PERI, slip: [-9, 4], rough: 8, ticks: [...ticks([[-70, -170], [0, -214], [70, -170]], [PERI, CREAM], 111, { gap: 26, long: 24, wide: 6 }), ...ticks([[-14, -250], [30, -250]], [PERI, CREAM], 112, { gap: 18, long: 20, wide: 6 })] },
-  p9head: face(BROWN, RED, BARK, { dots: [{ x: -50, y: -66, r: 11, ink: ORANGE }, { x: 52, y: -66, r: 11, ink: ORANGE }] }),
-  p9fore: { shape: [[-86, -86], [-92, -160], [-44, -206], [14, -212], [68, -186], [92, -128], [84, -84], [66, -132], [22, -170], [-10, -176], [-48, -146], [-68, -112]], ink: PLUM, under: PERI, slip: [-3, -7], rough: 8, inlays: [{ shape: [[10, -210, 1], [26, -208, 1], [58, -176], [86, -118, 1], [74, -128], [46, -164]], ink: PERI }], ticks: ticks([[-74, -126], [-44, -178], [-10, -194]], [PERI], 113, { gap: 24, long: 22, wide: 6 }) },
-  p9top: top(CREAM, PERI, [PERI, STRAW], 114, { inlays: [{ shape: [[-34, 0, 1], [-26, 306, 1], [30, 306, 1], [36, 0, 1], [0, 16]], ink: VIOLET }, { shape: [[-52, 2, 1], [-40, -2, 1], [-36, 70], [-18, 124], [4, 136], [26, 120], [40, 70], [44, -2, 1], [56, 2, 1], [52, 76], [34, 134], [4, 154], [-28, 136], [-48, 76]], ink: RED }] }),
-  p9arm: sleeve(CREAM, PERI, [PERI, STRAW], 117),
-  p9hand: hand(BROWN, RED, BARK),
-  p9leg: leg(ORANGE, RED, [GOLD, STRAW], 118),
-  p9skirt: { shape: [[-112, -34, 1], [-26, -30, 1], [-30, 120, 1], [-44, 176, 1], [-132, 168, 1], [-124, 60]], ink: CREAM, under: PERI, slip: [-8, 7], rough: 8, inlays: [{ shape: [[112, -34, 1], [28, -30, 1], [34, 122, 1], [48, 178, 1], [134, 166, 1], [124, 60]], ink: CREAM }], ticks: [...down(-82, -4, 150, [PERI, STRAW], 119, -10), ...down(84, -4, 150, [PERI, STRAW], 120, 10)] },
-  p9foot: shoe(RED, PLUM),
-  /* Sitting on the ground, legs crossed. */
-  p9cross: { shape: [[-96, -66, 1], [96, -66, 1], [150, -20], [212, 34], [204, 74], [120, 80], [0, 62], [-120, 80], [-206, 72], [-212, 32], [-150, -22]], ink: ORANGE, under: PLUM, slip: [-9, 7], rough: 13, inlays: [{ shape: [[-226, 44], [-190, 34], [-160, 58], [-170, 84], [-226, 84, 1]], ink: RED }, { shape: [[226, 44], [190, 34], [160, 58], [170, 84], [226, 84, 1]], ink: RED }], ticks: [...ticks([[-110, -30], [-20, 22], [130, 56]], [MINT, STRAW], 121, { gap: 34, long: 26, wide: 7 }), ...ticks([[110, -30], [60, 0]], [MINT, STRAW], 122, { gap: 30, long: 24, wide: 7 }), ...ticks([[-150, 20], [-60, 44]], [MINT], 123, { gap: 30, long: 24, wide: 7 })] },
-  cord: { shape: [[-22, -5, 1], [22, -5, 1], [22, 5, 1], [-22, 5, 1]], ink: RED, under: PLUM, slip: [2, 3], rough: 6 },
-  /* What everyone else is holding. */
-  clip: { shape: [[-66, -92, 1], [64, -96, 1], [70, 88, 1], [-62, 94, 1]], ink: BROWN, under: PLUM, slip: [-7, 7], rough: 8, inlays: [{ shape: [[-52, -72, 1], [52, -76, 1], [56, 76, 1], [-48, 80, 1]], ink: CREAM }, { shape: [[-24, -106, 1], [24, -108, 1], [26, -78, 1], [-22, -76, 1]], ink: PERI }], ticks: [-44, -18, 8, 34, 58].flatMap((y, i) => ticks([[-38, y], [40 - (i % 2) * 24, y - 2]], [TEAL, RED], 124 + i, { gap: 26, long: 20, wide: 5, stray: 1 })) },
-});
-/** The nine, and the doctor. */
-export const PEOPLE = 9;
-export const DOCTOR = 9;
-
-/** How someone holds themselves. Angles in radians, 0 is hanging down. `left`
- *  and `right` give one arm its own [shoulder, elbow]. */
-export interface Stance { arms: number; bend: number; nod?: number; step?: number; left?: readonly [number, number]; right?: readonly [number, number] }
-
-const headOf = (i: number, nod = 0): Bit[] => {
-  const bits: Bit[] = [];
-  const add = (name: string, at: Place = place(0, 0)) => { if (cuts[name]) bits.push({ name, at }); };
-  if (i === 4) { add("p4back", place(-78, -172)); add("p4back", place(80, -168, 0.8)); } else add(`p${i}back`);
-  add(`p${i}head`);
-  add(`p${i}fore`);
-  return hang(place(0, NECK, nod), bits);
-};
-const topOf = (i: number, { arms, bend, left = [arms, bend], right = [arms, bend] }: Stance): Bit[] => {
-  const arm = (side: 1 | -1): Bit[] => {
-    const [lift, crook] = side < 0 ? left : right;
-    const shoulder = place(side * 92, NECK + 50, 0, side, 1);
-    const upper = under(shoulder, place(0, 0, -lift));
-    return [{ name: `p${i}hand`, at: under(upper, place(0, 138, -crook)) }, { name: `p${i}arm`, at: upper }];
-  };
-  return [...arm(-1), { name: `p${i}top`, at: place(0, NECK) }, ...arm(1)];
-};
-const legsOf = (i: number, step = 0): Bit[] => {
-  const bits: Bit[] = [];
-  if (i === 3) {
-    return hang(place(0, HIP + 20), [
-      { name: "p3foot", at: place(98, 246) }, { name: "p3seat", at: place(0, 20) }, { name: "p3lap", at: place(0, 6) }, { name: "p3wheel", at: place(-24, 160, step) },
-    ]);
-  }
-  for (const side of [-1, 1] as const) {
-    const at = under(place(side * 50, HIP, 0, side, 1), place(0, 0, step * side * 0.4 - 0.03));
-    const own = i === 7 && side === 1 ? "p7blade" : `p${i}leg`;
-    if (own !== "p7blade") bits.push({ name: `p${i}foot`, at: under(at, place(0, 274)) });
-    if (cuts[own]) bits.push({ name: own, at });
-  }
-  if (cuts[`p${i}skirt`]) bits.push({ name: `p${i}skirt`, at: place(0, HIP) });
-  return bits;
-};
-
-/** One person, or a head, a top and legs that belong to three. */
-export function person(who: number | readonly [number, number, number], stance: Stance): Bit[] {
-  const [head, body, legs] = typeof who === "number" ? [who, who, who] : who;
-  /* Behind the shoulders, then the body, then the face and what frames it. */
-  const [back, ...front] = headOf(head, stance.nod);
-  const behind = head === 1 || head === 5 || head === 6 ? [] : [back];
-  const ahead = behind.length ? front : [back, ...front];
-  return [...behind, ...legsOf(legs, stance.step), ...topOf(body, stance), ...ahead];
-}
-
-/** Someone on the ground with their legs crossed, `down` of the way there. */
-export function seated(who: number, stance: Stance, down = 1): Bit[] {
-  const drop = down * 262;
-  const [body, legs] = [person(who, stance), /(leg|foot|skirt|blade)$/];
-  const standing = body.filter(({ name }) => legs.test(name)).map(({ name, at }) => ({ name, at: under(place(0, 0, 0, 1, 1 - down * 0.8), at) }));
-  const upper = hang(place(0, drop), body.filter(({ name }) => !legs.test(name)));
-  if (down < 0.5) return [...upper.slice(0, 1), ...standing, ...upper.slice(1)];
-  return [...upper.slice(0, 1), { name: "p9cross", at: place(0, HIP + drop - 16, 0, mix(0.6, 1, down * 2 - 1), 1) }, ...upper.slice(1)];
-}
-/** Where a hand is, from the feet, for something to be held in it. */
-export function grip(side: 1 | -1, [lift, crook]: readonly [number, number], drop = 0): Place {
-  return under(under(place(0, drop), under(place(side * 92, NECK + 50, 0, side, 1), place(0, 0, -lift))), under(place(0, 138, -crook), place(0, 170)));
-}
-/** A length of tube from one place to another, sagging. */
-export function tube(from: readonly [number, number], to: readonly [number, number], sag: number, size = 1): Bit[] {
-  const count = Math.max(3, Math.ceil((Math.hypot(to[0] - from[0], to[1] - from[1]) + sag * 0.8) / (36 * size)));
-  const at = (v: number) => [mix(from[0], to[0], v), mix(from[1], to[1], v) + Math.sin(v * Math.PI) * sag] as const;
-  return Array.from({ length: count }, (_, i): Bit => {
-    const [[ax, ay], [bx, by]] = [at(i / count), at((i + 1) / count)];
-    return { name: "cord", at: place((ax + bx) / 2, (ay + by) / 2, Math.atan2(by - ay, bx - ax), (Math.hypot(bx - ax, by - ay) + 8 * size) / 44, size) };
-  });
-}
-
 /* --------------------------------------------------------- the butterflies */
 Object.assign(cuts, {
   fore: {
@@ -377,11 +135,30 @@ export const butterfly = (kind: number, open: number): Bit[] => [
 
 /* --------------------------------------------------------------- the birds */
 /* In flight, facing right, wing joint near 0,0. About 400 long. */
-const FLIGHT: Point[] = [[54, 16, 1], [66, -64], [40, -178], [-22, -290], [-92, -356], [-118, -330], [-116, -276], [-142, -262], [-134, -204], [-154, -176], [-132, -120], [-128, -70], [-84, 10], [-20, 34]];
-const flight = (ink: string, slip: string, inks: readonly string[], seed: number, extra: Partial<Cut> = {}): Cut => ({
-  shape: FLIGHT, ink, under: slip, slip: [-8, -8], rough: 13,
-  ticks: [...ticks([[20, -20], [0, -150], [-80, -300]], inks, seed, { gap: 34, long: 30, wide: 7 }), ...ticks([[-40, -20], [-60, -130], [-110, -240]], inks, seed + 1, { gap: 34, long: 28, wide: 7 }), ...ticks([[-90, -30], [-110, -120]], inks, seed + 2, { gap: 30, long: 24, wide: 6 })], ...extra,
-});
+/** The front edge, shoulder to tip, and the feathers that hang from it: long
+ *  ones in `ink`, and a short row over them in `row`. */
+const EDGE: Point[] = [[56, 24], [70, -56], [56, -134], [14, -206], [-34, -262]];
+const flight = (ink: string, slip: string, row: string, inks: readonly string[], seed: number): Cut => {
+  const roll = dice(seed);
+  const along = (u: number): Point => { const [i, v] = [Math.min(3, Math.floor(u * 4)), u * 4]; return [mix(EDGE[i][0], EDGE[i + 1][0], v - i), mix(EDGE[i][1], EDGE[i + 1][1], v - i)]; };
+  /* Each its own feather: where it starts, which way it goes, how long. */
+  const blades = Array.from({ length: 8 }, (_, i) => {
+    const u = i / 7;
+    const turn = mix(2.86, 4.02, u ** 1.15) + roll(-0.03, 0.03);
+    return { x: along(u)[0], y: along(u)[1], turn, long: (150 + Math.sin(u * 2.7) * 62) * roll(0.95, 1.05) };
+  });
+  const out = ({ x, y, turn, long }: (typeof blades)[number], v: number, aside: number): Point => [x + Math.cos(turn) * long * v - Math.sin(turn) * aside, y + Math.sin(turn) * long * v + Math.cos(turn) * aside];
+  const round = (v: number, wide: number, notch: number): Point[] => [...blades].reverse().flatMap((blade, k): Point[] => {
+    const next = [...blades].reverse()[k + 1];
+    const cleft = next ? ([out(blade, notch, 0), out(next, notch, 0)] as const) : null;
+    return [out(blade, v * 0.86, wide), out(blade, v, wide * 0.3), out(blade, v * 0.99, -wide * 0.5), out(blade, v * 0.84, -wide), ...(cleft ? [[(cleft[0][0] + cleft[1][0]) / 2, (cleft[0][1] + cleft[1][1]) / 2, 1] as Point] : [])];
+  });
+  return {
+    shape: [...EDGE, ...round(1, 19, 0.72), [-40, 40], [10, 46]], ink, under: slip, slip: [-8, -7], rough: 8,
+    inlays: [{ shape: [...EDGE.map(([x, y]): Point => [x + 14, y - 8]), ...round(0.5, 17, 0.4), [-10, 60], [60, 60]], ink: row }],
+    ticks: blades.flatMap((blade, i) => [[0.62, 0], [0.8, 0], [0.24, 1]].map(([v, short]): Tick => { const [x, y] = out(blade, v, 0); return mark(x, y, blade.turn, short ? 20 : 26, 6, inks[(i + (short ? 1 : 0)) % inks.length]); })),
+  };
+};
 const TAIL: Point[] = [[24, -16, 1], [-90, -26], [-170, -30, 1], [-184, 4], [-168, 38, 1], [-86, 30], [24, 20, 1]];
 const tail = (ink: string, slip: string, inks: readonly string[], seed: number, extra: Partial<Cut> = {}): Cut => ({ shape: TAIL, ink, under: slip, slip: [-6, 7], rough: 8, ticks: [...ticks([[0, -6], [-160, -14]], inks, seed, { gap: 32, long: 26, wide: 6, stray: 3 }), ...ticks([[0, 10], [-160, 22]], inks, seed + 1, { gap: 32, long: 26, wide: 6, stray: 3 })], ...extra });
 const FOWL: Point[] = [[-150, 14], [-96, -34], [-14, -56], [50, -64], [94, -104], [142, -108], [172, -76], [170, -34], [138, -2], [92, 32], [16, 60], [-80, 52]];
@@ -394,29 +171,29 @@ const HOOK: Point[] = [[156, -84, 1], [194, -80], [208, -50], [196, -26, 1], [18
 Object.assign(cuts, {
   /* Galah. */
   galahbody: fowl(RED, CREAM, [ORANGE, CREAM], 301, { inlays: [{ shape: [[92, -104], [142, -112], [160, -92], [124, -92], [96, -80]], ink: CREAM }] }),
-  galahwing: flight(PERI, CREAM, [CREAM, VIOLET], 303), galahtail: tail(PERI, PLUM, [VIOLET, CREAM], 306), galahbeak: { shape: HOOK, ink: CREAM, under: PLUM, slip: [3, 6], rough: 6 },
+  galahwing: flight(PERI, CREAM, CREAM, [VIOLET, PLUM], 303), galahtail: tail(PERI, PLUM, [VIOLET, CREAM], 306), galahbeak: { shape: HOOK, ink: CREAM, under: PLUM, slip: [3, 6], rough: 6 },
   galahcrest: { shape: [[86, -96, 1], [98, -140], [138, -152, 1], [152, -108], [150, -98, 1]], ink: CREAM, under: RED, slip: [-6, 2], rough: 8, ticks: [mark(118, -122, -1, 24, 6, ORANGE)] },
   /* Rainbow lorikeet. */
   lorybody: fowl(MINT, PLUM, [TEAL, STRAW], 311, { inlays: [{ shape: [[84, -88], [130, -114], [176, -86], [176, -30], [136, -6], [104, -40]], ink: VIOLET }, { shape: [[104, -36], [136, -6], [96, 32], [30, 56], [10, 20], [60, -10]], ink: ORANGE }] }),
-  lorywing: flight(TEAL, GOLD, [MINT, STRAW, RED], 313, { inlays: [{ shape: [[-8, 10], [-10, -80], [-60, -180], [-90, -170], [-70, -70], [-50, 14]], ink: RED }] }), lorytail: tail(MINT, GOLD, [TEAL, STRAW], 316), lorybeak: { shape: HOOK, ink: RED, under: PLUM, slip: [3, 6], rough: 6 },
+  lorywing: flight(TEAL, GOLD, RED, [MINT, STRAW], 313), lorytail: tail(MINT, GOLD, [TEAL, STRAW], 316), lorybeak: { shape: HOOK, ink: RED, under: PLUM, slip: [3, 6], rough: 6 },
   /* Kookaburra. */
   kookbody: fowl(CREAM, BROWN, [STRAW, BROWN], 321, { shape: [[-140, 16], [-90, -34], [-10, -56], [36, -78], [74, -130], [138, -142], [184, -108], [186, -48], [146, -6], [92, 34], [16, 62], [-76, 54]], inlays: [{ shape: [[70, -92], [120, -96], [188, -84], [188, -58], [120, -66], [76, -64]], ink: BARK }] }),
-  kookwing: flight(BROWN, PLUM, [PERI, STRAW, PERI], 323, { inlays: [{ shape: [[10, 4], [16, -70], [-20, -120], [-50, -80], [-40, 0]], ink: PERI }] }), kooktail: tail(ORANGE, PLUM, [PLUM, CREAM], 326),
+  kookwing: flight(BROWN, PLUM, PERI, [STRAW, BARK], 323), kooktail: tail(ORANGE, PLUM, [PLUM, CREAM], 326),
   kookbeak: { shape: [[168, -88, 1], [240, -82], [318, -58, 1], [240, -54], [170, -54, 1]], ink: PLUM, under: STRAW, slip: [2, -7], rough: 6, ticks: ticks([[186, -70], [280, -64]], [PERI], 328, { gap: 26, long: 20, wide: 5, stray: 2 }) },
   kookjaw: { shape: [[168, -58, 1], [236, -50], [304, -46, 1], [230, -22], [168, -26, 1]], ink: STRAW, under: RED, slip: [2, -6], rough: 6 },
   /* Magpie. */
   magpiebody: fowl(PLUM, PERI, [VIOLET, PERI], 331, { inlays: [{ shape: [[36, -62], [86, -102], [118, -96], [92, -56], [50, -34]], ink: CREAM }] }),
-  magpiewing: flight(PLUM, CREAM, [VIOLET, PERI], 333, { inlays: [{ shape: [[44, 4], [54, -60], [30, -140], [-14, -110], [0, -30]], ink: CREAM }] }), magpietail: tail(CREAM, PLUM, [PERI], 336, { inlays: [{ shape: [[-190, -36, 1], [-130, -30, 1], [-128, 36, 1], [-190, 44, 1]], ink: PLUM }] }),
+  magpiewing: flight(PLUM, PERI, CREAM, [VIOLET, PERI], 333), magpietail: tail(CREAM, PLUM, [PERI], 336, { inlays: [{ shape: [[-190, -36, 1], [-130, -30, 1], [-128, 36, 1], [-190, 44, 1]], ink: PLUM }] }),
   magpiebeak: { shape: [[160, -80, 1], [220, -64], [262, -44, 1], [210, -40], [160, -44, 1]], ink: PERI, under: PLUM, slip: [2, 6], rough: 6 },
   /* Sulphur-crested cockatoo. */
-  sulphurbody: fowl(CREAM, ORANGE, [STRAW, GOLD], 341), sulphurwing: flight(CREAM, GOLD, [STRAW, GOLD], 343), sulphurtail: tail(CREAM, GOLD, [STRAW, GOLD], 346), sulphurbeak: { shape: HOOK, ink: PLUM, under: PERI, slip: [3, 6], rough: 6 },
+  sulphurbody: fowl(CREAM, ORANGE, [STRAW, GOLD], 341), sulphurwing: flight(CREAM, GOLD, STRAW, [GOLD, ORANGE], 343), sulphurtail: tail(CREAM, GOLD, [STRAW, GOLD], 346), sulphurbeak: { shape: HOOK, ink: PERI, under: PLUM, slip: [3, 6], rough: 6 },
   sulphurcrest: { shape: [[100, -98, 1], [66, -138], [58, -190, 1], [96, -168], [110, -212, 1], [128, -166], [158, -196, 1], [154, -136], [152, -96, 1]], ink: GOLD, under: RED, slip: [-6, 4], rough: 8, ticks: [mark(92, -140, -1.9, 32, 6, CREAM), mark(118, -152, -1.6, 36, 6, CREAM), mark(142, -146, -1.2, 30, 6, CREAM)] },
   /* Superb fairy-wren. */
   wrenbody: fowl(CREAM, PLUM, [STRAW, PERI], 351, { shape: [[-90, 4], [-50, -50], [20, -80], [70, -116], [130, -110], [156, -66], [140, -14], [90, 40], [10, 62], [-60, 48]], inlays: [{ shape: [[34, -84], [76, -120], [134, -114], [160, -66], [140, -20], [96, -4], [60, -30]], ink: PLUM }, { shape: [[52, -96], [84, -122], [132, -114], [142, -92], [100, -88], [84, -70]], ink: PERI }, { shape: [[88, -62], [124, -62], [120, -36], [92, -32]], ink: PERI }] }),
-  wrenwing: flight(BROWN, PLUM, [STRAW, ORANGE], 353), wrentail: tail(PERI, PLUM, [PLUM, VIOLET], 356), wrenbeak: { shape: [[146, -76, 1], [196, -62, 1], [148, -52, 1]], ink: PLUM, under: GOLD, slip: [1, 5], rough: 6 },
+  wrenwing: flight(BROWN, PLUM, ORANGE, [STRAW, BARK], 353), wrentail: tail(PERI, PLUM, [PLUM, VIOLET], 356), wrenbeak: { shape: [[146, -76, 1], [196, -62, 1], [148, -52, 1]], ink: PLUM, under: GOLD, slip: [1, 5], rough: 6 },
   /* Pelican. */
   pelibody: fowl(CREAM, PERI, [PERI, STRAW], 361, { shape: [[-170, 10], [-110, -44], [-10, -58], [54, -40], [96, -86], [84, -152], [116, -190], [162, -182], [176, -144], [150, -120], [146, -60], [104, 24], [16, 64], [-90, 54]], dots: [{ x: 0, y: 0, r: 0.01, ink: CREAM }] }),
-  peliwing: flight(CREAM, PLUM, [PERI, STRAW], 363, { inlays: [{ shape: [[40, -178, 1], [-22, -296], [-96, -362], [-126, -330], [-160, -180], [-90, -190]], ink: PLUM }] }), pelitail: tail(PLUM, PERI, [PERI], 366),
+  peliwing: flight(PLUM, PERI, CREAM, [PERI, VIOLET], 363), pelitail: tail(PLUM, PERI, [PERI], 366),
   pelibeak: { shape: [[158, -172, 1], [270, -140], [398, -104, 1], [270, -114], [160, -136, 1]], ink: STRAW, under: PLUM, slip: [1, -7], rough: 6, ticks: ticks([[176, -152], [350, -112]], [ORANGE], 368, { gap: 34, long: 26, wide: 6, stray: 2 }) },
   pelijaw: { shape: [[158, -140, 1], [270, -116], [394, -100, 1], [330, -62], [250, -36], [184, -58], [156, -100]], ink: ORANGE, under: PLUM, slip: [-3, 8], rough: 8, ticks: ticks([[190, -96], [330, -84]], [STRAW, CREAM], 369, { gap: 30, long: 24, wide: 6 }) },
 });
@@ -450,7 +227,8 @@ Object.assign(cuts, {
   roobody: { shape: [[-130, -120], [-116, -196], [-50, -240], [30, -262], [92, -300], [120, -290], [112, -240], [76, -190], [20, -140], [-30, -96], [-96, -84]], ink: BROWN, under: PLUM, slip: [-8, 7], rough: 13, inlays: [{ shape: [[104, -262], [90, -214], [30, -150], [-10, -120], [20, -170], [70, -236]], ink: STRAW }], ticks: [...ticks([[-100, -140], [-40, -196], [50, -230]], [BARK, STRAW], 381, { gap: 32, long: 26, wide: 7 }), ...ticks([[-80, -110], [-10, -150]], [BARK], 382, { gap: 32, long: 24, wide: 7 })] },
   roohead: { shape: [[84, -270, 1], [84, -330], [74, -420, 1], [104, -396], [112, -352], [130, -426, 1], [144, -390], [142, -346], [196, -316], [204, -296], [176, -282], [130, -282], [112, -252, 1]], ink: BROWN, under: PLUM, slip: [-7, 5], rough: 8, ticks: ticks([[100, -300], [170, -300]], [BARK, STRAW], 383, { gap: 24, long: 18, wide: 6 }), dots: [{ x: 142, y: -322, r: 11, ink: CREAM }, { x: 145, y: -321, r: 6, ink: PLUM }] },
   rootail: { shape: [[14, -24, 1], [-90, -14], [-190, 20], [-280, 26, 1], [-190, 48], [-80, 30], [14, 30, 1]], ink: BROWN, under: PLUM, slip: [-4, 8], rough: 8, ticks: ticks([[-10, 4], [-220, 30]], [BARK, STRAW], 384, { gap: 32, long: 26, wide: 6 }) },
-  rooleg: { shape: [[-52, -30], [30, -44], [56, 10], [10, 60], [-14, 96], [110, 112, 1], [112, 130, 1], [-40, 128, 1], [-50, 90], [-30, 50]], ink: BROWN, under: PLUM, slip: [-7, 6], rough: 8, ticks: ticks([[0, -14], [-6, 60], [70, 118]], [BARK, STRAW], 385, { gap: 28, long: 22, wide: 6 }) },
+  rooleg: { shape: [[-62, -14], [-38, -52], [10, -64], [56, -40], [70, 6], [48, 46], [6, 68], [-16, 92], [-10, 104], [60, 102], [122, 104], [136, 118], [118, 130, 1], [-42, 132, 1], [-58, 114], [-54, 86], [-30, 54], [-56, 26]], ink: BROWN, under: PLUM, slip: [-7, 6], rough: 8, ticks: [...ticks([[-34, -8], [6, -38], [44, -6]], [BARK, STRAW], 385, { gap: 28, long: 24, wide: 7 }), ...ticks([[-20, 24], [28, 22]], [BARK], 386, { gap: 28, long: 22, wide: 6 }), ...ticks([[-20, 118], [104, 116]], [STRAW, BARK], 387, { gap: 30, long: 22, wide: 6 })] },
+  rooarm: { shape: [[-18, -14], [12, -18], [24, 14], [14, 44], [34, 56], [54, 58], [62, 72], [48, 82], [16, 82], [-10, 62], [-16, 24]], ink: BROWN, under: PLUM, slip: [-6, 5], rough: 6, ticks: [mark(4, 6, 1.5, 20, 6, STRAW), mark(4, 40, 1.8, 18, 6, BARK), mark(34, 70, 0.1, 16, 6, BARK)] },
 });
 export const emu = (stride: number): Bit[] => [
   { name: "emuleg", at: place(-16, -170, Math.sin(stride) * 0.75) }, { name: "emubody", at: place(0, 0, Math.sin(stride * 2) * 0.03) },
@@ -460,6 +238,7 @@ export const emu = (stride: number): Bit[] => [
 export const kangaroo = (hop: number): Bit[] => [
   { name: "rootail", at: place(-104, -110, 0.24 - hop * 0.5) }, { name: "roobody", at: place(0, 0, hop * 0.1) },
   { name: "roohead", at: under(place(100, -270, -hop * 0.12), place(-100, 270)) }, { name: "rooleg", at: place(-60, -124, hop * 0.85) },
+  { name: "rooarm", at: place(76, -210, 0.1 - hop * 0.7) },
 ];
 
 /* ------------------------------------------------- the black cockatoo */
@@ -552,7 +331,7 @@ export function tree(seed: number, wind: number): Bit[] {
  *  finer than it needs to be. */
 export const CAST: Readonly<Record<string, Cut>> = cuts;
 const SEEN: ReadonlyArray<readonly [RegExp, number]> = [
-  [/^(ridge|coat)/, 0.6], [/^(bough|scrawl)/, 0.8], [/^p\d(leg|foot|skirt|hand|blade|arm|top)$/, 1.5], [/^clip$/, 1.7], [/^(you|white|pupil|lash|mouth|grub|sheet|thread)/, 1.35],
-  [/^(wing[A-E]|mite|card)/, 1.1], [/^(own|way)/, 1.15], [/^(galah|lory|kook|magpie|sulphur|wren|peli|p\d)/, 0.9], [/^(emu|roo)/, 0.8],
+  [/^(ridge|coat)/, 0.6], [/^(bough|scrawl)/, 0.8], [/^p(\d|white|pupil|lash|grit|voice)/, 1.5], [/^clip$/, 1.7], [/^(you|white|pupil|lash|mouth|grub|sheet|thread)/, 1.35],
+  [/^(wing[A-E]|mite|card)/, 1.1], [/^(own|way)/, 1.15], [/^(galah|lory|kook|magpie|sulphur|wren|peli)/, 0.9], [/^(emu|roo)/, 0.8],
 ];
 export const seen = (name: string) => SEEN.find(([match]) => match.test(name))?.[1] ?? 1;
